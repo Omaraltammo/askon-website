@@ -31,66 +31,62 @@ def fonts(ar):  # Arabic font is only requested on Arabic pages
 C = {
 "en": dict(
  name="Askon Creative Agency", skip="Skip to content", menu="Menu",
- nav_work="Work", nav_services="Services", nav_about="About", nav_contact="Contact", other="AR", other_label="العربية",
- tag="We shoot. We edit. We tell the story.", city="Damascus", copy="&copy; 2026 Askon Creative Agency",
- t="Askon Creative Agency | Film & photo production in Damascus",
- d="Askon Creative is a Damascus production company. Documentaries, commercials, event coverage and photography, shot and edited by one team.",
+ nav_work="Work", nav_services="What we make", nav_about="About", nav_contact="Contact", other="AR", other_label="العربية",
+ tag="Keep on asking.", city="Damascus", copy="&copy; 2026 Askon Creative Agency",
+ t="Askon Creative Agency | Creative agency in Damascus",
+ d="A creative agency in Damascus. Commercials, documentaries and photography, from the first idea to the final frame.",
  h1a="Keep on", h1b="asking", tl="Intro",
- lead="Askon Creative is a production company in Damascus. We make documentaries, commercials and event films, and we shoot and edit them ourselves.",
- b1="Get a quote", b2="See our work", rec="REC",
- wh="Selected work", wp="Projects we have shot and edited.",
- sh="What we make", sp="Four services. Every one includes editing, colour grading and sound.",
- svc=[("Documentaries and reports","Short films about people, organisations and places. From the first interview to the final cut.","Story films, project reports, interviews"),
-      ("Commercials and brand films","Adverts and company films that explain what you do and look the part.","Adverts, company films, campaigns"),
-      ("Event and exhibition coverage","Video and photo coverage of exhibitions, conferences and launches, delivered fast.","Multi-camera shoots, highlights, same-week delivery"),
-      ("Photography","Product, corporate portrait and location photography with a cinematic eye.","Products, portraits, places")],
- common="Post-production on every project: editing, colour grading, sound mix, motion graphics.",
- pr="How we work", prp="Every project follows the same four steps.",
- steps=[("Brief","We start by asking. Goals, audience, deadline."),("Shoot","Our crew and cameras, on location."),("Edit","Cut, colour and sound, all in-house."),("Deliver","Final files for web, screens and social, on time.")],
- ah="A production company built in Damascus",
- ap1="Askon Creative is a film and photo production company based in Damascus. We make documentaries, commercials and event films for organisations, exhibitions and businesses across Syria.",
- ap2="We care about how the work looks and how fast it arrives. Every project gets a clear idea, a sharp image, clean sound and a delivery date we keep.",
- facts=[("Fast","Short turnaround without cutting corners."),("Sharp","High-quality image and sound on every job."),("Rooted","Based in Damascus, telling stories from Syria.")],
- ch="Tell us about your project", mail="Email", tel="Phone", addr="Office",
- address="64/26 Al-Adawi Commercial Complex, Al-Adawi District, Damascus, Syria",
- n="Name", e="Email", m="Message", send="Send message",
- qt="Get a quote | Askon Creative Agency", qd="Tell us about your film or photo project and we will send you a proposal.",
- qh="Get a quote", qp="Tell us what you need. We will reply with a proposal.",
- s1="What do you need?", svcs=["Documentary or report","Commercial or brand film","Event or exhibition coverage","Photography","Other"],
- s2="About the project", date="Preferred date", loc="City or location", desc="What should we know about the project?",
- s3="About you", fn="Full name", co="Company or organisation", em="Work email", ph2="Phone or WhatsApp", qs="Send request",
- nf_t="Page not found | Askon Creative Agency", nf_h="Page not found", nf_p="This page does not exist.", nf_a="Go to the homepage",
+ lead="A creative agency in Damascus.<br>We make commercials, films and photographs, from the first idea to the final frame.",
+ b1="New project", b2="Work", rec="REC",
+ mc="Why we ask", mh="The question comes before the camera.",
+ mp="Every piece of work we make starts with a question: why should it be seen? By whom? And what stays with people once it ends?",
+ mk="The first answer is easy.<br>We look for the one after it.",
+ wh="Selected work", sh="What we make",
+ makes=["Creative ideas and strategy","Commercials and brand films","Documentaries","Photography","Post-production: edit, colour, sound, motion"],
+ common="We write, shoot and finish every piece ourselves.",
+ pr="How we work",
+ steps=[("Ask.","To understand what the brief leaves out."),("Write.","The idea first, on paper, before any kit."),("Shoot.","With our own crew and cameras, wherever the story is."),("Finish.","Edit, colour and sound, down to the final frame.")],
+ ah="From Damascus.",
+ ap1="Askon Creative is a creative agency in Damascus. One team writes, shoots and finishes every piece, so the idea never gets lost between hands.",
+ ap2="Our mark holds two buttons: play and record.<br>The triangle is the A in Ask. The circle is the O in On.<br>We ask, then we press record.",
+ ch="Let&rsquo;s start with a question.", mail="Email", tel="Phone", addr="Office",
+ address="64/26 Al-Adawi Commercial Complex, Al-Adawi District, Damascus",
+ n="Name", e="Email", m="Project", send="Send",
+ qt="New project | Askon Creative Agency", qd="A few questions, then we come back with an idea and a proposal.",
+ qh="New project", qp="A few questions, then we come back with an idea and a proposal.",
+ s1="What do you need?", svcs=["Creative idea and strategy","Commercial or brand film","Documentary","Photography","Post-production","Something else"],
+ s2="About the project", date="Date", loc="Location", desc="The idea, in your words",
+ s3="About you", fn="Name", co="Organisation", em="Email", ph2="Phone", qs="Send",
+ nf_t="Page not found | Askon Creative Agency", nf_h="Nothing here.", nf_p="But it was a fair question.", nf_a="Back to the start",
  og_locale="en_US", og_alt="Askon Creative Agency logo"),
 "ar": dict(
  name="آسكون كرييتف", skip="انتقل إلى المحتوى", menu="القائمة",
- nav_work="أعمالنا", nav_services="خدماتنا", nav_about="من نحن", nav_contact="تواصل", other="EN", other_label="English",
- tag="نصوّر. نمنتج. نحكي القصة.", city="دمشق", copy="&copy; 2026 آسكون كرييتف",
- t="آسكون كرييتف | إنتاج أفلام وتصوير في دمشق",
- d="آسكون كرييتف شركة إنتاج في دمشق. أفلام وثائقية وإعلانات وتغطية فعاليات وتصوير فوتوغرافي، يصوّرها ويمنتجها فريق واحد.",
+ nav_work="الأعمال", nav_services="ما نصنعه", nav_about="عنّا", nav_contact="تواصل", other="EN", other_label="English",
+ tag="خليك عم تسأل.", city="دمشق", copy="&copy; 2026 آسكون كرييتف",
+ t="آسكون كرييتف | وكالة إبداعية في دمشق",
+ d="وكالة إبداعية في دمشق. إعلانات، أفلام وثائقية، وتصوير فوتوغرافي، من الفكرة حتى الإطار الأخير.",
  h1a="خليك عم", h1b="تسأل", tl="المقدمة",
- lead="آسكون كرييتف شركة إنتاج في دمشق. نصنع أفلاماً وثائقية وإعلانات وأفلام فعاليات، ونصوّرها ونمنتجها بأنفسنا.",
- b1="اطلب عرض سعر", b2="شاهد أعمالنا", rec="REC",
- wh="أعمال مختارة", wp="مشاريع صوّرناها ومنتجناها.",
- sh="ماذا نصنع", sp="أربع خدمات. كل واحدة تشمل المونتاج وتصحيح الألوان والصوت.",
- svc=[("أفلام وثائقية وتقارير","أفلام قصيرة عن الناس والمؤسسات والأماكن. من المقابلة الأولى إلى المونتاج النهائي.","أفلام قصصية، تقارير مشاريع، مقابلات"),
-      ("إعلانات وأفلام تعريفية","إعلانات وأفلام للشركات تشرح ما تفعله وتظهر بمستواه.","إعلانات، أفلام شركات، حملات"),
-      ("تغطية الفعاليات والمعارض","تغطية فيديو وصور للمعارض والمؤتمرات والإطلاقات، وتسليم سريع.","تصوير متعدد الكاميرات، ملخصات، تسليم خلال أيام"),
-      ("التصوير الفوتوغرافي","تصوير منتجات وبورتريه للشركات وتصوير أماكن بعين سينمائية.","منتجات، بورتريه، أماكن")],
- common="مونتاج وما بعد الإنتاج في كل مشروع: مونتاج، تصحيح ألوان، مكساج صوت، موشن غرافيك.",
- pr="كيف نعمل", prp="كل مشروع يمر بنفس الخطوات الأربع.",
- steps=[("الفكرة","نبدأ بالأسئلة: الهدف، الجمهور، الموعد."),("التصوير","فريقنا وكاميراتنا في موقعك."),("المونتاج","قص وألوان وصوت، كله عندنا."),("التسليم","ملفات نهائية للويب والشاشات والسوشيال، في موعدها.")],
- ah="شركة إنتاج وُلدت في دمشق",
- ap1="آسكون كرييتف شركة إنتاج أفلام وتصوير مقرها دمشق. نصنع أفلاماً وثائقية وإعلانات وأفلام فعاليات للمؤسسات والمعارض والشركات في سوريا.",
- ap2="يهمنا كيف يبدو العمل وكم يسرع وصوله. لكل مشروع فكرة واضحة وصورة حادة وصوت نظيف وموعد تسليم نلتزم به.",
- facts=[("سريعون","تسليم قصير دون التفريط بالجودة."),("دقيقون","جودة عالية في الصورة والصوت، في كل عمل."),("من دمشق","مقرنا في دمشق، ونحكي قصصاً من سوريا.")],
- ch="حدّثنا عن مشروعك", mail="البريد الإلكتروني", tel="الهاتف", addr="المكتب",
- address="مجمع العدوي التجاري ٦٤/٢٦، حي العدوي، دمشق، سوريا",
- n="الاسم", e="البريد الإلكتروني", m="رسالتك", send="إرسال الرسالة",
- qt="اطلب عرض سعر | آسكون كرييتف", qd="حدّثنا عن مشروعك المرئي أو الفوتوغرافي وسنرسل لك عرضاً.",
- qh="اطلب عرض سعر", qp="أخبرنا بما تحتاجه وسنرد عليك بعرض.",
- s1="ماذا تحتاج؟", svcs=["فيلم وثائقي أو تقرير","إعلان أو فيلم تعريفي","تغطية فعالية أو معرض","تصوير فوتوغرافي","أخرى"],
- s2="عن المشروع", date="التاريخ المفضل", loc="المدينة أو الموقع", desc="ماذا يجب أن نعرف عن المشروع؟",
- s3="عنك", fn="الاسم الكامل", co="الشركة أو المنظمة", em="البريد الإلكتروني للعمل", ph2="الهاتف أو واتساب", qs="إرسال الطلب",
+ lead="وكالة إبداعية في دمشق.<br>نصنع الإعلانات والأفلام والصور، من الفكرة حتى الإطار الأخير.",
+ b1="مشروع جديد", b2="الأعمال", rec="REC",
+ mc="لماذا نسأل", mh="السؤال قبل الكاميرا.",
+ mp="كل عمل نصنعه سبقه سؤال: لماذا يجب أن يُرى؟ لمن؟ وماذا يبقى منه بعد أن ينتهي؟",
+ mk="الجواب الأول سهل.<br>نحن نبحث عمّا بعده.",
+ wh="أعمال مختارة", sh="ما نصنعه",
+ makes=["الفكرة والاستراتيجية الإبداعية","الإعلانات وأفلام العلامات","الأفلام الوثائقية","التصوير الفوتوغرافي","ما بعد الإنتاج: مونتاج، تلوين، صوت، موشن"],
+ common="نكتب ونصوّر ونُنهي كل عمل بأنفسنا.",
+ pr="الطريقة",
+ steps=[("نسأل.","حتى نفهم ما لا يقوله الطلب."),("نكتب.","الفكرة أولاً، على الورق، قبل أي معدات."),("نصوّر.","بفريقنا وكاميراتنا، حيث تكون القصة."),("نُنهي.","مونتاج وتلوين وصوت، حتى الإطار الأخير.")],
+ ah="من دمشق.",
+ ap1="آسكون كرييتف وكالة إبداعية في دمشق. فريق واحد يكتب ويصوّر ويُنهي كل عمل بنفسه، فلا تضيع الفكرة بين الأيدي.",
+ ap2="في شعارنا زرّان: التشغيل والتسجيل.<br>المثلث حرف A من Ask، والدائرة حرف O من On.<br>نسأل، ثم نضغط تسجيل.",
+ ch="لنبدأ بسؤال.", mail="البريد", tel="الهاتف", addr="المكتب",
+ address="مجمع العدوي التجاري ٦٤/٢٦، حي العدوي، دمشق",
+ n="الاسم", e="البريد الإلكتروني", m="المشروع", send="إرسال",
+ qt="مشروع جديد | آسكون كرييتف", qd="بضعة أسئلة، ثم نعود إليك بفكرة وعرض.",
+ qh="مشروع جديد", qp="بضعة أسئلة، ثم نعود إليك بفكرة وعرض.",
+ s1="ما الذي تحتاجه؟", svcs=["فكرة واستراتيجية إبداعية","إعلان أو فيلم علامة","فيلم وثائقي","تصوير فوتوغرافي","ما بعد الإنتاج","شيء آخر"],
+ s2="عن المشروع", date="الموعد", loc="المكان", desc="الفكرة، بكلماتك",
+ s3="عنك", fn="الاسم", co="الجهة", em="البريد الإلكتروني", ph2="الهاتف", qs="إرسال",
  og_locale="ar_AR", og_alt="شعار آسكون كرييتف"),
 }
 
@@ -183,10 +179,9 @@ def jsonld(lang):
 def home(l):
     c = C[l]; ar = l == "ar"; pre = "/ar" if ar else ""
     has_work = bool(WORK)
-    svc = "".join(f'<li><h3>{a}</h3><div><p>{b}</p><small>{t}</small></div></li>' for a, b, t in c["svc"])
+    makes = "".join(f'<li><span class="n">{i:02d}</span><span>{t}</span></li>' for i, t in enumerate(c["makes"], 1))
     steps = "".join(f'<li class="clip g{g}"><span class="n">{i}</span><h3>{a}</h3><p>{b}</p></li>'
                     for i, ((a, b), g) in enumerate(zip(c["steps"], (3, 4, 5, 3)), 1))
-    facts = "".join(f'<li><span class="dot"></span><div><b>{a}</b>{b}</div></li>' for a, b in c["facts"])
     if SHOWREEL_ID:
         hero_frame = f'<div class="frame">{iframe(SHOWREEL_ID, "Askon showreel")}</div>'
     else:  # decorative viewfinder: brand mark + live scroll timecode, no fake player
@@ -202,8 +197,8 @@ def home(l):
             f'<article{W1 if i == 0 else ""}><div class="frame">{iframe(v, (at if ar else et))}</div>'
             f'<h3>{at if ar else et}</h3><p>{am if ar else em_}</p></article>'
             for i, (v, et, em_, at, am) in enumerate(WORK))
-        work = (f'<section id="work" data-clip="{c["wh"]}" class="on-ink"><div class="wrap">\n'
-                f' <div class="head"><h2>{c["wh"]}</h2><p>{c["wp"]}</p></div>\n <div class="work-grid">{arts}</div>\n</div></section>\n')
+        work = (f'<section id="work" data-clip="{c["wh"]}"><div class="wrap">\n'
+                f' <div class="head"><h2>{c["wh"]}</h2></div>\n <div class="work-grid">{arts}</div>\n</div></section>\n')
     ph1 = '<span class="ltr">+963 959 654 951</span>'; ph2 = '<span class="ltr">+963 959 401 656</span>'
     return head(l, c["t"], c["d"], "/", "/ar/", jsonld(l)) + f'''<body>
 <a class="skip" href="#main">{c["skip"]}</a>
@@ -222,20 +217,24 @@ def home(l):
   </div>
  </div>
 </section>
-<section id="services" data-clip="{c["sh"]}"><div class="wrap">
- <div class="head"><h2>{c["sh"]}</h2><p>{c["sp"]}</p></div>
- <ul class="svc">{svc}</ul>
+<section id="why" data-clip="{c["mc"]}"><div class="wrap manifesto">
+ <h2>{c["mh"]}</h2>
+ <div><p>{c["mp"]}</p><p class="kicker">{c["mk"]}</p></div>
+</div></section>
+<section id="services" data-clip="{c["sh"]}" class="on-ink"><div class="wrap">
+ <div class="head"><h2>{c["sh"]}</h2></div>
+ <ol class="makes">{makes}</ol>
  <p class="common"><span class="dot"></span>{c["common"]}</p>
 </div></section>
 {work}<section id="process" data-clip="{c["pr"]}"><div class="wrap">
- <div class="head"><h2>{c["pr"]}</h2><p>{c["prp"]}</p></div>
+ <div class="head"><h2>{c["pr"]}</h2></div>
  <div class="ruler" aria-hidden="true"></div>
  <ol class="reel">{steps}</ol>
 </div></section>
 <section id="about" data-clip="{c["nav_about"]}" class="on-ink"><div class="wrap">
  <h2 class="statement">{c["ah"]}</h2>
- <div class="about"><div><p>{c["ap1"]}</p><p>{c["ap2"]}</p></div>
- <ul class="facts">{facts}</ul></div>
+ <div class="about"><div><p>{c["ap1"]}</p><p class="markstory">{c["ap2"]}</p></div>
+ <figure class="markfig" aria-hidden="true"><img src="/assets/askon-symbol-reversed.svg" alt="" width="260" height="227"></figure></div>
 </div></section>
 <section id="contact" data-clip="{c["nav_contact"]}"><div class="wrap contact-grid">
  <div><h2>{c["ch"]}</h2>
@@ -292,8 +291,8 @@ def notfound():
     return h + f'''<body>
 <a class="skip" href="#main">{c["skip"]}</a>
 {header("en", "/", "/ar/", bool(WORK))}
-<main id="main" class="notfound on-ink"><div class="wrap"><h1>{c["nf_h"]}</h1><p>{c["nf_p"]} <a href="/">{c["nf_a"]}</a>.</p>
-<p lang="ar" dir="rtl">الصفحة غير موجودة. <a href="/ar/">العودة إلى الصفحة الرئيسية</a>.</p></div></main>
+<main id="main" class="notfound on-ink"><div class="wrap"><h1>{c["nf_h"]}</h1><p>{c["nf_p"]} <a href="/">{c["nf_a"]}</a></p>
+<p lang="ar" dir="rtl">لا شيء هنا. لكن السؤال في محله. <a href="/ar/">العودة إلى البداية</a></p></div></main>
 {footer("en")}
 <script src="/main.js" defer></script>
 </body>

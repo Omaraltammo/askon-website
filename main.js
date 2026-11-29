@@ -4,15 +4,15 @@
   root.classList.add("js");
   var AR = root.lang === "ar";
   var T = AR ? {
-    sending: "جاري الإرسال...", ok: "وصلنا طلبك. سنرد عليك قريباً.",
-    errReq: "أكمل الحقول المطلوبة ثم أعد المحاولة.",
-    errSvc: "اختر خدمة واحدة على الأقل.", errBot: "أكّد أنك لست روبوتاً ثم أعد المحاولة.",
-    errSend: "تعذّر الإرسال. حاول مرة أخرى أو راسلنا على info@askonltd.com.", wait: "انتظر لحظات قبل إرسال طلب جديد."
+    sending: "جارٍ الإرسال…", ok: "وصلت. سنكون على تواصل قريباً.",
+    errReq: "بعض الحقول ما زالت فارغة.",
+    errSvc: "اختر شيئاً واحداً على الأقل.", errBot: "أكّد أنك لست روبوتاً.",
+    errSend: "لم تصل الرسالة. حاول مجدداً، أو راسلنا على info@askonltd.com.", wait: "لحظة، قبل الإرسال مجدداً."
   } : {
-    sending: "Sending...", ok: "Request received. We will reply soon.",
-    errReq: "Please complete the required fields and try again.",
-    errSvc: "Choose at least one service.", errBot: "Confirm you are human, then try again.",
-    errSend: "Could not send. Try again or email info@askonltd.com.", wait: "Please wait a moment before sending again."
+    sending: "Sending…", ok: "Received. We’ll be in touch soon.",
+    errReq: "A few fields are still empty.",
+    errSvc: "Choose at least one.", errBot: "Confirm you’re human.",
+    errSend: "That didn’t go through. Try again, or email info@askonltd.com.", wait: "One moment before sending again."
   };
 
   var CFG = { service: "service_6t9szgi", key: "Hfom3ZLXXLSCkZRcL", contactTpl: "template_1fs4hrl", quoteTpl: "template_6akujta" };
