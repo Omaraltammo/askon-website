@@ -277,3 +277,128 @@
   }, { rootMargin: "0px 0px -10% 0px" });
   items.forEach(function (el) { io.observe(el); });
 })();
+
+/* Projects: the edit suite. Monitor + clapperboard + film strip + multi-track timeline */
+(function () {
+  var dataEl = document.getElementById("projects-data");
+  if (!dataEl) return;
+  var P = JSON.parse(dataEl.textContent), cur = 0;
+  var AR = document.documentElement.lang === "ar";
+  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var $ = function (id) { return document.getElementById(id); };
+  var mon = $("monitor"), still = $("still"), flash = $("flash"), slate = $("slate"), strip = $("strip");
+  var tracks = $("tracks"), head = $("tl-head"), video = mon.querySelector("video");
+  var main = document.querySelector(".suite");
+
+  function base(p) { return "/assets/work/" + p.slug + "/"; }
+  function cut() { if (reduce) return; flash.classList.remove("go"); void flash.offsetWidth; flash.classList.add("go"); }
+  function snap() { if (reduce) return; slate.classList.remove("snap"); void slate.offsetWidth; slate.classList.add("snap"); }
+
+  function placeHead() {
+    var on = tracks.querySelector(".clip2.on"); if (!on) return;
+    var t = tracks.getBoundingClientRect(), r = on.getBoundingClientRect();
+    head.style.left = (r.left - t.left + Math.min(28, r.width / 2)) + "px";
+  }
+
+  function setStill(i) {
+    var p = P[cur];
+    [].forEach.call(strip.children, function (b, k) { b.classList.toggle("on", k === i); });
+    cut();
+    if (i === 0 && video) { mon.classList.remove("show-still"); video.play && video.play().catch(function () {}); return; }
+    still.src = base(p) + p.stills[i] + ".webp"; mon.classList.add("show-still");
+    if (video) video.pause();
+  }
+
+  function show(i) {
+    if (i < 0 || i >= P.length) return;
+    cur = i; var p = P[i], b = base(p);
+    $("s-scene").textContent = p.scene; $("s-title").textContent = p.title; $("s-loc").textContent = p.loc;
+    $("s-partner").textContent = p.partner || "-"; $("s-year").textContent = p.year; $("s-kind").textContent = p.kind;
+    $("s-note").textContent = p.note; $("lower").textContent = p.lower || p.loc;
+    $("scn").textContent = "SC " + p.scene + " · TK 01"; $("tc-top").textContent = p.tc;
+    still.alt = p.title; still.src = b + p.stills[0] + ".webp";
+    if (video) {
+      if (p.loop) { video.hidden = false; if (video.getAttribute("src") !== b + p.loop) { video.src = b + p.loop; video.poster = b + p.stills[0] + ".webp"; } mon.classList.remove("show-still"); video.play().catch(function () {}); }
+      else { video.hidden = true; video.pause(); mon.classList.add("show-still"); }
+    }
+    strip.innerHTML = "";
+    p.stills.forEach(function (s, k) {
+      var btn = document.createElement("button"); btn.type = "button"; btn.setAttribute("aria-label", (AR ? "لقطة " : "Frame ") + (k + 1));
+      if (k === 0) btn.className = "on";
+      var im = document.createElement("img"); im.src = b + s + "-t.webp"; im.alt = ""; im.width = 160; im.height = 90; im.loading = "lazy";
+      btn.appendChild(im); strip.appendChild(btn);
+    });
+    [].forEach.call(tracks.querySelectorAll(".clip2[data-p]"), function (c) { c.classList.toggle("on", +c.getAttribute("data-p") === i); });
+    var side = $("side-bar"); if (side) side.style.height = ((i + 1) / P.length * 100) + "%";
+    cut(); snap(); placeHead();
+  }
+
+  strip.addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) setStill([].indexOf.call(strip.children, b)); });
+  tracks.addEventListener("click", function (e) {
+    var c = e.target.closest(".clip2[data-p]"); if (c) { show(+c.getAttribute("data-p")); return; }
+    var s = e.target.closest(".solo"); if (!s) return;
+    var tr = s.closest(".track"), on = s.getAttribute("aria-pressed") !== "true";
+    [].forEach.call(tracks.querySelectorAll(".solo"), function (x) { x.setAttribute("aria-pressed", "false"); x.closest(".track").classList.remove("solo-on"); });
+    if (on) { s.setAttribute("aria-pressed", "true"); tr.classList.add("solo-on"); }
+    tracks.classList.toggle("soloed", on);
+  });
+
+  // Bin: the plain list view
+  var binBtn = document.querySelector(".bin-btn"), bin = $("bin");
+  function binOpen(o) { bin.hidden = !o; binBtn.setAttribute("aria-expanded", o ? "true" : "false"); if (o) bin.querySelector("button").focus(); }
+  binBtn.addEventListener("click", function () { binOpen(bin.hidden); });
+  bin.addEventListener("click", function (e) {
+    if (e.target.closest(".bin-close")) { binOpen(false); binBtn.focus(); return; }
+    var b = e.target.closest("button[data-p]"); if (b) { binOpen(false); show(+b.getAttribute("data-p")); }
+  });
+
+  // Keyboard: arrows move between projects (direction follows reading order), J/K/L like an editor
+  document.addEventListener("keydown", function (e) {
+    if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.metaKey || e.ctrlKey || e.altKey) return;
+    var k = e.key.toLowerCase(), nextKey = AR ? "arrowleft" : "arrowright", prevKey = AR ? "arrowright" : "arrowleft";
+    if (k === "escape" && !bin.hidden) { binOpen(false); binBtn.focus(); return; }
+    if (k === nextKey || k === "l") { e.preventDefault(); show(Math.min(cur + 1, P.length - 1)); }
+    else if (k === prevKey || k === "j") { e.preventDefault(); show(Math.max(cur - 1, 0)); }
+    else if (k === "k" && video && !video.hidden) { e.preventDefault(); video.paused ? video.play() : video.pause(); }
+  });
+
+  // Phone: swipe up / down between projects, like a reel
+  var y0 = null;
+  mon.parentNode.addEventListener("touchstart", function (e) { y0 = e.touches[0].clientY; }, { passive: true });
+  mon.parentNode.addEventListener("touchend", function (e) {
+    if (y0 === null) return; var dy = e.changedTouches[0].clientY - y0; y0 = null;
+    if (Math.abs(dy) > 60) show(dy < 0 ? Math.min(cur + 1, P.length - 1) : Math.max(cur - 1, 0));
+  }, { passive: true });
+
+  // Live timecode on the monitor while the loop plays
+  if (video) video.addEventListener("timeupdate", function () {
+    var b = P[cur].tc.split(":").map(Number), f = Math.floor(video.currentTime * 25);
+    var tot = ((b[0] * 60 + b[1]) * 60 + b[2]) * 25 + b[3] + f;
+    var pad = function (n) { return (n < 10 ? "0" : "") + n; };
+    $("tc-mon").textContent = pad(Math.floor(tot / 90000)) + ":" + pad(Math.floor(tot / 1500) % 60) + ":" + pad(Math.floor(tot / 25) % 60) + ":" + pad(tot % 25);
+  });
+
+  addEventListener("resize", placeHead);
+  addEventListener("load", placeHead);
+  placeHead();
+
+  // Countdown leader: 3, 2, 1 once per visit. Skippable; skipped entirely for reduced motion
+  var seen = false; try { seen = sessionStorage.getItem("askon-leader") === "1"; sessionStorage.setItem("askon-leader", "1"); } catch (err) {}
+  if (reduce || seen) { snap(); return; }
+  var L = document.createElement("div"); L.className = "leader"; L.setAttribute("aria-hidden", "true");
+  L.innerHTML = '<div class="ring"><span class="cross"></span><b>3</b></div><button class="skip2" type="button"></button>';
+  L.querySelector(".skip2").textContent = main.getAttribute("data-skip");
+  document.body.appendChild(L);
+  var ring = L.querySelector(".ring"), num = L.querySelector("b"), t0 = performance.now(), done = false, shown = 3;
+  function end() { if (done) return; done = true; L.classList.add("out"); snap(); setTimeout(function () { L.remove(); }, 450); }
+  L.querySelector(".skip2").addEventListener("click", end);
+  L.addEventListener("click", end);
+  (function tick(now) {
+    if (done) return;
+    var p = (now - t0) / 450, k = 3 - Math.floor(p);
+    if (k < 1) { end(); return; }
+    if (k !== shown) { shown = k; num.textContent = k; }
+    ring.style.setProperty("--a", ((p % 1) * 360) + "deg");
+    requestAnimationFrame(tick);
+  })(t0);
+})();

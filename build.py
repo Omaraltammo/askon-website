@@ -159,7 +159,7 @@ def brand(lang, h):
 def header(lang, en_path, ar_path, with_work):
     c = C[lang]; ar = lang == "ar"; pre = "/ar" if ar else ""
     other_href = en_path if ar else ar_path
-    work = f'<a href="{pre}/#work">{c["nav_work"]}</a>' if with_work else ""
+    work = f'<a href="{pre}/projects.html">{c["nav_work"]}</a>'
     return (f'<header id="site-header" class="site-header"><div class="wrap">{brand(lang,52)}'
             f'<button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">{c["menu"]}</button>'
             f'<nav class="nav" id="nav" aria-label="{"الرئيسية" if ar else "Main"}">{work}'
@@ -209,7 +209,7 @@ def home(l):
                       f'<span class="rec"><span class="dot"></span>{c["rec"]}</span>'
                       f'<img class="mark" src="/assets/askon-symbol-reversed.svg" alt="">'
                       f'<span class="tc" data-tc>00:00:00:00</span></div>')
-    b2 = f'<a class="btn ghost" href="#work">{c["b2"]}</a>' if has_work else ""
+    b2 = f'<a class="btn ghost" href="{pre}/projects.html">{c["b2"]}</a>'
     work = ""
     if has_work:
         W1 = ' class="w1"'
@@ -381,6 +381,93 @@ def quote(l):
 {footer(l)}
 ''' + SCRIPTS
 
+# ---------------------------------------------------------------- projects page (the edit suite)
+# Add a project: put its stills (1600x900 .webp + 320x180 "-t.webp") and an optional short silent loop.mp4
+# in assets/work/<slug>/, then add an entry below. "track" decides which timeline lane it sits on.
+TRACKS = [("doc", "V1", "توثيق", "Documentation"), ("video", "V2", "الإنتاج المرئي", "Video production"), ("photo", "V3", "التصوير", "Photography")]
+PROJECTS = [
+    dict(slug="kanaf", track="doc", year="2026", tc="01:00:12:08", loop="loop.mp4",
+         stills=["01-flare", "02-aerial", "03-walk", "04-street", "05-camp", "06-kids", "07-alley", "08-logo"],
+         ar=dict(title="كنف في سوريا", loc="مخيمات الشمال السوري", lower="خربة الجوز، إدلب",
+                 partner="منظمة غصن الزيتون، بدعم من مركز الملك سلمان للإغاثة", kind="توثيق",
+                 note="رافقنا حملة توزيع المساعدات بين المخيمات، ووثّقناها من الأرض ومن الجو. كان السؤال: كيف ننقل الأثر بصدق، دون أن نمسّ كرامة أحد؟"),
+         en=dict(title="Kanaf in Syria", loc="Camps of northern Syria", lower="Khirbet al-Joz, Idlib",
+                 partner="Olive Branch, supported by KSrelief", kind="Documentation",
+                 note="We followed an aid distribution campaign across the camps and documented it from the ground and from the air. The question was: how do we show the impact honestly, without taking anyone's dignity?")),
+]
+PJ = {
+"ar": dict(t="أعمالنا | آسكون كرييتف", d="مختارات من أعمال آسكون كرييتف: توثيق وإنتاج مرئي وتصوير، معروضة كغرفة مونتاج.",
+           h="أعمالنا", bin="المكتبة", close="إغلاق", scene="مشهد", project="المشروع", loc="الموقع", partner="الشريك", year="السنة",
+           note="ملاحظة المخرج", soon="قريباً", yours="مشروعك", skip="تخطَّ", stills="لقطات من المشروع", tracks="المشاريع",
+           keys="تنقّل بين المشاريع بالأسهم، أو كالمونتير:", jkl="رجوع · إيقاف · تقديم", shot="لقطة"),
+"en": dict(t="Work | Askon Creative Agency", d="Selected work by Askon Creative: documentation, video production and photography, shown as an edit suite.",
+           h="Work", bin="Bin", close="Close", scene="Scene", project="Project", loc="Location", partner="Partner", year="Year",
+           note="Director's note", soon="Coming soon", yours="Your project", skip="Skip", stills="Frames from the project", tracks="Projects",
+           keys="Move between projects with the arrow keys, or like an editor:", jkl="back · pause · forward", shot="Frame"),
+}
+
+def projects(l):
+    c = C[l]; p = PJ[l]; ar = l == "ar"; pre = "/ar" if ar else ""
+    first = PROJECTS[0]; f = first[l]; base = f'/assets/work/{first["slug"]}/'
+    strip = "".join(f'<button type="button" data-i="{i}"{" class=\"on\"" if i == 0 else ""} aria-label="{p["shot"]} {i+1}">'
+                    f'<img src="{base}{s}-t.webp" alt="" width="160" height="90" loading="lazy"></button>' for i, s in enumerate(first["stills"]))
+    lanes = ""
+    for key, code, tar, ten in TRACKS:
+        items = [(i, pr) for i, pr in enumerate(PROJECTS) if pr["track"] == key]
+        clips = "".join(f'<button type="button" class="clip2{" on" if i == 0 else ""}" data-p="{i}">'
+                        f'<img src="/assets/work/{pr["slug"]}/{pr["stills"][1 if len(pr["stills"]) > 1 else 0]}-t.webp" alt="" width="80" height="45">{pr[l]["title"]}</button>' for i, pr in items)
+        if not items: clips = f'<span class="clip2 ghost">{p["soon"]}</span>'
+        if key == TRACKS[0][0]: clips += f'<a class="clip2 end" href="{pre}/quote.html">{p["yours"]} <span aria-hidden="true">{"←" if ar else "→"}</span></a>'
+        lanes += (f'<div class="track" data-track="{key}"><div class="lab"><span>{code} · {tar if ar else ten}</span>'
+                  f'<button class="solo" type="button" aria-pressed="false" title="Solo">S</button></div><div class="lane">{clips}</div></div>')
+    data = json.dumps([dict(slug=pr["slug"], year=pr["year"], tc=pr["tc"], loop=pr.get("loop", ""), stills=pr["stills"],
+                            scene=f"{i+1:02d}", **pr[l]) for i, pr in enumerate(PROJECTS)], ensure_ascii=False)
+    binlist = "".join(f'<li><button type="button" data-p="{i}"><span class="ltr">{i+1:02d}</span><b>{pr[l]["title"]}</b><span>{pr[l]["loc"]} · {pr["year"]}</span></button></li>' for i, pr in enumerate(PROJECTS))
+    video = (f'<video src="{base}{first["loop"]}" poster="{base}{first["stills"][0]}.webp" autoplay muted loop playsinline preload="metadata" aria-hidden="true"></video>'
+             if first.get("loop") else "")
+    return head(l, p["t"], p["d"], "/projects.html", "/ar/projects.html") + f'''<body class="page-suite">
+<a class="skip" href="#main">{c["skip"]}</a>
+{header(l, "/projects.html", "/ar/projects.html", True)}
+<main id="main" class="suite" data-skip="{p["skip"]}">
+ <div class="wrap">
+  <div class="suite-top"><h1 class="l"><span class="dot rec-dot"></span>{p["h"]}<span class="sep"></span><span class="tc" id="tc-top">{first["tc"]}</span></h1>
+   <button class="bin-btn" type="button" aria-expanded="false" aria-controls="bin">{p["bin"]} <span aria-hidden="true">☰</span></button></div>
+  <div class="stage">
+   <div class="monitor" id="monitor">
+    {video}<img class="still" id="still" src="{base}{first["stills"][0]}.webp" alt="{f["title"]}" width="1600" height="900">
+    <i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i>
+    <span class="rec"><span class="dot"></span>REC</span><span class="scn ltr" id="scn">SC 01 · TK 01</span>
+    <span class="lower" id="lower">{f["lower"]}</span><span class="tcm" id="tc-mon">{first["tc"]}</span>
+    <div class="flash" id="flash"></div>
+   </div>
+   <article class="slate" id="slate" aria-live="polite">
+    <div class="clap" aria-hidden="true"><span class="arm"></span><span class="base"></span></div>
+    <dl class="slate-body">
+     <div class="slate-row"><dt>{p["scene"]}</dt><dd id="s-scene">01</dd></div>
+     <div class="slate-row title"><dt>{p["project"]}</dt><dd id="s-title">{f["title"]}</dd></div>
+     <div class="slate-row loc"><dt>{p["loc"]}</dt><dd id="s-loc">{f["loc"]}</dd></div>
+     <div class="slate-row"><dt>{p["partner"]}</dt><dd id="s-partner">{f["partner"]}</dd></div>
+     <div class="slate-row"><dt>{p["year"]}</dt><dd><span class="pair"><span id="s-year">{first["year"]}</span><span class="kind" id="s-kind">{f["kind"]}</span></span></dd></div>
+    </dl>
+    <p class="slate-note"><b>{p["note"]}</b><span id="s-note">{f["note"]}</span></p>
+   </article>
+   <div class="side" aria-hidden="true"><span id="side-bar"></span></div>
+  </div>
+  <div class="strip" id="strip" role="group" aria-label="{p["stills"]}">{strip}</div>
+  <div class="tl2" role="group" aria-label="{p["tracks"]}">
+   <div class="tl2-ruler" aria-hidden="true"></div>
+   <div class="tracks" id="tracks"><span class="tl2-head" id="tl-head" aria-hidden="true"></span>{lanes}</div>
+   <p class="keys">{p["keys"]} <kbd>J</kbd> <kbd>K</kbd> <kbd>L</kbd> <span>({p["jkl"]})</span></p>
+  </div>
+  <div class="bin" id="bin" hidden><div class="bin-head"><b>{p["bin"]}</b><button type="button" class="bin-close">{p["close"]}</button></div><ol>{binlist}</ol></div>
+ </div>
+ <script type="application/json" id="projects-data">{data}</script>
+</main>
+<script src="/main.js" defer></script>
+</body>
+</html>
+'''
+
 def notfound():
     """One 404 for the whole site (GitHub Pages serves a single 404.html). English first, Arabic line below."""
     c = C["en"]; a = C["ar"]
@@ -404,7 +491,7 @@ def sitemap():
                f'<xhtml:link rel="alternate" hreflang="x-default" href="{SITE+en}"/>')
         return "".join(f'<url><loc>{SITE+p}</loc><lastmod>{today}</lastmod>{alt}</url>\n' for p in (en, ar))
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
-            'xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + url("/", "/ar/") + url("/quote.html", "/ar/quote.html") + '</urlset>\n')
+            'xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + url("/", "/ar/") + url("/quote.html", "/ar/quote.html") + url("/projects.html", "/ar/projects.html") + '</urlset>\n')
 
 def write(rel, text):
     p = os.path.join(HERE, rel); os.makedirs(os.path.dirname(p), exist_ok=True)
@@ -414,6 +501,7 @@ if __name__ == "__main__":
     for l, d in (("en", ""), ("ar", "ar/")):
         write(d + "index.html", home(l))
         write(d + "quote.html", quote(l))
+        write(d + "projects.html", projects(l))
     write("404.html", notfound())
     write("sitemap.xml", sitemap())
-    print("built: index, quote, ar/index, ar/quote, 404, sitemap")
+    print("built: index, quote, projects (en + ar), 404, sitemap")
