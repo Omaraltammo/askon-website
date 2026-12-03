@@ -110,3 +110,40 @@
   addEventListener("load", function () { size(); req(); });
   size(); draw();
 })();
+
+/* Small motion touches: words appear like subtitles, blocks come into focus like a lens pulling focus */
+(function () {
+  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // 1. Subtitle-style word reveal (whole words stay in one span, so Arabic letters keep joining)
+  [].forEach.call(document.querySelectorAll(".manifesto h2, .manifesto .kicker, .statement"), function (el) {
+    el.setAttribute("data-words", "");
+    var i = 0;
+    (function walk(node) {
+      [].slice.call(node.childNodes).forEach(function (n) {
+        if (n.nodeType === 3) {
+          var frag = document.createDocumentFragment();
+          n.textContent.split(/(\s+)/).forEach(function (part) {
+            if (!part) return;
+            if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(part)); return; }
+            var s = document.createElement("span"); s.className = "w"; s.textContent = part;
+            s.style.transitionDelay = (i++ * 70) + "ms"; frag.appendChild(s);
+          });
+          node.replaceChild(frag, n);
+        } else if (n.nodeType === 1 && n.tagName !== "BR") walk(n);
+      });
+    })(el);
+  });
+  // 2. Focus-pull reveal, staggered inside each group
+  var groups = [".manifesto > div", ".makes li", ".common", ".reel .clip", ".markfig", ".about > div > p", ".contact-grid > div", ".contact-grid form", ".work-grid article"];
+  groups.forEach(function (sel) {
+    [].forEach.call(document.querySelectorAll(sel), function (el, k) {
+      el.classList.add("reveal"); el.style.transitionDelay = Math.min(k, 6) * 90 + "ms";
+    });
+  });
+  var items = [].slice.call(document.querySelectorAll(".reveal, [data-words]"));
+  if (reduce || !("IntersectionObserver" in window)) { items.forEach(function (el) { el.classList.add("in"); }); return; }
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+  }, { rootMargin: "0px 0px -10% 0px" });
+  items.forEach(function (el) { io.observe(el); });
+})();

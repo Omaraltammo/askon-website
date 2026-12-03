@@ -210,4 +210,20 @@ main>section.quote-page{padding-top:clamp(48px,7vw,96px)}
 .markfig{margin:0;display:grid;place-items:center}
 .markfig img{width:min(260px,60%);height:auto}
 @media (max-width:900px){.manifesto{grid-template-columns:1fr}.markfig{display:none}}
+
+/* Motion touches (only when JS runs; reduced-motion users see everything at once) */
+.js .reveal{opacity:0;filter:blur(10px);transform:scale(1.015);transition:opacity .9s ease,filter .9s ease,transform .9s cubic-bezier(.2,.8,.2,1)}
+.js .reveal.in{opacity:1;filter:none;transform:none}
+.js [data-words] .w{display:inline-block;opacity:0;transform:translateY(.35em);transition:opacity .5s ease,transform .5s cubic-bezier(.2,.8,.2,1)}
+.js [data-words].in .w{opacity:1;transform:none}
+/* Viewfinder corners settle like a camera finding focus */
+.vf i{animation:focus 1.1s cubic-bezier(.2,.8,.2,1) .3s both}
+@keyframes focus{from{opacity:0;transform:scale(1.6)}60%{opacity:1}to{transform:none}}
+.vf .mark{animation:sharpen 1.4s ease .5s both}
+@keyframes sharpen{from{opacity:0;filter:blur(12px)}to{opacity:.95;filter:none}}
+/* What we make: a REC dot slides in on hover, like arming a take */
+.makes li{position:relative;transition:padding .3s ease}
+.makes li::before{content:"";position:absolute;inset-inline-start:0;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:var(--fuchsia);transform:scale(0);transition:transform .3s ease}
+.makes li:hover{padding-inline-start:28px}
+.makes li:hover::before{transform:scale(1);animation:rec 1.6s steps(1) .3s infinite}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
