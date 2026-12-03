@@ -390,21 +390,56 @@ def _el(cls, el, i):
     tag_end = el.index(" ")
     return el[:tag_end] + f' class="{cls} d{i}" pathLength="1"' + el[tag_end:]
 
+CV_UI = {
+ "ar": dict(file="askon · ستوري بورد", user="آسكون", layers="الطبقات", label="من دمشق: جلسة رسم ستوري بورد مسجّلة",
+            play="تشغيل", pause="إيقاف"),
+ "en": dict(file="askon · storyboard", user="Askon", layers="Layers", label="From Damascus: a recorded storyboard session",
+            play="Play", pause="Pause"),
+}
+CV_TOOLS = [
+ ("move", '<path d="M6 3l12 7-5 1.6L10.5 17z"/>'),
+ ("frame", '<path d="M7 3v18M17 3v18M3 7h18M3 17h18"/>'),
+ ("pen", '<path d="M4 20l3-1 11-11-2-2L5 17zM14 6l2 2"/>'),
+ ("text", '<path d="M5 5h14M12 5v14M9 19h6"/>'),
+ ("fill", '<path d="M5 12l7-7 7 7-7 7zM19 15c1 1.6 1.6 2.6 1.6 3.3a1.6 1.6 0 0 1-3.2 0c0-.7.6-1.7 1.6-3.3z"/>'),
+ ("hand", '<path d="M8 12V6a1.5 1.5 0 0 1 3 0v5M11 11V4.5a1.5 1.5 0 0 1 3 0V11M14 11V6a1.5 1.5 0 0 1 3 0v7c0 4-2.5 7-6 7-2.5 0-4-1.5-5.5-4L4 13a1.5 1.5 0 0 1 2.5-1.5L8 13"/>'),
+]
+
 def storyboard_block(l):
-    t = SB[l]; lis = []
+    t = SB[l]; u = CV_UI[l]; frs = []; layers = []
     for k, ((shot, cam, cap), sk) in enumerate(zip(t["panels"], SKETCH)):
         main = "".join(_el(c, e, i) for i, (c, e) in enumerate(sk))
         ghost = "".join(_el(c, e, i) for i, (c, e) in enumerate(sk) if c in ("sk", "sk-f"))
-        last = " sb-last" if k == 5 else ""
-        lis.append(f'''<li class="sb-p{last}"><div class="sb-top"><span class="ltr sb-n">SC {k+1:02d}</span><span class="sb-shot">{shot}</span><span class="ltr sb-dur">0:0{3 if k < 5 else 4}</span></div>
-   <div class="sb-frame"><svg viewBox="0 0 320 180" aria-hidden="true" focusable="false"><g class="sb-g">{main}</g><g class="sb-ghost">{ghost}</g></svg><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i></div>
-   <p class="sb-cap">{cap}</p><span class="sb-cam ltr">{cam}</span></li>''')
-    return f'''<div class="sb-wrap" id="sb">
-  <div class="sb-head"><span class="sb-sheet">{t["sheet"]}</span><span class="sb-sc">{t["scenes"]}</span>
-   <button type="button" class="tgl sb-play" id="sb-play">{t["play"]}</button></div>
-  <svg class="sb-defs" width="0" height="0" aria-hidden="true" focusable="false"><filter id="pencil"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="1.6"/></filter></svg>
-  <ol class="sb">{"".join(lis)}</ol>
+        frs.append(f'''<div class="cv-fr{" cv-last" if k == 5 else ""}" data-k="{k}">
+     <div class="cv-lab"><span class="ltr">SC {k+1:02d}</span>{shot}</div>
+     <svg class="cv-box" viewBox="0 0 320 180" width="320" height="180" focusable="false"><rect class="cv-bd" x="0" y="0" width="320" height="180" rx="8"/><path class="cv-thirds" d="M106.7 0V180M213.3 0V180M0 60H320M0 120H320"/><g class="cv-g">{main}</g><g class="cv-ghost">{ghost}</g></svg>
+     <span class="cv-dim ltr">1920 × 1080</span>
+     <p class="cv-cap" data-full="{cap}"></p><span class="cv-cam ltr">{cam}</span></div>''')
+        layers.append(f'<li data-k="{k}"><i></i><span class="ltr">SC {k+1:02d}</span> {shot}</li>')
+    tools = "".join(f'<span class="cv-tool" data-tool="{n}"><svg viewBox="0 0 24 24">{p}</svg></span>' for n, p in CV_TOOLS)
+    sr = "".join(f"<li>{cap}</li>" for shot, cam, cap in t["panels"])
+    return f'''<div class="cv" id="cv">
+  <div class="cv-screen" id="cv-screen" aria-hidden="true">
+   <div class="cv-top"><span class="cv-file">{u["file"]}</span><span class="cv-tools">{tools}</span>
+    <span class="cv-av">A</span><span class="cv-rec"><span class="dot"></span>REC <b class="ltr" id="cv-rtc">00:00</b></span></div>
+   <div class="cv-view" id="cv-view">
+    <div class="cv-world" id="cv-world"><svg class="cv-links" id="cv-links" width="10" height="10" focusable="false"></svg>{"".join(frs)}</div>
+    <div class="cv-cursor" id="cv-cursor"><svg viewBox="0 0 20 22"><path d="M2 2l15 8.5-6.6 1.6L7.2 19z"/></svg><span>{u["user"]}</span></div>
+    <span class="cv-ripple" id="cv-ripple"></span>
+    <span class="cv-key ltr" id="cv-key"></span><span class="cv-speed ltr" id="cv-speed"></span>
+    <aside class="cv-layers"><b>{u["layers"]}</b><ol id="cv-layers">{"".join(layers)}</ol></aside>
+   </div>
+  </div>
+  <div class="film-bar">
+   <button type="button" class="fb-play" id="cv-play" aria-label="{u["play"]}" data-play="{u["play"]}" data-pause="{u["pause"]}"></button>
+   <span class="fb-tc ltr" id="cv-tc">00:00:00:00</span>
+   <div class="fb-track" id="cv-track" role="slider" tabindex="0" aria-label="{u["label"]}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="cv-fill"></i><span class="fb-head" id="cv-head"></span></div>
+   <span class="fb-tc ltr" id="cv-end">00:00:00:00</span>
+  </div>
+  <ol class="sr-only">{sr}</ol>
+  <svg class="sb-defs" width="0" height="0" aria-hidden="true" focusable="false"><filter id="pencil"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="1.4"/></filter></svg>
  </div>'''
+
 
 def reframe_block(l):
     t = RF[l]; f0 = t["formats"][0]
@@ -547,7 +582,7 @@ def home(l):
   <ol class="reel" id="reel">{steps}</ol>
  </div>
 </div></section>
-<section id="about" data-clip="{c["nav_about"]}" class="on-ink sb-sec"><div class="wrap">
+<section id="about" data-clip="{c["nav_about"]}" class="on-ink cv-sec"><div class="wrap">
  <h2 class="statement">{c["ah"]}</h2>
   {storyboard_block(l)}
 </div></section>
