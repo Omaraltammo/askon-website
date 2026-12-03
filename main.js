@@ -533,11 +533,11 @@ function askonLeader(skipLabel, done) {
     var t = tracks.getBoundingClientRect(), r = on.getBoundingClientRect();
     head.style.left = (r.left - t.left + Math.min(28, r.width / 2)) + "px";
   }
-  var monVisible = true, still = document.documentElement.classList.contains("still");
-  if (video && still) { video.removeAttribute("autoplay"); video.pause(); }
+  var monVisible = true, noMotion = document.documentElement.classList.contains("still");
+  if (video && noMotion) { video.removeAttribute("autoplay"); video.pause(); }
   function playLoop() {
     if (!video || video.hidden) return;
-    if (still) { video.pause(); return; }
+    if (noMotion) { video.pause(); return; }
     mon.classList.remove("show-still"); if (monVisible) video.play().catch(function () {});
   }
   if (video && "IntersectionObserver" in window) new IntersectionObserver(function (es) {
