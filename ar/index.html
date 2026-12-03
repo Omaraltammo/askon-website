@@ -36,7 +36,7 @@
 </head>
 <body>
 <a class="skip" href="#main">انتقل إلى المحتوى</a>
-<header id="site-header" class="site-header"><div class="wrap"><a class="brand" href="/ar/" aria-label="آسكون كرييتف"><img src="/assets/askon-logo-reversed.svg" alt="" width="150" height="52"></a><button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">القائمة</button><nav class="nav" id="nav" aria-label="الرئيسية"><div class="nav-tl"><span class="nav-ruler" aria-hidden="true"></span><span class="nav-head" aria-hidden="true"></span><span class="nav-marker" aria-hidden="true"></span><a href="/ar/projects.html" data-sec="projects">المشاريع</a><a href="/ar/#services" data-sec="services">ما نصنعه</a><a href="/ar/#about" data-sec="about">عنّا</a><a href="/ar/#contact" data-sec="contact">تواصل</a></div><a class="lang" href="/" hreflang="en" lang="en" aria-label="English">EN</a><a class="btn" href="/ar/quote.html">مشروع جديد</a></nav></div></header>
+<header id="site-header" class="site-header"><div class="wrap"><a class="brand" href="/ar/" aria-label="آسكون كرييتف"><img src="/assets/askon-logo-reversed.svg" alt="" width="150" height="52"></a><button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">القائمة</button><nav class="nav" id="nav" aria-label="الرئيسية"><div class="nav-tl"><span class="nav-ruler" aria-hidden="true"></span><span class="nav-head" aria-hidden="true"></span><span class="nav-marker" aria-hidden="true"><span class="flag"></span><span class="mtc"></span></span><a href="/ar/projects.html" data-sec="projects">المشاريع</a><a href="/ar/#services" data-sec="services">ما نصنعه</a><a href="/ar/#about" data-sec="about">عنّا</a><a href="/ar/#contact" data-sec="contact">تواصل</a></div><a class="lang" href="/" hreflang="en" lang="en" aria-label="English">EN</a><a class="btn" href="/ar/quote.html">مشروع جديد</a></nav></div></header>
 <main id="main">
 <section id="top" data-clip="المقدمة" class="hero on-ink">
  <div class="bgmark" aria-hidden="true"></div>
@@ -56,19 +56,23 @@
  <div><p>لا نبدأ من الخدمة التي نستطيع تقديمها، بل من سؤال واحد: ما النتيجة التي تريد الوصول إليها؟</p><p class="kicker">الجواب الأول سهل.<br>نحن نبحث عمّا بعده.</p></div>
 </div><div class="wrap"><ul class="stats"><li><b class="ltr">3</b><span>فرق عمل متخصصة</span></li><li><b class="ltr">12h</b><span>أقصى مدة للرد الأول</span></li><li><b class="ltr">4</b><span>مراحل مراجعة قبل أي تسليم</span></li><li><b class="ltr">1</b><span>مدير مشروع واحد، من أول سؤال حتى آخر ملف</span></li></ul></div></section>
 <section id="services" data-clip="ما نصنعه" class="on-ink"><div class="wrap">
- <div class="head"><h2>ما نصنعه</h2><p>اسحب النقاط للأعلى والأسفل وشاهد الصورة تتغيّر، أو اضغط على أي نقطة لتعرف ماذا نصنع.</p></div>
+ <div class="head"><h2>ما نصنعه</h2><p>اسحب النقاط في كل الاتجاهات، وبدّل أماكنها، وشاهد الصورة تتغيّر. أو اضغط على أي نقطة لتعرف ماذا نصنع.</p></div>
  <div class="curve" id="curve">
   <svg class="tone-defs" width="0" height="0" aria-hidden="true" focusable="false"><filter id="tone" color-interpolation-filters="sRGB"><feComponentTransfer>
    <feFuncR type="table" tableValues="0 1"/><feFuncG type="table" tableValues="0 1"/><feFuncB type="table" tableValues="0 1"/></feComponentTransfer></filter></svg>
-  <div class="curve-bar"><span class="ttl">منحنى النغمات</span><span class="chan ltr">RGB</span><span class="readout" id="readout"><span>الإدخال <b class="ltr" id="ro-in">0%</b></span><span>الإخراج <b class="ltr" id="ro-out">0%</b></span></span><button type="button" class="reset" id="curve-reset">إعادة الضبط</button></div>
+  <div class="curve-bar"><span class="ttl">منحنى النغمات</span><span class="chan ltr">RGB</span>
+   <span class="presets" role="group"><button type="button" class="preset" data-preset="cine" aria-pressed="false">سينمائي</button><button type="button" class="preset" data-preset="doc" aria-pressed="false">وثائقي</button><button type="button" class="preset" data-preset="social" aria-pressed="false">سوشيال</button></span>
+   <span class="readout" id="readout"><span>الإدخال <b class="ltr" id="ro-in">0%</b></span><span>الإخراج <b class="ltr" id="ro-out">0%</b></span></span>
+   <button type="button" class="tgl" id="curve-compare" aria-pressed="false">قبل / بعد</button><button type="button" class="reset" id="curve-reset">إعادة الضبط</button></div>
   <div class="curve-panel" id="curve-panel">
-   <div class="curve-photo"><img src="/assets/work/kanaf-idlib/01-flare.webp" alt="" width="1600" height="900" loading="lazy"></div>
+   <div class="curve-photo" id="curve-photo"><img class="orig" src="/assets/services/01.webp" alt="" width="1600" height="900" loading="lazy"><img class="graded" src="/assets/services/01.webp" alt="" width="1600" height="900" loading="lazy"></div>
    <svg class="curve-svg" viewBox="0 0 1000 560" preserveAspectRatio="none" aria-hidden="true" focusable="false">
     <path class="hist" id="hist" d=""/><g class="grid"><line x1="250" y1="0" x2="250" y2="560"/><line x1="500" y1="0" x2="500" y2="560"/><line x1="750" y1="0" x2="750" y2="560"/><line x1="0" y1="140" x2="1000" y2="140"/><line x1="0" y1="280" x2="1000" y2="280"/><line x1="0" y1="420" x2="1000" y2="420"/></g>
     <line class="diag" x1="0" y1="560" x2="1000" y2="0"/><path class="cpath" id="cpath" d="M0 560 L1000 0"/>
    </svg>
+   <div class="ba" id="ba" hidden><span class="ba-l">قبل</span><span class="ba-r">بعد</span><button type="button" class="ba-h" aria-label="قبل / بعد"></button></div>
+   <div class="svc-title" id="svc-title" aria-hidden="true"></div>
    <div class="pts" id="pts"></div>
-   <div class="tip" id="tip" aria-hidden="true"></div>
    <div class="regions"><span>الظلال</span><span>الداكن</span><span>الفاتح</span><span>الإضاءات</span></div>
   </div>
   <div class="curve-foot">
@@ -76,7 +80,7 @@
    <article class="svc-card" id="svc-card" aria-live="polite"><span class="n ltr" id="sc-n">01</span><h3 id="sc-name">الاستشارات وإدارة المشاريع</h3><p id="sc-desc">تشخيص الاحتياج، وتصميم الحل، وعرض واحد بسعر واحد.</p>
     <p class="io"><span>الإدخال: <b id="sc-in">سؤال</b></span><span class="arrow" aria-hidden="true"></span><span>الإخراج: <b id="sc-out">خطة</b></span></p></article>
   </div>
-  <script type="application/json" id="curve-data">{"items": [{"name": "الاستشارات وإدارة المشاريع", "desc": "تشخيص الاحتياج، وتصميم الحل، وعرض واحد بسعر واحد.", "inp": "سؤال", "out": "خطة"}, {"name": "الإنتاج المرئي", "desc": "إعلانات وأفلام تعريفية، من السيناريو حتى تصحيح الألوان والمكساج الصوتي.", "inp": "فكرة", "out": "إعلان"}, {"name": "الإنتاج السينمائي", "desc": "أفلام قصيرة ووثائقية، بكاميرات سينما وعدسات Prime وتصوير جوي.", "inp": "قصة", "out": "فيلم"}, {"name": "التوثيق", "desc": "المشاريع والمواقع الأثرية والمناسبات الرسمية بالصورة والفيديو، مع أرشفة منظمة.", "inp": "حدث", "out": "أرشيف"}, {"name": "التصوير الفوتوغرافي", "desc": "منتجات، عمارة، بورتريه، وسياحة.", "inp": "لحظة", "out": "صورة"}, {"name": "التصميم", "desc": "هويات بصرية، مطبوعات، وموشن غرافيك.", "inp": "هوية", "out": "نظام بصري"}, {"name": "إدارة السوشيال ميديا", "desc": "خطة نشر، ومحتوى مفصّل لكل منصة، وحملات ممولة، وتقارير أداء.", "inp": "محتوى", "out": "جمهور"}], "inp": "الإدخال", "out": "الإخراج"}</script>
+  <script type="application/json" id="curve-data">{"items": [{"name": "الاستشارات وإدارة المشاريع", "desc": "تشخيص الاحتياج، وتصميم الحل، وعرض واحد بسعر واحد.", "inp": "سؤال", "out": "خطة", "img": "/assets/services/01.webp"}, {"name": "الإنتاج المرئي", "desc": "إعلانات وأفلام تعريفية، من السيناريو حتى تصحيح الألوان والمكساج الصوتي.", "inp": "فكرة", "out": "إعلان", "img": "/assets/services/02.webp"}, {"name": "الإنتاج السينمائي", "desc": "أفلام قصيرة ووثائقية، بكاميرات سينما وعدسات Prime وتصوير جوي.", "inp": "قصة", "out": "فيلم", "img": "/assets/services/03.webp"}, {"name": "التوثيق", "desc": "المشاريع والمواقع الأثرية والمناسبات الرسمية بالصورة والفيديو، مع أرشفة منظمة.", "inp": "حدث", "out": "أرشيف", "img": "/assets/services/04.webp"}, {"name": "التصوير الفوتوغرافي", "desc": "منتجات، عمارة، بورتريه، وسياحة.", "inp": "لحظة", "out": "صورة", "img": "/assets/services/05.webp"}, {"name": "التصميم", "desc": "هويات بصرية، مطبوعات، وموشن غرافيك.", "inp": "هوية", "out": "نظام بصري", "img": "/assets/services/06.webp"}, {"name": "إدارة السوشيال ميديا", "desc": "خطة نشر، ومحتوى مفصّل لكل منصة، وحملات ممولة، وتقارير أداء.", "inp": "محتوى", "out": "جمهور", "img": "/assets/services/07.webp"}], "inp": "الإدخال", "out": "الإخراج"}</script>
  </div>
  <div class="formats"><div class="head"><h3 class="h2s">لكل منصة لغتها.</h3><p>لا ننشر مادة واحدة بتنسيق واحد. نفصّل كل عمل على مقاس المكان الذي سيُعرض فيه.</p></div><ul><li class="f1"><div class="fr"><span class="ltr">16:9</span></div><p>يوتيوب، عروض، شاشات</p></li><li class="f2"><div class="fr"><span class="ltr">9:16</span></div><p>Reels · TikTok · Shorts</p></li><li class="f3"><div class="fr"><span class="ltr">1:1</span></div><p>منشورات وإعلانات</p></li><li class="f4"><div class="fr"><span class="ltr">TV</span></div><p>بث تلفزيوني</p></li></ul></div>
 </div></section>

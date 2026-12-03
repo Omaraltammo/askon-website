@@ -170,7 +170,7 @@ def header(lang, en_path, ar_path, with_work):
             f'<button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">{c["menu"]}</button>'
             f'<nav class="nav" id="nav" aria-label="{"الرئيسية" if ar else "Main"}">'
             f'<div class="nav-tl"><span class="nav-ruler" aria-hidden="true"></span><span class="nav-head" aria-hidden="true"></span>'
-            f'<span class="nav-marker" aria-hidden="true"></span>{links}</div>'
+            f'<span class="nav-marker" aria-hidden="true"><span class="flag"></span><span class="mtc"></span></span>{links}</div>'
             f'<a class="lang" href="{other_href}" hreflang="{"en" if ar else "ar"}" lang="{"en" if ar else "ar"}" aria-label="{c["other_label"]}">{c["other"]}</a>'
             f'<a class="btn" href="{pre}/quote.html">{c["b1"]}</a></nav></div></header>')
 
@@ -204,38 +204,46 @@ def jsonld(lang):
 # "What we make" as a Lightroom tone curve. Points run from shadows (the first question) to highlights (publishing).
 CURVE_ORDER = [6, 0, 1, 2, 3, 4, 5]          # indexes into C[l]["makes"]
 CURVE_TXT = {
-"ar": dict(hint="اسحب النقاط للأعلى والأسفل وشاهد الصورة تتغيّر، أو اضغط على أي نقطة لتعرف ماذا نصنع.",
-           panel="منحنى النغمات", reset="إعادة الضبط", inp="الإدخال", out="الإخراج",
+"ar": dict(hint="اسحب النقاط في كل الاتجاهات، وبدّل أماكنها، وشاهد الصورة تتغيّر. أو اضغط على أي نقطة لتعرف ماذا نصنع.",
+           panel="منحنى النغمات", reset="إعادة الضبط", inp="الإدخال", out="الإخراج", compare="قبل / بعد", before="قبل", after="بعد",
+           presets=[("cine", "سينمائي"), ("doc", "وثائقي"), ("social", "سوشيال")],
            regions=["الظلال", "الداكن", "الفاتح", "الإضاءات"],
            io=[("سؤال", "خطة"), ("فكرة", "إعلان"), ("قصة", "فيلم"), ("حدث", "أرشيف"), ("لحظة", "صورة"), ("هوية", "نظام بصري"), ("محتوى", "جمهور")]),
-"en": dict(hint="Drag the points up and down and watch the photo change, or tap any point to see what we make.",
-           panel="Tone curve", reset="Reset", inp="Input", out="Output",
+"en": dict(hint="Drag the points any way you like, swap their places, and watch the photo change. Or tap any point to see what we make.",
+           panel="Tone curve", reset="Reset", inp="Input", out="Output", compare="Before / After", before="Before", after="After",
+           presets=[("cine", "Cinematic"), ("doc", "Documentary"), ("social", "Social")],
            regions=["Shadows", "Darks", "Lights", "Highlights"],
            io=[("Question", "Plan"), ("Idea", "Commercial"), ("Story", "Film"), ("Event", "Archive"), ("Moment", "Photograph"), ("Identity", "Visual system"), ("Content", "Audience")]),
 }
-CURVE_PHOTO = "/assets/work/kanaf-idlib/01-flare.webp"
+# One photo per service, in curve order: replace assets/services/01.webp ... 07.webp (1600x900) with your own.
+CURVE_PHOTOS = [f"/assets/services/{k:02d}.webp" for k in range(1, 8)]
 
 def curve_block(l):
     c = C[l]; t = CURVE_TXT[l]
     items = [c["makes"][k] for k in CURVE_ORDER]
-    data = json.dumps(dict(items=[dict(name=n, desc=d, inp=i, out=o) for (n, d), (i, o) in zip(items, t["io"])],
+    data = json.dumps(dict(items=[dict(name=n, desc=d, inp=i, out=o, img=im) for (n, d), (i, o), im in zip(items, t["io"], CURVE_PHOTOS)],
                            inp=t["inp"], out=t["out"]), ensure_ascii=False)
     grid = "".join(f'<line x1="{x}" y1="0" x2="{x}" y2="560"/>' for x in (250, 500, 750)) + "".join(f'<line x1="0" y1="{y}" x2="1000" y2="{y}"/>' for y in (140, 280, 420))
     legend = "".join(f'<li><button type="button" data-i="{k}"{ON if k == 0 else ""}><span class="n ltr">{k+1:02d}</span>{n}</button></li>' for k, (n, d) in enumerate(items))
+    presets = "".join(f'<button type="button" class="preset" data-preset="{k}" aria-pressed="false">{v}</button>' for k, v in t["presets"])
     n0, d0 = items[0]; i0, o0 = t["io"][0]
     regions = "".join(f"<span>{r}</span>" for r in t["regions"])
     return f'''<div class="curve" id="curve">
   <svg class="tone-defs" width="0" height="0" aria-hidden="true" focusable="false"><filter id="tone" color-interpolation-filters="sRGB"><feComponentTransfer>
    <feFuncR type="table" tableValues="0 1"/><feFuncG type="table" tableValues="0 1"/><feFuncB type="table" tableValues="0 1"/></feComponentTransfer></filter></svg>
-  <div class="curve-bar"><span class="ttl">{t["panel"]}</span><span class="chan ltr">RGB</span><span class="readout" id="readout"><span>{t["inp"]} <b class="ltr" id="ro-in">0%</b></span><span>{t["out"]} <b class="ltr" id="ro-out">0%</b></span></span><button type="button" class="reset" id="curve-reset">{t["reset"]}</button></div>
+  <div class="curve-bar"><span class="ttl">{t["panel"]}</span><span class="chan ltr">RGB</span>
+   <span class="presets" role="group">{presets}</span>
+   <span class="readout" id="readout"><span>{t["inp"]} <b class="ltr" id="ro-in">0%</b></span><span>{t["out"]} <b class="ltr" id="ro-out">0%</b></span></span>
+   <button type="button" class="tgl" id="curve-compare" aria-pressed="false">{t["compare"]}</button><button type="button" class="reset" id="curve-reset">{t["reset"]}</button></div>
   <div class="curve-panel" id="curve-panel">
-   <div class="curve-photo"><img src="{CURVE_PHOTO}" alt="" width="1600" height="900" loading="lazy"></div>
+   <div class="curve-photo" id="curve-photo"><img class="orig" src="{CURVE_PHOTOS[0]}" alt="" width="1600" height="900" loading="lazy"><img class="graded" src="{CURVE_PHOTOS[0]}" alt="" width="1600" height="900" loading="lazy"></div>
    <svg class="curve-svg" viewBox="0 0 1000 560" preserveAspectRatio="none" aria-hidden="true" focusable="false">
     <path class="hist" id="hist" d=""/><g class="grid">{grid}</g>
     <line class="diag" x1="0" y1="560" x2="1000" y2="0"/><path class="cpath" id="cpath" d="M0 560 L1000 0"/>
    </svg>
+   <div class="ba" id="ba" hidden><span class="ba-l">{t["before"]}</span><span class="ba-r">{t["after"]}</span><button type="button" class="ba-h" aria-label="{t["compare"]}"></button></div>
+   <div class="svc-title" id="svc-title" aria-hidden="true"></div>
    <div class="pts" id="pts"></div>
-   <div class="tip" id="tip" aria-hidden="true"></div>
    <div class="regions">{regions}</div>
   </div>
   <div class="curve-foot">
