@@ -499,8 +499,6 @@ main>section.brief-page{padding-top:clamp(40px,6vw,80px)}
 .track .lab .tk{opacity:.55;font-size:11px}
 .track.cur .lab{border-color:var(--fuchsia)}
 .lane .clip2[data-p]{flex-basis:30%}
-.track:nth-child(3) .clip2[data-p]{margin-left:31%}
-.track:nth-child(4) .clip2[data-p]{margin-left:62%}
 @media (max-width:1100px){.cam{grid-template-columns:1fr}.wheel{display:none}}
 @media (max-width:900px){
  .playback{padding:12px 0 24px}
@@ -906,6 +904,7 @@ main>section.brief-page{padding-top:clamp(40px,6vw,80px)}
 .has-bgfx .cutline{z-index:2}
 .has-bgfx main.suite,.has-bgfx main.playback,.has-bgfx main.notfound{position:relative}
 .site-footer{position:relative;z-index:2}
+.has-bgfx body::after{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;background:url(/assets/grain.png) repeat;opacity:.55}
 /* ===== About: a recorded canvas session (storyboard drawn live) ===== */
 .cv{margin-top:clamp(28px,4vw,48px);max-width:min(100%,calc(64vh * 16 / 9 + 2px),1180px);margin-inline:auto}
 .cv-screen{position:relative;border-radius:var(--r) var(--r) 0 0;overflow:hidden;background:#ece8ea;color:var(--ink);box-shadow:0 30px 60px rgba(0,0,0,.3);direction:ltr}

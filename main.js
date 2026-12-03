@@ -430,6 +430,10 @@ function askonLeader(skipLabel, done) {
 
 /* Project page: the edit suite. Each coverage is a take on its own track */
 (function () {
+  // staircase the coverages along the timeline, like clips on separate video tracks
+  [].forEach.call(document.querySelectorAll(".lane[data-off] .clip2[data-p]"), function (c) {
+    var o = +c.parentNode.getAttribute("data-off"); if (o) c.style.marginLeft = o + "%";
+  });
   var dataEl = document.getElementById("projects-data");
   if (!dataEl) return;
   var P = JSON.parse(dataEl.textContent), cur = 0;
@@ -1129,7 +1133,7 @@ function askonLeader(skipLabel, done) {
   document.body.insertBefore(cv, document.body.firstChild);
   document.documentElement.classList.add("has-bgfx");
   var ctx = cv.getContext("2d"); if (!ctx) return;
-  var canBlur = !coarse && typeof ctx.filter === "string";
+  var canBlur = false;   // canvas blur filters are far too expensive per shape; focus is done with opacity
   var FAM = { top: "mark", why: "film", services: "curve", formats: "frames", work: "frames", process: "ruler", about: "dots", contact: "rec" };
   function famOf(el) {
     if (FAM[el.id]) return FAM[el.id];
@@ -1143,7 +1147,8 @@ function askonLeader(skipLabel, done) {
     var l = (0.299 * m[0] + 0.587 * m[1] + 0.114 * m[2]) / 255;
     return l > 0.6 ? "lt" : (+m[0] > 40 ? "gh" : "dk");
   }
-  var secs = hosts.map(function (h) { return { el: h, fam: famOf(h), tone: toneOf(h), top: 0, bot: 0 }; });
+  var secs = hosts.map(function (h) { return { el: h, fam: famOf(h), tone: toneOf(h), top: 0, bot: 0, y0: 0, y1: 0 }; });
+  function measureSecs() { var sy0 = scrollY; secs.forEach(function (s) { var r = s.el.getBoundingClientRect(); s.y0 = r.top + sy0; s.y1 = r.bottom + sy0; }); }
   var N = coarse ? 26 : 46, P = [], vw = 0, vh = 0, dpr = 1, time = 0;
   function rnd(seed) { return function () { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }; }
   for (var i = 0; i < N; i++) P.push({ x: Math.random() * innerWidth, y: Math.random() * innerHeight, a: 0, z: 0.3 + (i * 37 % 70) / 100 });
@@ -1248,20 +1253,15 @@ function askonLeader(skipLabel, done) {
   };
   function toneAt(y) { for (var i = 0; i < secs.length; i++) if (y >= secs[i].top && y < secs[i].bot) return secs[i].tone; return "lt"; }
 
-  /* grain */
-  var grain = document.createElement("canvas"); grain.width = grain.height = 140;
-  (function () { var g = grain.getContext("2d"), d = g.createImageData(140, 140); for (var i = 0; i < d.data.length; i += 4) { var v = Math.random() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; } g.putImageData(d, 0, 0); })();
-  var grainPat = ctx.createPattern(grain, "repeat");
-
   var mx = -1, my = -1, mOn = false, sy = scrollY, lastSy = scrollY, vel = 0;
   function size() {
-    dpr = Math.min(window.devicePixelRatio || 1, 1.5); vw = innerWidth; vh = innerHeight;
-    cv.width = Math.round(vw * dpr); cv.height = Math.round(vh * dpr); grainPat = ctx.createPattern(grain, "repeat");
+    dpr = 1; vw = innerWidth; vh = innerHeight;
+    cv.width = vw; cv.height = vh; measureSecs();
   }
   function frame(dt, snap) {
     time += dt; sy = scrollY;
     var v = (sy - lastSy) / Math.max(dt, 0.001); lastSy = sy; vel += (v - vel) * Math.min(1, dt * 8);
-    secs.forEach(function (s) { var r = s.el.getBoundingClientRect(); s.top = r.top; s.bot = r.bottom; });
+    secs.forEach(function (s) { s.top = s.y0 - sy; s.bot = s.y1 - sy; });
     // how much of each family is on screen
     var W = {}, tot = 0;
     secs.forEach(function (s) { var o = Math.max(0, Math.min(vh, s.bot) - Math.max(0, s.top)) / vh; if (o > 0) { W[s.fam] = (W[s.fam] || 0) + o; tot += o; } });
@@ -1302,10 +1302,6 @@ function askonLeader(skipLabel, done) {
       g.addColorStop(0, lt ? "rgba(173,32,116,.05)" : "rgba(173,32,116,.09)"); g.addColorStop(0.5, lt ? "rgba(231,193,115,.03)" : "rgba(231,193,115,.03)"); g.addColorStop(1, "rgba(0,0,0,0)");
       ctx.fillStyle = g; ctx.fillRect(mx - 300, my - 300, 600, 600);
     }
-    // film grain
-    ctx.globalAlpha = 0.045; ctx.globalCompositeOperation = "overlay";
-    ctx.translate(-Math.random() * 140, -Math.random() * 140); ctx.fillStyle = grainPat; ctx.fillRect(0, 0, vw + 140, vh + 140);
-    ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
   }
   size();
   addEventListener("resize", function () { size(); secs.forEach(function (s) { s.tone = toneOf(s.el); }); if (reduce) frame(0, true); });
@@ -1314,16 +1310,20 @@ function askonLeader(skipLabel, done) {
     addEventListener("mousemove", function (e) { mx = e.clientX; my = e.clientY; mOn = true; }, { passive: true });
     document.addEventListener("mouseleave", function () { mOn = false; });
   }
-  var last = performance.now(), run = true, minStep = coarse ? 1000 / 32 : 0;
+  var last = performance.now(), run = !document.hidden, idleAt = performance.now() + 2500, ticking = false, minStep = 1000 / 30;
+  function wake() { idleAt = performance.now() + 1800; if (!ticking && run) { ticking = true; last = performance.now(); requestAnimationFrame(loop); } }
   function loop(now) {
-    if (!run) return;
+    if (!run || now > idleAt) { ticking = false; return; }     // nothing moving: stop drawing until the next scroll or mouse move
     var dt = (now - last) / 1000;
-    if (dt * 1000 >= minStep) { last = now; frame(Math.min(dt, 0.1), false); }
+    if (dt * 1000 >= minStep - 1) { last = now; frame(Math.min(dt, 0.1), false); }
     requestAnimationFrame(loop);
   }
-  frame(0, true);
-  requestAnimationFrame(loop);
-  document.addEventListener("visibilitychange", function () { run = !document.hidden; if (run) { last = performance.now(); requestAnimationFrame(loop); } });
+  frame(0, true); wake();
+  addEventListener("scroll", wake, { passive: true });
+  if (!coarse) addEventListener("mousemove", wake, { passive: true });
+  addEventListener("load", function () { measureSecs(); wake(); });
+  setInterval(function () { if (run) measureSecs(); }, 3000);
+  document.addEventListener("visibilitychange", function () { run = !document.hidden; if (run) wake(); });
 })();
 
 /* About: a recorded canvas session. Someone opens a blank canvas and draws the storyboard, frame by frame.

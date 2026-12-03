@@ -742,6 +742,30 @@ PROJECTS = [
                           note="قرى جبلية ما زالت تحمل آثار الحرب. مشينا مع فريق التوزيع بين البيوت المهدّمة، وصوّرنا الطريق كما هو: بارداً وطويلاً، وفي آخره عائلة تنتظر."),
                   en=dict(place="Salma and Kansaba", region="Latakia countryside",
                           note="Mountain villages that still carry the marks of war. We walked with the distribution team between ruined homes and filmed the road as it is: cold and long, with a family waiting at the end.")),
+             dict(slug="kanaf-sweida", date="2026-01-15", tc="04:01:00:04", loop="loop.mp4",
+                  stills=["01-walk", "02-aerial", "03-trucks", "05-carry", "06-ruins", "04-village", "07-hill", "08-girl"],
+                  ar=dict(place="ريف السويداء", region="جنوب سوريا",
+                          note="أرض بازلتية سوداء وبيوت مهدّمة، وعائلات نازحة تنتظر الشتاء. صوّرنا الطريق من الجو، ثم نزلنا إلى الأرض حيث حمل الأهل وأطفالهم السلال إلى بيوتهم. وُزّعت هنا ٢٠٢٠ سلة شتوية."),
+                  en=dict(place="Sweida countryside", region="Southern Syria",
+                          note="Black basalt ground, broken homes, and displaced families waiting for winter. We filmed the road from the air, then came down to the ground where parents and their children carried the baskets home. 2,020 winter baskets were handed out here.")),
+             dict(slug="kanaf-musayfira", date="2026-01-26", tc="05:00:14:07", loop="loop.mp4",
+                  stills=["01-smile", "02-walk", "03-aerial", "04-olives", "05-queue", "06-peace", "07-bag", "08-town"],
+                  ar=dict(place="المسيفرة", region="درعا",
+                          note="صوّرنا توزيع كسوة الشتاء في مركز البلدة وتحت أشجار الزيتون، وتركنا العاملين في الميدان يروون الحكاية بأصواتهم. وانتهى اليوم كما يجب أن ينتهي: بابتسامة طفل."),
+                  en=dict(place="Al-Musayfira", region="Daraa",
+                          note="We filmed the winter clothing distribution at the town centre and under the olive trees, and let the people working in the field tell the story in their own voices. The day ended the way it should: with a child's smile.")),
+             dict(slug="kanaf-andan", date="2026-02-06", tc="06:01:20:06", loop="loop.mp4",
+                  stills=["01-rack", "03-outside", "05-coats", "02-banner", "06-carry", "07-pink", "04-team", "08-bags"],
+                  ar=dict(place="عندان", region="حلب",
+                          note="داخل مستودع في عندان، صار التوزيع أشبه بمتجر صغير: معاطف معلّقة بألوانها، وأمهات يخترن مقاسات أطفالهن. صوّرنا بهدوء ومن مسافة، احتراماً لخصوصية العائلات."),
+                  en=dict(place="Andan", region="Aleppo",
+                          note="Inside a warehouse in Andan, the distribution became something like a small shop: coats hanging in their colours, mothers choosing sizes for their children. We filmed quietly and from a distance, out of respect for the families' privacy.")),
+             dict(slug="kanaf-deir-asafir", date="2026-02-13", tc="07:00:08:20", loop="loop.mp4",
+                  stills=["01-elder", "02-cards", "03-street", "04-centre", "05-card", "06-bag", "07-hands", "08-desk"],
+                  ar=dict(place="دير العصافير", region="ريف دمشق",
+                          note="بدأ اليوم من طاولة التسجيل: بطاقات وأوراق ودور ينتظر. جلسنا مع مختار البلدة ليحكي عن الحاجة وعن الشتاء، وانتهينا في الشارع مع رجل يحمل سلّته إلى البيت."),
+                  en=dict(place="Deir al-Asafir", region="Rural Damascus",
+                          note="The day began at the registration table: cards, papers and a queue waiting its turn. We sat with the town's mukhtar so he could speak about the need and the winter, and ended in the street with a man carrying his basket home.")),
          ]),
 ]
 SLOTS = 8   # the index screen always shows this many cards; empty slots read "coming soon"
@@ -862,7 +886,7 @@ def project_page(pr, l):
                 f'<img src="/assets/work/{cv["slug"]}/{cv["stills"][0]}-t.webp" alt="" width="80" height="45">{cv[l]["place"]}</button>')
         end = f'<a class="clip2 end" href="{pre}/quote.html">{p["yours"]} <span aria-hidden="true">{"←" if ar else "→"}</span></a>' if i == 0 else ""
         lanes += (f'<div class="track"><div class="lab"><span>V{i+1} · {cv[l]["region"]}</span><span class="tk ltr">TK {i+1:02d}</span></div>'
-                  f'<div class="lane" data-off="{(i * 31) % 62}">{clip}{end}</div></div>')
+                  f'<div class="lane" data-off="{round(i * 62 / max(len(covs) - 1, 1))}">{clip}{end}</div></div>')
     data = json.dumps([dict(slug=cv["slug"], date=cv["date"], tc=cv["tc"], loop=cv.get("loop", ""), stills=cv["stills"],
                             take=f"{i+1:02d}", place=cv[l]["place"], region=cv[l]["region"], line=place_line(cv, l), note=cv[l]["note"])
                        for i, cv in enumerate(covs)], ensure_ascii=False)
