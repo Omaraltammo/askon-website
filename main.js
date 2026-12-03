@@ -245,7 +245,7 @@
 (function () {
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   // 1. Subtitle-style word reveal (whole words stay in one span, so Arabic letters keep joining)
-  [].forEach.call(document.querySelectorAll(".manifesto h2, .manifesto .kicker, .statement"), function (el) {
+  [].forEach.call(document.querySelectorAll(".statement"), function (el) {
     el.setAttribute("data-words", "");
     var i = 0;
     (function walk(node) {
@@ -264,7 +264,7 @@
     })(el);
   });
   // 2. Focus-pull reveal, staggered inside each group
-  var groups = [".manifesto > div", ".stats li", ".formats li", ".makes li", ".common", ".seq", ".markfig", ".about > div > p", ".contact-grid > div", ".contact-grid form", ".work-grid article"];
+  var groups = [".makes li", ".common", ".seq", ".markfig", ".about > div > p", ".contact-grid > div", ".contact-grid form", ".work-grid article"];
   groups.forEach(function (sel) {
     [].forEach.call(document.querySelectorAll(sel), function (el, k) {
       el.classList.add("reveal"); el.style.transitionDelay = Math.min(k, 6) * 90 + "ms";
@@ -583,7 +583,8 @@ function askonLeader(skipLabel, done) {
   var imgO = photo.querySelector(".orig"), imgG = photo.querySelector(".graded");
   var legend = document.getElementById("legend"), card = document.getElementById("svc-card"), title = document.getElementById("svc-title");
   var roIn = document.getElementById("ro-in"), roOut = document.getElementById("ro-out");
-  var SX = [], Y0 = [], Y = [], order = [], dragX = null, dragSlot = -1, sel = 0, H = null, raf = 0;
+  var SX = [], Y0 = [], Y = [], order = [], dragX = null, dragSlot = -1, sel = 0, H = null, raf = 0, AVG = null;
+  var ambi = root.closest(".ambi");
   for (var i = 0; i < N; i++) { var x = 0.08 + i * (0.84 / (N - 1)); SX.push(x); Y0.push(x - 0.07 * Math.sin(2 * Math.PI * x)); order.push(i); }
   Y = Y0.slice();
   var PRESETS = {
@@ -618,6 +619,9 @@ function askonLeader(skipLabel, done) {
       var g = c.getContext("2d"); g.drawImage(imgO, 0, 0, w, h);
       var px = g.getImageData(0, 0, w, h).data, b = new Array(64).fill(0);
       for (var p = 0; p < px.length; p += 4) b[Math.min(63, Math.floor((0.2126 * px[p] + 0.7152 * px[p + 1] + 0.0722 * px[p + 2]) / 4))]++;
+      var sr = 0, sg = 0, sb = 0, cnt = px.length / 4;
+      for (var q = 0; q < px.length; q += 4) { sr += px[q]; sg += px[q + 1]; sb += px[q + 2]; }
+      AVG = [sr / cnt / 255, sg / cnt / 255, sb / cnt / 255];
       H = b; draw();
     } catch (e) { H = null; }
   }
@@ -643,6 +647,10 @@ function askonLeader(skipLabel, done) {
       b.querySelector(".lbl").textContent = (k2 < 9 ? "0" : "") + (k2 + 1);
     }
     readout();
+    if (AVG && ambi) {   // the section glows with the colour of the graded photo, like ambient TV light
+      var boost = function (v) { return Math.round(Math.min(1, f(v) * 1.35) * 255); };
+      ambi.style.setProperty("--amb", boost(AVG[0]) + "," + boost(AVG[1]) + "," + boost(AVG[2]));
+    }
   }
   function schedule() { if (!raf) raf = requestAnimationFrame(draw); }
   function slotOf(svc) { return order.indexOf(svc); }
@@ -810,6 +818,7 @@ function askonLeader(skipLabel, done) {
 
   function setFormat(key) {
     fmt = key; var f = D.formats.filter(function (x) { return x.key === key; })[0];
+    var sec = document.getElementById("formats"); if (sec) sec.setAttribute("data-f", key);
     stage.className = "rf-stage f-" + key + (auto ? " tracking" : "");
     [].forEach.call(root.querySelectorAll(".rf-fmt"), function (b) { var on = b.getAttribute("data-f") === key; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
     document.getElementById("rf-res").textContent = f.res;
@@ -914,4 +923,65 @@ function askonLeader(skipLabel, done) {
     }, { threshold: 0.6 });
     io.observe(seq);
   }
+})();
+
+/* Start with the problem: a formal presentation. On desktop the stage pins and builds slide by slide as you scroll */
+(function () {
+  var sec = document.getElementById("why"); if (!sec || !sec.classList.contains("pres")) return;
+  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var track = sec.querySelector(".pres-track"), count = document.getElementById("pres-count"), bar = document.getElementById("pres-bar");
+  var h = document.getElementById("pres-h"), step = 0, counted = false;
+  // the headline builds word by word (whole words, so Arabic letters stay joined)
+  var words = h.textContent.split(/(\s+)/); h.textContent = "";
+  var k = 0; words.forEach(function (w) {
+    if (!w) return; if (/^\s+$/.test(w)) { h.appendChild(document.createTextNode(w)); return; }
+    var s = document.createElement("span"); s.className = "pw"; s.textContent = w; s.style.transitionDelay = (k++ * 110) + "ms"; h.appendChild(s);
+  });
+  function countUp() {
+    if (counted) return; counted = true;
+    [].forEach.call(sec.querySelectorAll("[data-n]"), function (b, i) {
+      var raw = b.getAttribute("data-n"), m = /^(\d+)(.*)$/.exec(raw); if (!m) return;
+      var to = +m[1], suf = m[2], t0 = performance.now() + i * 250, dur = 900;
+      b.textContent = "0" + suf;
+      (function f(now) { var p = Math.max(0, Math.min(1, (now - t0) / dur)), e = 1 - Math.pow(1 - p, 3);
+        b.textContent = Math.round(to * e) + suf; if (p < 1) requestAnimationFrame(f); })(performance.now());
+    });
+  }
+  function setStep(n) {
+    if (n === step) return; step = n;
+    for (var i = 1; i <= 4; i++) sec.classList.toggle("s" + i, i <= n);
+    count.textContent = "0" + Math.max(1, n) + " / 04";
+    if (n >= 4) countUp();
+  }
+  function showAll() { sec.classList.remove("on"); setStep(4); removeEventListener("scroll", onScroll); }
+  document.getElementById("pres-all").addEventListener("click", showAll);
+  var wide = window.matchMedia("(min-width: 901px)").matches;
+  if (reduce) { sec.classList.remove("on"); setStep(4); return; }
+  if (!wide) {   // phones: no pinning, each part builds as it scrolls into view
+    sec.classList.add("on"); sec.querySelector(".pres-track").style.height = "auto";
+    sec.querySelector(".pres-stage").style.position = "relative"; sec.querySelector(".pres-stage").style.height = "auto";
+    var parts = [".ps1", ".ps2", ".ps3", ".ps4"].map(function (s) { return sec.querySelector(s); });
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) setStep(Math.max(step, parts.indexOf(e.target) + 1)); }); }, { threshold: 0.5 });
+    parts.forEach(function (p) { io.observe(p); }); return;
+  }
+  sec.classList.add("on");
+  function onScroll() {
+    var r = track.getBoundingClientRect(), total = track.offsetHeight - (innerHeight - 72);
+    var p = Math.max(0, Math.min(1, (72 - r.top) / Math.max(1, total)));
+    bar.style.height = (p * 100) + "%";
+    if (r.top < innerHeight * 0.6) setStep(Math.min(4, 1 + Math.floor(p * 4.2)));
+  }
+  addEventListener("scroll", onScroll, { passive: true }); onScroll();
+})();
+
+/* Every platform: the frame guides in the background drift gently with the mouse */
+(function () {
+  var sec = document.getElementById("formats"), bg = document.getElementById("fbg"); if (!sec || !bg) return;
+  if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var items = [].slice.call(bg.children), raf = 0, mx = 0, my = 0;
+  sec.addEventListener("mousemove", function (e) {
+    var r = sec.getBoundingClientRect(); mx = (e.clientX - r.left) / r.width - 0.5; my = (e.clientY - r.top) / r.height - 0.5;
+    if (!raf) raf = requestAnimationFrame(function () { raf = 0;
+      items.forEach(function (it, k) { var d = (k + 1) * 6; it.style.transform = "translate(" + (mx * d) + "px," + (my * d) + "px)"; }); });
+  });
 })();

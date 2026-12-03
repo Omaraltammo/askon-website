@@ -39,7 +39,7 @@ C = {
  h1a="Keep on", h1b="asking", tl="Intro",
  lead="We start with a question and end with an impact you can see.<br>A creative agency in Damascus bringing strategy, creativity and quality execution together.",
  b1="New project", b2="Projects", rec="REC",
- mc="Why we ask", mh="Start with the problem, not the service.",
+ mc="Why we ask", show_all="Show all", fclip="Every platform", mh="Start with the problem, not the service.",
  mp="We don't begin with what we can offer. We begin with one question: what result are you trying to reach?",
  stats=[("3","specialist teams"),("12h","maximum time to our first reply"),("4","quality reviews before anything is delivered"),("1","project manager, from the first question to the final file")],
  mk="The first answer is easy.<br>We look for the one after it.",
@@ -84,7 +84,7 @@ C = {
  h1a="خليك عم", h1b="تسأل", tl="المقدمة",
  lead="نبدأ بالسؤال، وننتهي بأثر يُرى.<br>وكالة إبداعية في دمشق تجمع الاستراتيجية والإبداع وجودة التنفيذ.",
  b1="مشروع جديد", b2="المشاريع", rec="REC",
- mc="لماذا نسأل", mh="ابدأ بالمشكلة، لا بالخدمة.",
+ mc="لماذا نسأل", show_all="اعرض الكل", fclip="لكل منصة", mh="ابدأ بالمشكلة، لا بالخدمة.",
  mp="لا نبدأ من الخدمة التي نستطيع تقديمها، بل من سؤال واحد: ما النتيجة التي تريد الوصول إليها؟",
  stats=[("3","فرق عمل متخصصة"),("12h","أقصى مدة للرد الأول"),("4","مراحل مراجعة قبل أي تسليم"),("1","مدير مشروع واحد، من أول سؤال حتى آخر ملف")],
  mk="الجواب الأول سهل.<br>نحن نبحث عمّا بعده.",
@@ -312,7 +312,7 @@ def reframe_block(l):
     data = json.dumps(dict(formats=[dict(key=k, label=a, platforms=p, rule=r, res=s) for k, a, p, r, s in t["formats"]],
                            waiting=t["waiting"], rendering=t["rendering"], done=t["done"], all_done=t["all_done"]), ensure_ascii=False)
     return f'''<div class="reframe" id="reframe">
-  <div class="head"><h3 class="h2s">{t["fh"]}</h3><p>{t["fp"]}</p></div>
+  <div class="head"><h2>{t["fh"]}</h2><p>{t["fp"]}</p></div>
   <div class="curve-bar rf-bar"><span class="ttl">{t["panel"]}</span><span class="rf-fmts" role="group">{btns}</span>
    <span class="readout ltr" id="rf-res">{f0[4]}</span>
    <button type="button" class="tgl" id="rf-track" aria-pressed="true">{t["track"]}</button></div>
@@ -343,7 +343,9 @@ def home(l):
     c = C[l]; ar = l == "ar"; pre = "/ar" if ar else ""
     has_work = bool(WORK)
     makes = "".join(f'<li><span class="n">{i:02d}</span><div><h3>{t}</h3><p>{d}</p></div></li>' for i, (t, d) in enumerate(c["makes"], 1))
-    stats = "".join(f'<li><b class="ltr">{n}</b><span>{t}</span></li>' for n, t in c["stats"])
+    stats = "".join(f'<li><b class="ltr" data-n="{n}">{n}</b><i class="ln" aria-hidden="true"></i><span>{t}</span></li>' for n, t in c["stats"])
+    head_, _, q = c["mp"].partition(":")
+    mp_html = f'{head_}: <em class="hl">{q.strip()}</em>' if q else c["mp"]
     fmts = "".join(f'<li class="f{k}"><div class="fr"><span class="ltr">{r}</span></div><p>{t}</p></li>' for k, (r, t) in enumerate(c["formats"], 1))
     steps = "".join(f'<li class="clip g{g}" data-i="{i-1}" tabindex="0"><span class="n">{i}</span><h3>{a}</h3><p>{b}</p>'
                     f'<p class="get"><b>{c["gets_label"]}</b>{gt}</p><span class="wave" aria-hidden="true"></span></li>'
@@ -383,15 +385,27 @@ def home(l):
   </div>
  </div>
 </section>
-<section id="why" data-clip="{c["mc"]}"><div class="wrap manifesto">
- <h2>{c["mh"]}</h2>
- <div><p>{c["mp"]}</p><p class="kicker">{c["mk"]}</p></div>
-</div><div class="wrap"><ul class="stats">{stats}</ul></div></section>
-<section id="services" data-clip="{c["sh"]}" class="on-ink"><div class="wrap">
+<section id="why" data-clip="{c["mc"]}" class="pres"><div class="pres-track"><div class="pres-stage">
+ <div class="wrap">
+  <div class="pres-meta"><span class="dot rec-dot"></span><span>{c["mc"]}</span><span class="pc ltr" id="pres-count">01 / 04</span>
+   <button type="button" class="pres-all" id="pres-all">{c["show_all"]}</button></div>
+  <div class="manifesto">
+   <div class="ps ps1"><h2 id="pres-h">{c["mh"]}</h2><span class="rule-g" aria-hidden="true"></span></div>
+   <div><p class="ps ps2">{mp_html}</p><p class="ps ps3 kicker">{c["mk"]}</p></div>
+  </div>
+  <ul class="stats ps ps4" id="pres-stats">{stats}</ul>
+ </div>
+ <div class="pres-prog" aria-hidden="true"><i id="pres-bar"></i></div>
+</div></div></section>
+<section id="services" data-clip="{c["sh"]}" class="on-ink ambi"><div class="wrap">
  <div class="head"><h2>{c["sh"]}</h2><p>{CURVE_TXT[l]["hint"]}</p></div>
  {curve_block(l)}
- {reframe_block(l)}
 </div></section>
+<section id="formats" data-clip="{c["fclip"]}" class="on-ghost" data-f="169">
+ <div class="fbg" id="fbg" aria-hidden="true"><i class="fb-169"></i><i class="fb-916"></i><i class="fb-11"></i><i class="fb-tv"></i></div>
+ <div class="cutline" aria-hidden="true"><span class="ltr">CUT · 00:01:12:00</span></div>
+ <div class="wrap">{reframe_block(l)}</div>
+</section>
 {work}<section id="process" data-clip="{c["pr"]}"><div class="wrap">
  <div class="head"><h2>{c["pr"]}</h2><p class="seq-hint">{c["seq_hint"]}</p></div>
  <div class="seq" id="seq">
