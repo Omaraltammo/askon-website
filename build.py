@@ -254,6 +254,79 @@ def curve_block(l):
   <script type="application/json" id="curve-data">{data}</script>
  </div>'''
 
+
+# "Every platform speaks its own language" as Premiere's Auto Reframe: one shot, re-cut live for each screen.
+RF = {
+"ar": dict(fh="لكل منصة لغتها.", fp="نصوّر مرة، ونقصّ لكل شاشة بلغتها. بدّل المنصة وشاهد الإطار يتغيّر، أو اسحب الإطار بنفسك.",
+           panel="إعادة التأطير", track="تتبّع تلقائي", export="تصدير الكل", queue="طابور التصدير",
+           waiting="بالانتظار", rendering="جارٍ التصدير", done="جاهز", all_done="جاهز لكل المنصات",
+           platforms="المنصات", rule="قاعدتنا", caption="askon · كنف في سوريا", hook="الخطّاف",
+           lower="آسكون كرييتف", lower2="دمشق", title_safe="منطقة العنوان الآمنة", action_safe="منطقة الحركة الآمنة",
+           formats=[
+               ("169", "16:9", "يوتيوب، عروض، شاشات", "إيقاع أهدأ، وقصة أطول، وفصول واضحة.", "1920 × 1080 · 25fps"),
+               ("916", "9:16", "Reels · TikTok · Shorts", "خطّاف في أول ٣ ثوانٍ، ونص على الشاشة لمن يشاهد بلا صوت.", "1080 × 1920 · 25fps"),
+               ("11", "1:1", "منشورات وإعلانات", "إطار في المنتصف، ورسالة تُقرأ في لمحة.", "1080 × 1080 · 25fps"),
+               ("tv", "TV", "بث تلفزيوني", "مناطق آمنة للعناوين، وألوان ضمن معايير البث.", "1920 × 1080 · 25i · Rec.709"),
+           ]),
+"en": dict(fh="Every platform speaks its own language.", fp="We shoot once and cut for every screen in its own language. Switch the platform and watch the frame change, or drag the frame yourself.",
+           panel="Auto reframe", track="Auto track", export="Export all", queue="Export queue",
+           waiting="Waiting", rendering="Exporting", done="Ready", all_done="Ready for every platform",
+           platforms="Platforms", rule="Our rule", caption="askon · Kanaf in Syria", hook="Hook",
+           lower="Askon Creative", lower2="Damascus", title_safe="Title safe", action_safe="Action safe",
+           formats=[
+               ("169", "16:9", "YouTube, presentations, screens", "A calmer rhythm, a longer story, clear chapters.", "1920 × 1080 · 25fps"),
+               ("916", "9:16", "Reels · TikTok · Shorts", "A hook in the first 3 seconds, and on-screen text for people watching without sound.", "1080 × 1920 · 25fps"),
+               ("11", "1:1", "Feed posts and ads", "A centred frame and a message you can read at a glance.", "1080 × 1080 · 25fps"),
+               ("tv", "TV", "Broadcast", "Safe areas for titles, and colour within broadcast standards.", "1920 × 1080 · 25i · Rec.709"),
+           ]),
+}
+RF_VIDEO, RF_POSTER = "/assets/work/kanaf-idlib/loop.mp4", "/assets/work/kanaf-idlib/01-flare.webp"
+ICON = {
+ "heart": '<svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.5 1.2 4.3 2.4h2c.8-1.2 2.2-2.4 4.3-2.4 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg>',
+ "chat": '<svg viewBox="0 0 24 24"><path d="M4 4h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H9l-5 4V5a1 1 0 0 1 1-1z"/></svg>',
+ "send": '<svg viewBox="0 0 24 24"><path d="M3 11 21 3l-8 18-2-8-8-2z"/></svg>',
+ "save": '<svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>',
+ "play": '<svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>',
+}
+
+def reframe_block(l):
+    t = RF[l]; f0 = t["formats"][0]
+    btns = "".join(f'<button type="button" class="rf-fmt{" on" if k == 0 else ""}" data-f="{key}" aria-pressed="{"true" if k == 0 else "false"}">'
+                   f'<span class="rf-ico ico-{key}" aria-hidden="true"></span><span class="ltr">{lab}</span></button>'
+                   for k, (key, lab, plat, rule, res) in enumerate(t["formats"]))
+    queue = "".join(f'<li data-f="{key}"><span class="q-name ltr">{lab}</span><span class="q-res ltr">{res.split(" · ")[0]}</span>'
+                    f'<span class="q-bar"><i></i></span><span class="q-st">{t["waiting"]}</span></li>'
+                    for key, lab, plat, rule, res in t["formats"])
+    data = json.dumps(dict(formats=[dict(key=k, label=a, platforms=p, rule=r, res=s) for k, a, p, r, s in t["formats"]],
+                           waiting=t["waiting"], rendering=t["rendering"], done=t["done"], all_done=t["all_done"]), ensure_ascii=False)
+    return f'''<div class="reframe" id="reframe">
+  <div class="head"><h3 class="h2s">{t["fh"]}</h3><p>{t["fp"]}</p></div>
+  <div class="curve-bar rf-bar"><span class="ttl">{t["panel"]}</span><span class="rf-fmts" role="group">{btns}</span>
+   <span class="readout ltr" id="rf-res">{f0[4]}</span>
+   <button type="button" class="tgl" id="rf-track" aria-pressed="true">{t["track"]}</button></div>
+  <div class="rf-stage f-169" id="rf-stage">
+   <video src="{RF_VIDEO}" poster="{RF_POSTER}" muted loop playsinline preload="metadata" aria-hidden="true"></video>
+   <div class="rf-crop" id="rf-crop">
+    <i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i>
+    <span class="rf-target" id="rf-target" aria-hidden="true"></span>
+    <div class="ui ui-169" aria-hidden="true"><span class="pl">{ICON["play"]}</span><span class="chap"><i></i><i></i><i></i><i></i></span><span class="tm ltr">00:42 / 02:10</span></div>
+    <div class="ui ui-916" aria-hidden="true"><span class="segs"><i></i><i></i><i></i></span><span class="hook"><b class="ltr" id="rf-hook">3</b>{t["hook"]}</span>
+     <span class="rail">{ICON["heart"]}{ICON["chat"]}{ICON["send"]}</span><span class="cap"><b>{t["caption"]}</b><i></i><i></i></span></div>
+    <div class="ui ui-11" aria-hidden="true"><span class="top"><i class="av"></i><b class="ltr">askon</b><i class="dots"></i></span>
+     <span class="bot">{ICON["heart"]}{ICON["chat"]}{ICON["send"]}<span class="sp"></span>{ICON["save"]}</span></div>
+    <div class="ui ui-tv" aria-hidden="true"><span class="safe a"><em>{t["action_safe"]}</em></span><span class="safe t"><em>{t["title_safe"]}</em></span>
+     <span class="bug"><img src="/assets/askon-symbol-reversed.svg" alt="" width="34" height="30"></span><span class="l3"><b>{t["lower"]}</b><span>{t["lower2"]}</span></span></div>
+   </div>
+  </div>
+  <div class="rf-foot">
+   <article class="svc-card rf-card" id="rf-card" aria-live="polite"><span class="n ltr" id="rf-lab">{f0[1]}</span>
+    <h3 id="rf-plat">{f0[2]}</h3><p id="rf-rule">{f0[3]}</p></article>
+   <div class="rf-queue"><div class="q-head"><b>{t["queue"]}</b><button type="button" class="btn rf-export" id="rf-export">{t["export"]}</button></div>
+    <ol id="rf-q">{queue}</ol><p class="q-done" id="rf-done" aria-live="polite"></p></div>
+  </div>
+  <script type="application/json" id="rf-data">{data}</script>
+ </div>'''
+
 def home(l):
     c = C[l]; ar = l == "ar"; pre = "/ar" if ar else ""
     has_work = bool(WORK)
@@ -304,7 +377,7 @@ def home(l):
 <section id="services" data-clip="{c["sh"]}" class="on-ink"><div class="wrap">
  <div class="head"><h2>{c["sh"]}</h2><p>{CURVE_TXT[l]["hint"]}</p></div>
  {curve_block(l)}
- <div class="formats"><div class="head"><h3 class="h2s">{c["fh"]}</h3><p>{c["fp"]}</p></div><ul>{fmts}</ul></div>
+ {reframe_block(l)}
 </div></section>
 {work}<section id="process" data-clip="{c["pr"]}"><div class="wrap">
  <div class="head"><h2>{c["pr"]}</h2></div>

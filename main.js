@@ -787,3 +787,79 @@ function askonLeader(skipLabel, done) {
   if (imgO.complete && imgO.naturalWidth) readHist();
   select(0, false, true); draw();
 })();
+
+/* Every platform: Auto Reframe. One shot, re-cut live for each screen; drag to reframe; export queue */
+(function () {
+  var root = document.getElementById("reframe"); if (!root) return;
+  var D = JSON.parse(document.getElementById("rf-data").textContent);
+  var stage = document.getElementById("rf-stage"), crop = document.getElementById("rf-crop"), target = document.getElementById("rf-target");
+  var video = stage.querySelector("video"), trackBtn = document.getElementById("rf-track");
+  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var W = { "169": 1, "916": 0.31640625, "11": 0.5625, "tv": 1 };   // crop width as a share of the 16:9 frame
+  var fmt = "169", auto = true, manual = 0.5, t0 = performance.now(), visible = false, hookN = 3;
+  stage.classList.add("tracking");
+
+  function subject(now) { return reduce ? 0.5 : 0.5 + 0.07 * Math.sin((now - t0) / 1600); }   // a gentle tracked move
+  function layout(now) {
+    var w = W[fmt], cx = auto ? subject(now || performance.now()) : manual;
+    var left = Math.max(0, Math.min(1 - w, cx - w / 2));
+    crop.style.left = (left * 100) + "%"; crop.style.width = (w * 100) + "%";
+    target.style.left = ((cx - left) / w * 100) + "%";
+  }
+  function loop(now) { if (!visible) return; if (auto && W[fmt] < 1) layout(now); requestAnimationFrame(loop); }
+
+  function setFormat(key) {
+    fmt = key; var f = D.formats.filter(function (x) { return x.key === key; })[0];
+    stage.className = "rf-stage f-" + key + (auto ? " tracking" : "");
+    [].forEach.call(root.querySelectorAll(".rf-fmt"), function (b) { var on = b.getAttribute("data-f") === key; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
+    document.getElementById("rf-res").textContent = f.res;
+    document.getElementById("rf-lab").textContent = f.label; document.getElementById("rf-plat").textContent = f.platforms; document.getElementById("rf-rule").textContent = f.rule;
+    var card = document.getElementById("rf-card"); card.classList.remove("swap"); void card.offsetWidth; card.classList.add("swap");
+    hookN = 3; document.getElementById("rf-hook").textContent = 3;
+    layout();
+  }
+  root.querySelector(".rf-fmts").addEventListener("click", function (e) { var b = e.target.closest(".rf-fmt"); if (b) setFormat(b.getAttribute("data-f")); });
+  function setAuto(on) { auto = on; trackBtn.setAttribute("aria-pressed", on ? "true" : "false"); stage.classList.toggle("tracking", on); layout(); }
+  trackBtn.addEventListener("click", function () { setAuto(!auto); });
+
+  // drag the crop window to reframe by hand
+  var drag = null;
+  crop.addEventListener("pointerdown", function (e) {
+    if (W[fmt] >= 1) return; e.preventDefault(); crop.setPointerCapture(e.pointerId); crop.classList.add("drag");
+    var r = stage.getBoundingClientRect(); drag = { x: e.clientX, c: auto ? subject(performance.now()) : manual, w: r.width }; setAuto(false);
+  });
+  crop.addEventListener("pointermove", function (e) {
+    if (!drag) return; var w = W[fmt];
+    manual = Math.max(w / 2, Math.min(1 - w / 2, drag.c + (e.clientX - drag.x) / drag.w)); layout();
+  });
+  function end() { drag = null; crop.classList.remove("drag"); }
+  crop.addEventListener("pointerup", end); crop.addEventListener("pointercancel", end);
+
+  // the 3-second hook counter on the vertical version
+  setInterval(function () { if (!visible || fmt !== "916") return; hookN = hookN <= 1 ? 3 : hookN - 1; document.getElementById("rf-hook").textContent = hookN; }, 1000);
+
+  // export queue, like Media Encoder: each version renders in turn and the frame follows
+  var btn = document.getElementById("rf-export"), rows = [].slice.call(document.querySelectorAll("#rf-q li")), done = document.getElementById("rf-done");
+  btn.addEventListener("click", function () {
+    btn.disabled = true; done.textContent = "";
+    rows.forEach(function (r) { r.className = ""; r.querySelector(".q-bar i").style.width = "0"; r.querySelector(".q-st").textContent = D.waiting; });
+    (function next(i) {
+      if (i >= rows.length) { done.textContent = "✓ " + D.all_done; btn.disabled = false; return; }
+      var r = rows[i], bar = r.querySelector(".q-bar i"), start = performance.now(), dur = reduce ? 200 : 1100;
+      setFormat(r.getAttribute("data-f")); r.className = "run"; r.querySelector(".q-st").textContent = D.rendering;
+      (function step(now) {
+        var p = Math.min(1, (now - start) / dur); bar.style.width = (p * 100) + "%";
+        if (p < 1) requestAnimationFrame(step); else { r.className = "ok"; r.querySelector(".q-st").textContent = "✓ " + D.done; setTimeout(function () { next(i + 1); }, 250); }
+      })(start);
+    })(0);
+  });
+
+  // play only while on screen
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(function (es) {
+      visible = es[0].isIntersecting;
+      if (visible) { if (!reduce) video.play().catch(function () {}); requestAnimationFrame(loop); } else video.pause();
+    }, { threshold: 0.2 }).observe(stage);
+  } else { visible = true; video.play().catch(function () {}); }
+  layout();
+})();
