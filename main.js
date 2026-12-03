@@ -77,6 +77,134 @@
   }
   wire(document.getElementById("contact-form"), CFG.contactTpl);
   wire(document.getElementById("quote-form"), CFG.quoteTpl);
+
+  /* The brief: seven questions, one at a time, then a one-page brief to send and keep */
+  (function () {
+    var form = document.getElementById("brief-form");
+    if (!form) return;
+    var L = JSON.parse(document.getElementById("brief-i18n").textContent);
+    var steps = [].slice.call(form.querySelectorAll(".bstep:not(.review)"));
+    var review = form.querySelector(".review"), nav = form.querySelector(".steps-nav");
+    var prev = form.querySelector("[data-prev]"), next = form.querySelector("[data-next]");
+    var status = form.querySelector(".status"), count = document.querySelector("[data-count]");
+    var bar = document.querySelector(".brief-bar span"), doc = document.getElementById("brief-doc");
+    var cur = 0, total = steps.length, sentAt = 0;
+    function pad(n) { return (n < 10 ? "0" : "") + n; }
+    function say(m, cls) { status.textContent = m || ""; status.className = "status" + (cls ? " " + cls : ""); }
+    form.classList.add("stepper");
+
+    function show(i, focus) {
+      cur = i; say("");
+      steps.forEach(function (s, k) { s.hidden = k !== i; });
+      review.hidden = i < total; nav.hidden = i >= total;
+      prev.style.visibility = i === 0 ? "hidden" : "visible";
+      next.textContent = i === total - 1 ? L.toReview : L.next;
+      var shown = Math.min(i + 1, total);
+      count.textContent = pad(shown) + " / " + pad(total);
+      bar.style.width = (i >= total ? 100 : (i / total) * 100) + "%";
+      var target = i >= total ? review.querySelector("h2") : steps[i].querySelector("legend");
+      if (focus) { target.setAttribute("tabindex", "-1"); target.focus({ preventScroll: true });
+        document.querySelector(".brief-head").scrollIntoView({ behavior: "smooth", block: "start" }); }
+    }
+
+    function val(step) {   // returns the answer of one step as plain text ("" if empty)
+      var t = step.getAttribute("data-type"), id = step.getAttribute("data-step"), out = [];
+      [].forEach.call(step.querySelectorAll("input:checked"), function (i) { out.push(i.value); });
+      if (t === "radio+text" || t === "text") { var x = step.querySelector("textarea").value.trim(); if (x) out.push(x); }
+      if (t === "date+text") {
+        var d = form.querySelector("#t-date").value, r = form.querySelector("#t-reason").value.trim();
+        if (d) out.push(d); if (r) out.push(r);
+      }
+      if (id === "contact") return "";
+      return out.join(t === "check" ? ", " : " | ");
+    }
+
+    function valid(step) {
+      if (step.getAttribute("data-step") === "contact") {
+        var bad = [].filter.call(step.querySelectorAll("input[required]"), function (el) {
+          var ok = el.value.trim() && (el.type !== "email" || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(el.value.trim()));
+          el.toggleAttribute("aria-invalid", !ok); if (ok) el.removeAttribute("aria-invalid"); else el.setAttribute("aria-invalid", "true");
+          return !ok;
+        });
+        if (bad.length) { say(L.err_contact, "err"); bad[0].focus(); return false; }
+        return true;
+      }
+      if (!val(step)) {
+        var o = step.querySelector(".opts"); if (o) o.setAttribute("aria-invalid", "true");
+        say(L.err_step, "err"); var f = step.querySelector("input,textarea"); if (f) f.focus(); return false;
+      }
+      return true;
+    }
+    form.addEventListener("change", function (e) { var o = e.target.closest(".opts"); if (o) o.removeAttribute("aria-invalid"); e.target.removeAttribute("aria-invalid"); });
+
+    function buildDoc() {
+      doc.textContent = "";
+      function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+      var h = el("header", "doc-head");
+      var logo = el("img"); logo.src = "/assets/askon-logo-ink.svg"; logo.alt = ""; logo.width = 150; logo.height = 52;
+      h.appendChild(logo);
+      var meta = el("div", "doc-meta"); meta.appendChild(el("b", null, L.doc_title));
+      meta.appendChild(el("span", null, new Date().toISOString().slice(0, 10))); h.appendChild(meta); doc.appendChild(h);
+      var dl = el("dl");
+      steps.forEach(function (s) {
+        var id = s.getAttribute("data-step"), v = val(s);
+        if (id === "contact") {
+          var g = function (n) { return form.querySelector('[name="' + n + '"]').value.trim(); };
+          v = [g("full_name"), g("company_name"), g("email"), g("phone")].filter(Boolean).join("\n");
+        }
+        dl.appendChild(el("dt", null, L.labels[id])); dl.appendChild(el("dd", null, v || "-"));
+      });
+      doc.appendChild(dl); doc.appendChild(el("p", "doc-foot", L.doc_by));
+    }
+
+    function briefText() {
+      return steps.map(function (s) {
+        var id = s.getAttribute("data-step"); if (id === "contact") return "";
+        return L.labels[id] + ": " + (val(s) || "-");
+      }).filter(Boolean).join("\n");
+    }
+
+    next.addEventListener("click", function () {
+      if (!valid(steps[cur])) return;
+      if (cur === total - 1) buildDoc();
+      show(cur + 1, true);
+    });
+    prev.addEventListener("click", function () { if (cur > 0) show(cur - 1, true); });
+    form.querySelector("[data-edit]").addEventListener("click", function () { show(0, true); });
+    form.querySelector("[data-print]").addEventListener("click", function () { window.print(); });
+    form.addEventListener("keydown", function (e) {   // Enter on a one-line field moves forward
+      if (e.key === "Enter" && e.target.tagName === "INPUT" && e.target.type !== "checkbox" && e.target.type !== "radio" && cur < total) { e.preventDefault(); next.click(); }
+    });
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (form.querySelector('[name="website"]').value) return;
+      var tok = form.querySelector('[name="cf-turnstile-response"]');
+      if (!tok || !tok.value) { say(T.errBot, "err"); return; }
+      if (Date.now() - sentAt < 30000) { say(T.wait, "err"); return; }
+      if (!window.emailjs) { console.error("Askon form: EmailJS script did not load (blocked or offline)."); say(T.errSend, "err"); return; }
+      var get = function (n) { var f = form.querySelector('[name="' + n + '"]'); return f ? f.value.trim() : ""; };
+      var byId = function (id) { return val(form.querySelector('[data-step="' + id + '"]')); };
+      var params = {   // same names the quote template already uses, plus the new answers
+        full_name: get("full_name"), company_name: get("company_name"), email: get("email"), phone: get("phone"),
+        selected_services: byId("format"), project_type: byId("format"),
+        event_date: get("timing_date"), location: byId("channels"),
+        project_description: briefText(),
+        objective: byId("goal"), audience: byId("audience"), channels: byId("channels"),
+        timing: byId("timing"), budget: byId("budget"), language: document.documentElement.lang
+      };
+      var btn = form.querySelector('button[type="submit"]'), label = btn.textContent;
+      btn.disabled = true; btn.textContent = T.sending; say("");
+      window.emailjs.send(CFG.service, CFG.quoteTpl, params, { publicKey: CFG.key }).then(function () {
+        sentAt = Date.now(); say(L.sent, "ok"); btn.hidden = true;
+        if (window.turnstile) window.turnstile.reset();
+      }).catch(function (err) {
+        console.error("Askon form: EmailJS error", err && err.status, err && err.text); say(T.errSend, "err");
+      }).then(function () { btn.disabled = false; btn.textContent = label; });
+    });
+
+    show(0, false);
+  })();
 })();
 
 /* Edit timeline: fixed bar, playhead follows scroll, clips follow the page sections */
@@ -134,7 +262,7 @@
     })(el);
   });
   // 2. Focus-pull reveal, staggered inside each group
-  var groups = [".manifesto > div", ".makes li", ".common", ".reel .clip", ".markfig", ".about > div > p", ".contact-grid > div", ".contact-grid form", ".work-grid article"];
+  var groups = [".manifesto > div", ".stats li", ".formats li", ".makes li", ".common", ".reel .clip", ".markfig", ".about > div > p", ".contact-grid > div", ".contact-grid form", ".work-grid article"];
   groups.forEach(function (sel) {
     [].forEach.call(document.querySelectorAll(sel), function (el, k) {
       el.classList.add("reveal"); el.style.transitionDelay = Math.min(k, 6) * 90 + "ms";

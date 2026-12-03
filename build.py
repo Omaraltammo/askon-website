@@ -34,20 +34,29 @@ C = {
  nav_work="Work", nav_services="What we make", nav_about="About", nav_contact="Contact", other="AR", other_label="العربية",
  tag="Keep on asking.", city="Damascus", copy="&copy; 2026 Askon Creative Agency",
  t="Askon Creative Agency | Creative agency in Damascus",
- d="A creative agency in Damascus. Commercials, documentaries and photography, from the first idea to the final frame.",
+ d="A creative agency in Damascus bringing strategy, creativity and quality execution together: video and cinematic production, documentation, photography, design and social media.",
  h1a="Keep on", h1b="asking", tl="Intro",
- lead="A creative agency in Damascus.<br>We make commercials, films and photographs, from the first idea to the final frame.",
+ lead="We start with a question and end with an impact you can see.<br>A creative agency in Damascus bringing strategy, creativity and quality execution together.",
  b1="New project", b2="Work", rec="REC",
- mc="Why we ask", mh="The question comes before the camera.",
- mp="Every piece of work we make starts with a question: why should it be seen? By whom? And what stays with people once it ends?",
+ mc="Why we ask", mh="Start with the problem, not the service.",
+ mp="We don't begin with what we can offer. We begin with one question: what result are you trying to reach?",
+ stats=[("3","specialist teams"),("12h","maximum time to our first reply"),("4","quality reviews before anything is delivered"),("1","project manager, from the first question to the final file")],
  mk="The first answer is easy.<br>We look for the one after it.",
  wh="Selected work", sh="What we make",
- makes=["Creative ideas and strategy","Commercials and brand films","Documentaries","Photography","Post-production: edit, colour, sound, motion"],
+ makes=[("Video production","Commercials and brand films, from script to colour grade and sound mix."),
+        ("Cinematic production","Short and documentary films, shot on cinema cameras, prime lenses and drones."),
+        ("Documentation","Projects, heritage sites and official occasions in photo and video, properly archived."),
+        ("Photography","Products, architecture, portraits and travel."),
+        ("Design","Visual identities, print and motion graphics."),
+        ("Social media management","Publishing plans, content cut for each platform, paid campaigns and performance reports."),
+        ("Consulting and project management","Diagnosing the need, designing the solution, one proposal at one price.")],
+ fh="Every platform speaks its own language.", fp="We never publish one file in one format. Every piece is cut to fit where it will be seen.",
+ formats=[("16:9","YouTube, presentations, screens"),("9:16","Reels · TikTok · Shorts"),("1:1","Feed posts and ads"),("TV","Broadcast")],
  common="We write, shoot and finish every piece ourselves.",
  pr="How we work",
- steps=[("Ask.","To understand what the brief leaves out."),("Write.","The idea first, on paper, before any kit."),("Shoot.","With our own crew and cameras, wherever the story is."),("Finish.","Edit, colour and sound, down to the final frame.")],
+ steps=[("Ask.","A meeting to find the real problem, and the result you need."),("Design.","The idea, who will work on it, and how."),("Agree.","A clear creative and financial proposal, scope and timeline."),("Make.","Every deliverable passes four quality reviews before it reaches you."),("Deliver.","In every format, safely archived, with impact measured after launch.")],
  ah="From Damascus.",
- ap1="Askon Creative is a creative agency in Damascus. One team writes, shoots and finishes every piece, so the idea never gets lost between hands.",
+ ap1="Askon Creative is a creative agency in Damascus working with government bodies, organisations and companies: three in-house teams, a network of field specialists for larger projects, and one project manager who stays with you from the first question to the final file.",
  ap2="Our mark holds two buttons: play and record.<br>The triangle is the A in Ask. The circle is the O in On.<br>We ask, then we press record.",
  ch="Let&rsquo;s start with a question.", mail="Email", tel="Phone", addr="Office",
  address="64/26 Al-Adawi Commercial Complex, Al-Adawi District, Damascus",
@@ -64,20 +73,29 @@ C = {
  nav_work="الأعمال", nav_services="ما نصنعه", nav_about="عنّا", nav_contact="تواصل", other="EN", other_label="English",
  tag="خليك عم تسأل.", city="دمشق", copy="&copy; 2026 آسكون كرييتف",
  t="آسكون كرييتف | وكالة إبداعية في دمشق",
- d="وكالة إبداعية في دمشق. إعلانات، أفلام وثائقية، وتصوير فوتوغرافي، من الفكرة حتى الإطار الأخير.",
+ d="وكالة إبداعية في دمشق تجمع الاستراتيجية والإبداع وجودة التنفيذ: إنتاج مرئي وسينمائي، توثيق، تصوير، تصميم، وإدارة سوشيال ميديا.",
  h1a="خليك عم", h1b="تسأل", tl="المقدمة",
- lead="وكالة إبداعية في دمشق.<br>نصنع الإعلانات والأفلام والصور، من الفكرة حتى الإطار الأخير.",
+ lead="نبدأ بالسؤال، وننتهي بأثر يُرى.<br>وكالة إبداعية في دمشق تجمع الاستراتيجية والإبداع وجودة التنفيذ.",
  b1="مشروع جديد", b2="الأعمال", rec="REC",
- mc="لماذا نسأل", mh="السؤال قبل الكاميرا.",
- mp="كل عمل نصنعه سبقه سؤال: لماذا يجب أن يُرى؟ لمن؟ وماذا يبقى منه بعد أن ينتهي؟",
+ mc="لماذا نسأل", mh="ابدأ بالمشكلة، لا بالخدمة.",
+ mp="لا نبدأ من الخدمة التي نستطيع تقديمها، بل من سؤال واحد: ما النتيجة التي تريد الوصول إليها؟",
+ stats=[("3","فرق عمل متخصصة"),("12h","أقصى مدة للرد الأول"),("4","مراحل مراجعة قبل أي تسليم"),("1","مدير مشروع واحد، من أول سؤال حتى آخر ملف")],
  mk="الجواب الأول سهل.<br>نحن نبحث عمّا بعده.",
  wh="أعمال مختارة", sh="ما نصنعه",
- makes=["الفكرة والاستراتيجية الإبداعية","الإعلانات وأفلام العلامات","الأفلام الوثائقية","التصوير الفوتوغرافي","ما بعد الإنتاج: مونتاج، تلوين، صوت، موشن"],
+ makes=[("الإنتاج المرئي","إعلانات وأفلام تعريفية، من السيناريو حتى تصحيح الألوان والمكساج الصوتي."),
+        ("الإنتاج السينمائي","أفلام قصيرة ووثائقية، بكاميرات سينما وعدسات Prime وتصوير جوي."),
+        ("التوثيق","المشاريع والمواقع الأثرية والمناسبات الرسمية بالصورة والفيديو، مع أرشفة منظمة."),
+        ("التصوير الفوتوغرافي","منتجات، عمارة، بورتريه، وسياحة."),
+        ("التصميم","هويات بصرية، مطبوعات، وموشن غرافيك."),
+        ("إدارة السوشيال ميديا","خطة نشر، ومحتوى مفصّل لكل منصة، وحملات ممولة، وتقارير أداء."),
+        ("الاستشارات وإدارة المشاريع","تشخيص الاحتياج، وتصميم الحل، وعرض واحد بسعر واحد.")],
+ fh="لكل منصة لغتها.", fp="لا ننشر مادة واحدة بتنسيق واحد. نفصّل كل عمل على مقاس المكان الذي سيُعرض فيه.",
+ formats=[("16:9","يوتيوب، عروض، شاشات"),("9:16","Reels · TikTok · Shorts"),("1:1","منشورات وإعلانات"),("TV","بث تلفزيوني")],
  common="نكتب ونصوّر ونُنهي كل عمل بأنفسنا.",
  pr="الطريقة",
- steps=[("نسأل.","حتى نفهم ما لا يقوله الطلب."),("نكتب.","الفكرة أولاً، على الورق، قبل أي معدات."),("نصوّر.","بفريقنا وكاميراتنا، حيث تكون القصة."),("نُنهي.","مونتاج وتلوين وصوت، حتى الإطار الأخير.")],
+ steps=[("نسأل.","اجتماع نفهم فيه المشكلة الحقيقية، والنتيجة المطلوبة."),("نصمّم الحل.","الفكرة، ومن سيعمل عليها، وكيف."),("نتّفق.","عرض فني ومالي واضح، ونطاق عمل، وجدول زمني."),("ننفّذ.","كل مخرج يمر بأربع مراحل مراجعة قبل أن يصلك."),("نسلّم ونتابع.","بكل الصيغ، مع أرشفة آمنة، وقياس الأثر بعد النشر.")],
  ah="من دمشق.",
- ap1="آسكون كرييتف وكالة إبداعية في دمشق. فريق واحد يكتب ويصوّر ويُنهي كل عمل بنفسه، فلا تضيع الفكرة بين الأيدي.",
+ ap1="آسكون كرييتف وكالة إبداعية في دمشق، نعمل مع جهات حكومية ومنظمات وشركات: ثلاث فرق عمل، وشبكة من الخبراء الميدانيين للمشاريع الكبيرة، ومدير مشروع واحد يبقى معك من أول سؤال حتى آخر ملف.",
  ap2="في شعارنا زرّان: التشغيل والتسجيل.<br>المثلث حرف A من Ask، والدائرة حرف O من On.<br>نسأل، ثم نضغط تسجيل.",
  ch="لنبدأ بسؤال.", mail="البريد", tel="الهاتف", addr="المكتب",
  address="مجمع العدوي التجاري ٦٤/٢٦، حي العدوي، دمشق",
@@ -179,9 +197,11 @@ def jsonld(lang):
 def home(l):
     c = C[l]; ar = l == "ar"; pre = "/ar" if ar else ""
     has_work = bool(WORK)
-    makes = "".join(f'<li><span class="n">{i:02d}</span><span>{t}</span></li>' for i, t in enumerate(c["makes"], 1))
+    makes = "".join(f'<li><span class="n">{i:02d}</span><div><h3>{t}</h3><p>{d}</p></div></li>' for i, (t, d) in enumerate(c["makes"], 1))
+    stats = "".join(f'<li><b class="ltr">{n}</b><span>{t}</span></li>' for n, t in c["stats"])
+    fmts = "".join(f'<li class="f{k}"><div class="fr"><span class="ltr">{r}</span></div><p>{t}</p></li>' for k, (r, t) in enumerate(c["formats"], 1))
     steps = "".join(f'<li class="clip g{g}"><span class="n">{i}</span><h3>{a}</h3><p>{b}</p></li>'
-                    for i, ((a, b), g) in enumerate(zip(c["steps"], (3, 4, 5, 3)), 1))
+                    for i, ((a, b), g) in enumerate(zip(c["steps"], (3, 4, 4, 4, 3)), 1))
     if SHOWREEL_ID:
         hero_frame = f'<div class="frame">{iframe(SHOWREEL_ID, "Askon showreel")}</div>'
     else:  # decorative viewfinder: brand mark + live scroll timecode, no fake player
@@ -220,11 +240,12 @@ def home(l):
 <section id="why" data-clip="{c["mc"]}"><div class="wrap manifesto">
  <h2>{c["mh"]}</h2>
  <div><p>{c["mp"]}</p><p class="kicker">{c["mk"]}</p></div>
-</div></section>
+</div><div class="wrap"><ul class="stats">{stats}</ul></div></section>
 <section id="services" data-clip="{c["sh"]}" class="on-ink"><div class="wrap">
  <div class="head"><h2>{c["sh"]}</h2></div>
  <ol class="makes">{makes}</ol>
  <p class="common"><span class="dot"></span>{c["common"]}</p>
+ <div class="formats"><div class="head"><h3 class="h2s">{c["fh"]}</h3><p>{c["fp"]}</p></div><ul>{fmts}</ul></div>
 </div></section>
 {work}<section id="process" data-clip="{c["pr"]}"><div class="wrap">
  <div class="head"><h2>{c["pr"]}</h2></div>
@@ -255,31 +276,142 @@ def home(l):
 {footer(l)}
 ''' + SCRIPTS
 
+BRIEF = {
+"ar": dict(
+ qt="البريف | آسكون كرييتف", qd="سبعة أسئلة قبل أي كاميرا. أجب عنها، واحصل على بريف إبداعي واضح في صفحة واحدة.",
+ kicker="البريف", bh="سبعة أسئلة قبل أي كاميرا.",
+ bp="أجب عنها بما تعرفه الآن. ستحصل في النهاية على بريف واضح في صفحة واحدة، لك ولنا.",
+ next="التالي", back="السابق", toReview="راجع البريف", send="أرسل البريف", print="احفظ نسخة PDF", edit="عدّل الإجابات",
+ words="أو بكلماتك", optional="اختياري", q_label="السؤال", of="من",
+ noscript="هذه الصفحة تحتاج JavaScript. يمكنك مراسلتنا مباشرة على info@askonltd.com.",
+ rv_h="بريفك جاهز.", rv_p="راجعه، ثم أرسله إلينا. ويمكنك حفظ نسخة لك.",
+ doc_title="بريف إبداعي", doc_by="أُعدّ عبر askonltd.com",
+ err_step="أجب عن هذا السؤال قبل المتابعة.", err_contact="أكمل الاسم والبريد الإلكتروني والهاتف.",
+ sent="وصل البريف. سنعود إليك بفكرة أولى وعرض.",
+ steps=[
+  dict(id="goal", type="radio+text", label="الهدف",
+       q="ما الذي يجب أن يتغيّر بعد أن يشاهد الناس هذا العمل؟",
+       hint="النتيجة التي تريدها، لا الشكل الذي تتخيّله.",
+       opts=["أن يعرفوا من نحن","أن يثقوا بنا","أن يشتروا أو يسجّلوا أو يتواصلوا","أن يغيّروا نظرتهم إلينا"]),
+  dict(id="audience", type="text", label="الجمهور",
+       q="من الذي يجب أن يصل إليه هذا العمل قبل أي أحد آخر؟",
+       hint="صِفه كما لو كان أمامك: من هو، وما الذي يشغله، وماذا يعرف عنكم اليوم."),
+  dict(id="format", type="check", label="الشكل",
+       q="ما الشكل الذي تتصوّره لهذا العمل؟",
+       hint="اختر ما يناسب. وإن لم تكن متأكداً، فهذا سؤالنا نحن.",
+       opts=["الإنتاج المرئي","الإنتاج السينمائي","التوثيق","التصوير الفوتوغرافي","التصميم","إدارة السوشيال ميديا","استشارة وإدارة مشروع","لم أحسم بعد"]),
+  dict(id="channels", type="check", label="أين سيُعرض",
+       q="أين سيلتقي جمهورك بهذا العمل؟",
+       hint="المكان يحدّد المدة والإيقاع، وحتى موضع الكاميرا.",
+       opts=["وسائل التواصل الاجتماعي","التلفاز","الموقع الإلكتروني","شاشات في فعالية أو معرض","عرض داخلي للفريق أو الشركاء","لم أحدّد بعد"]),
+  dict(id="timing", type="date+text", label="الموعد",
+       q="متى يجب أن يكون جاهزاً، وما الذي يحدّد هذا الموعد؟",
+       hint="إطلاق، أو مناسبة، أو موسم. السبب يهمنا بقدر التاريخ.",
+       date="التاريخ", reason="ما الذي يحدّده؟"),
+  dict(id="budget", type="radio", label="الميزانية",
+       q="ما النطاق الذي رصدتموه لهذا المشروع؟",
+       hint="رقم تقريبي يكفي. يساعدنا على اقتراح ما يمكن صنعه به فعلاً، لا ما يمكن تخيّله.",
+       opts=["أقل من 1,000 دولار","1,000 إلى 3,000 دولار","3,000 إلى 10,000 دولار","أكثر من 10,000 دولار","لم نحدّده بعد"]),
+  dict(id="contact", type="contact", label="من",
+       q="لمن نوجّه البريف؟",
+       hint="نعود إليك بفكرة أولى وعرض.",
+       name="الاسم", org="الجهة", email="البريد الإلكتروني", phone="الهاتف"),
+ ]),
+"en": dict(
+ qt="The brief | Askon Creative Agency", qd="Seven questions before any camera. Answer them and get a clear, one-page creative brief.",
+ kicker="The brief", bh="Seven questions before any camera.",
+ bp="Answer with what you know today. At the end you'll have a clear one-page brief, for you and for us.",
+ next="Next", back="Back", toReview="Review the brief", send="Send the brief", print="Save a PDF copy", edit="Edit answers",
+ words="Or in your own words", optional="optional", q_label="Question", of="of",
+ noscript="This page needs JavaScript. You can email us directly at info@askonltd.com.",
+ rv_h="Your brief is ready.", rv_p="Review it, then send it to us. You can keep a copy too.",
+ doc_title="Creative brief", doc_by="Prepared at askonltd.com",
+ err_step="Answer this one before moving on.", err_contact="Add your name, email and phone.",
+ sent="Brief received. We'll come back with a first idea and a proposal.",
+ steps=[
+  dict(id="goal", type="radio+text", label="Objective",
+       q="What should change once people have seen this work?",
+       hint="The outcome you want, not the format you imagine.",
+       opts=["They learn who we are","They trust us","They buy, sign up or get in touch","They see us differently"]),
+  dict(id="audience", type="text", label="Audience",
+       q="Who must this reach before anyone else?",
+       hint="Describe them as if they were in the room: who they are, what is on their mind, what they already know about you."),
+  dict(id="format", type="check", label="Format",
+       q="What form do you picture it taking?",
+       hint="Pick what fits. If you're not sure, that's our question to answer.",
+       opts=["Video production","Cinematic production","Documentation","Photography","Design","Social media management","Consulting and project management","Not decided yet"]),
+  dict(id="channels", type="check", label="Where it lives",
+       q="Where will your audience meet this work?",
+       hint="Where it lives decides its length, its rhythm, even where the camera stands.",
+       opts=["Social media","Television","Website","Screens at an event or exhibition","Internal, for the team or partners","Not decided yet"]),
+  dict(id="timing", type="date+text", label="Timing",
+       q="When must it be ready, and what sets that date?",
+       hint="A launch, an occasion, a season. The reason matters as much as the date.",
+       date="Date", reason="What sets it?"),
+  dict(id="budget", type="radio", label="Budget",
+       q="What range have you set aside for this?",
+       hint="A rough figure is enough. It lets us propose what can actually be made with it, not just imagined.",
+       opts=["Under $1,000","$1,000 to $3,000","$3,000 to $10,000","Over $10,000","Not set yet"]),
+  dict(id="contact", type="contact", label="From",
+       q="Who should we address the brief to?",
+       hint="We'll come back with a first idea and a proposal.",
+       name="Name", org="Organisation", email="Email", phone="Phone"),
+ ]),
+}
+
+def esc(s):
+    return s.replace("&","&amp;").replace("<","&lt;").replace(">","&gt;").replace('"',"&quot;")
+
+def brief_step(i, s, b):
+    n = f"{i:02d}"
+    head_ = f'<legend id="q-{s["id"]}"><span class="q-n">{n}</span>{s["q"]}</legend><p class="hint">{s["hint"]}</p>'
+    t = s["type"]
+    if t in ("radio", "radio+text", "check"):
+        kind = "checkbox" if t == "check" else "radio"
+        opts = "".join(f'<label class="opt"><input type="{kind}" name="{s["id"]}" value="{esc(o)}"><span>{o}</span></label>' for o in s["opts"])
+        body = f'<div class="opts">{opts}</div>'
+        if t == "radio+text":
+            body += f'<div class="more"><label for="{s["id"]}-text">{b["words"]}</label><textarea id="{s["id"]}-text" name="{s["id"]}_text" rows="3"></textarea></div>'
+    elif t == "text":
+        body = f'<textarea id="{s["id"]}-text" name="{s["id"]}_text" rows="5" aria-labelledby="q-{s["id"]}"></textarea>'
+    elif t == "date+text":
+        body = (f'<div class="row2"><div><label for="t-date">{s["date"]}</label><input id="t-date" type="date" name="timing_date"></div>'
+                f'<div><label for="t-reason">{s["reason"]}</label><input id="t-reason" type="text" name="timing_reason"></div></div>')
+    else:  # contact
+        body = (f'<div class="row2"><div><label for="fn">{s["name"]}</label><input id="fn" type="text" name="full_name" autocomplete="name" required></div>'
+                f'<div><label for="co">{s["org"]} <small>({b["optional"]})</small></label><input id="co" type="text" name="company_name" autocomplete="organization"></div></div>'
+                f'<div class="row2"><div><label for="em">{s["email"]}</label><input id="em" type="email" name="email" autocomplete="email" required></div>'
+                f'<div><label for="ph">{s["phone"]}</label><input id="ph" type="tel" name="phone" autocomplete="tel" required></div></div>')
+    return f'<fieldset class="bstep" data-step="{s["id"]}" data-type="{t}">{head_}{body}</fieldset>'
+
 def quote(l):
-    c = C[l]
-    opts = "".join(f'<label class="opt"><input type="checkbox" name="svc" value="{s}"><span>{s}</span></label>' for s in c["svcs"])
-    return head(l, c["qt"], c["qd"], "/quote.html", "/ar/quote.html") + f'''<body>
+    c = C[l]; b = BRIEF[l]
+    steps = "".join(brief_step(i, s, b) for i, s in enumerate(b["steps"], 1))
+    i18n = json.dumps({k: b[k] for k in ("next","back","toReview","q_label","of","err_step","err_contact","sent","doc_title","doc_by")}
+                      | {"labels": {s["id"]: s["label"] for s in b["steps"]}}, ensure_ascii=False)
+    return head(l, b["qt"], b["qd"], "/quote.html", "/ar/quote.html") + f'''<body>
 <a class="skip" href="#main">{c["skip"]}</a>
 {header(l, "/quote.html", "/ar/quote.html", bool(WORK))}
-<main id="main"><section class="quote-page"><div class="wrap">
- <h1>{c["qh"]}</h1><p>{c["qp"]}</p>
- <form id="quote-form" class="on-paper" novalidate>
+<main id="main"><section class="brief-page"><div class="wrap">
+ <div class="brief-head">
+  <p class="meta"><span class="dot rec-dot"></span>{b["kicker"]}<span class="sep"></span><span class="ltr" data-count>01 / 07</span></p>
+  <h1>{b["bh"]}</h1><p>{b["bp"]}</p>
+  <div class="brief-bar" aria-hidden="true"><span></span></div>
+ </div>
+ <noscript><p class="status err">{b["noscript"]}</p></noscript>
+ <form id="brief-form" class="on-paper brief" novalidate>
   <div class="hp" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
-  <fieldset class="step"><legend>{c["s1"]}</legend><div class="opts">{opts}</div>
-   <input type="hidden" id="selected-services" name="selected_services"><input type="hidden" id="project-type" name="project_type"></fieldset>
-  <div class="step"><h2 class="h3x">{c["s2"]}</h2>
-   <div class="row2"><div><label for="ed">{c["date"]}</label><input id="ed" type="date" name="event_date"></div>
-   <div><label for="lc">{c["loc"]}</label><input id="lc" type="text" name="location" required></div></div>
-   <div><label for="pd">{c["desc"]}</label><textarea id="pd" name="project_description" required></textarea></div></div>
-  <div class="step"><h2 class="h3x">{c["s3"]}</h2>
-   <div class="row2"><div><label for="fn">{c["fn"]}</label><input id="fn" type="text" name="full_name" autocomplete="name" required></div>
-   <div><label for="co">{c["co"]}</label><input id="co" type="text" name="company_name" autocomplete="organization"></div></div>
-   <div class="row2"><div><label for="em">{c["em"]}</label><input id="em" type="email" name="email" autocomplete="email" required></div>
-   <div><label for="ph">{c["ph2"]}</label><input id="ph" type="tel" name="phone" autocomplete="tel" required></div></div></div>
-  {TS}
-  <button class="btn" type="submit">{c["qs"]}</button>
+  {steps}
+  <section class="bstep review" data-step="review" hidden>
+   <h2 tabindex="-1">{b["rv_h"]}</h2><p>{b["rv_p"]}</p>
+   <article class="brief-doc" id="brief-doc" aria-label="{b["doc_title"]}"></article>
+   {TS}
+   <div class="bnav"><button class="btn" type="submit">{b["send"]}</button><button class="btn ghost-ink" type="button" data-print>{b["print"]}</button><button class="linkbtn" type="button" data-edit>{b["edit"]}</button></div>
+  </section>
+  <div class="bnav steps-nav"><button class="btn ghost-ink" type="button" data-prev>{b["back"]}</button><button class="btn" type="button" data-next>{b["next"]}</button></div>
   <p class="status" role="status" aria-live="polite"></p>
  </form>
+ <script type="application/json" id="brief-i18n">{i18n}</script>
 </div></section></main>
 {footer(l)}
 ''' + SCRIPTS
