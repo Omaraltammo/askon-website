@@ -278,83 +278,43 @@ def home(l):
 
 BRIEF = {
 "ar": dict(
- qt="البريف | آسكون كرييتف", qd="سبعة أسئلة قبل أي كاميرا. أجب عنها، واحصل على بريف إبداعي واضح في صفحة واحدة.",
- kicker="البريف", bh="سبعة أسئلة قبل أي كاميرا.",
- bp="أجب عنها بما تعرفه الآن. ستحصل في النهاية على بريف واضح في صفحة واحدة، لك ولنا.",
- next="التالي", back="السابق", toReview="راجع البريف", send="أرسل البريف", print="احفظ نسخة PDF", edit="عدّل الإجابات",
+ qt="مشروع جديد | آسكون كرييتف", qd="خمسة أسئلة قصيرة، وتحصل على ملخّص واضح لمشروعك في صفحة واحدة.",
+ kicker="مشروع جديد", bh="خمسة أسئلة قبل أي كاميرا.",
+ bp="أجب عنها بما تعرفه الآن. ستحصل في النهاية على ملخّص واضح لمشروعك في صفحة واحدة، لك ولنا.",
+ next="التالي", back="السابق", toReview="راجع الملخّص", send="أرسل الطلب", print="احفظ نسخة PDF", edit="عدّل الإجابات",
  words="أو بكلماتك", optional="اختياري", q_label="السؤال", of="من",
  noscript="هذه الصفحة تحتاج JavaScript. يمكنك مراسلتنا مباشرة على info@askonltd.com.",
- rv_h="بريفك جاهز.", rv_p="راجعه، ثم أرسله إلينا. ويمكنك حفظ نسخة لك.",
- doc_title="بريف إبداعي", doc_by="أُعدّ عبر askonltd.com",
+ rv_h="ملخّص مشروعك جاهز.", rv_p="راجعه، ثم أرسله إلينا. ويمكنك حفظ نسخة PDF لك.",
+ doc_title="ملخّص المشروع", doc_by="أُعدّ عبر askonltd.com",
  err_step="أجب عن هذا السؤال قبل المتابعة.", err_contact="أكمل الاسم والبريد الإلكتروني والهاتف.",
- sent="وصل البريف. سنعود إليك بفكرة أولى وعرض.",
+ sent="وصل طلبك. سنعود إليك بفكرة أولى وعرض.",
  steps=[
-  dict(id="goal", type="radio+text", label="الهدف",
-       q="ما الذي يجب أن يتغيّر بعد أن يشاهد الناس هذا العمل؟",
-       hint="النتيجة التي تريدها، لا الشكل الذي تتخيّله.",
-       opts=["أن يعرفوا من نحن","أن يثقوا بنا","أن يشتروا أو يسجّلوا أو يتواصلوا","أن يغيّروا نظرتهم إلينا"]),
-  dict(id="audience", type="text", label="الجمهور",
-       q="من الذي يجب أن يصل إليه هذا العمل قبل أي أحد آخر؟",
-       hint="صِفه كما لو كان أمامك: من هو، وما الذي يشغله، وماذا يعرف عنكم اليوم."),
-  dict(id="format", type="check", label="الشكل",
-       q="ما الشكل الذي تتصوّره لهذا العمل؟",
-       hint="اختر ما يناسب. وإن لم تكن متأكداً، فهذا سؤالنا نحن.",
+  dict(id="format", type="check", label="ما تحتاجه", q="ما الذي تحتاجه؟", hint="يمكنك اختيار أكثر من خيار.",
        opts=["الإنتاج المرئي","الإنتاج السينمائي","التوثيق","التصوير الفوتوغرافي","التصميم","إدارة السوشيال ميديا","استشارة وإدارة مشروع","لم أحسم بعد"]),
-  dict(id="channels", type="check", label="أين سيُعرض",
-       q="أين سيلتقي جمهورك بهذا العمل؟",
-       hint="المكان يحدّد المدة والإيقاع، وحتى موضع الكاميرا.",
-       opts=["وسائل التواصل الاجتماعي","التلفاز","الموقع الإلكتروني","شاشات في فعالية أو معرض","عرض داخلي للفريق أو الشركاء","لم أحدّد بعد"]),
-  dict(id="timing", type="date+text", label="الموعد",
-       q="متى يجب أن يكون جاهزاً، وما الذي يحدّد هذا الموعد؟",
-       hint="إطلاق، أو مناسبة، أو موسم. السبب يهمنا بقدر التاريخ.",
-       date="التاريخ", reason="ما الذي يحدّده؟"),
-  dict(id="budget", type="radio", label="الميزانية",
-       q="ما النطاق الذي رصدتموه لهذا المشروع؟",
-       hint="رقم تقريبي يكفي. يساعدنا على اقتراح ما يمكن صنعه به فعلاً، لا ما يمكن تخيّله.",
-       opts=["أقل من 1,000 دولار","1,000 إلى 3,000 دولار","3,000 إلى 10,000 دولار","أكثر من 10,000 دولار","لم نحدّده بعد"]),
-  dict(id="contact", type="contact", label="من",
-       q="لمن نوجّه البريف؟",
-       hint="نعود إليك بفكرة أولى وعرض.",
+  dict(id="timing", type="date", label="الموعد", q="متى تحتاجه؟", hint="تاريخ تقريبي يكفي.", optional_step=True, field="التاريخ"),
+  dict(id="location", type="line", label="المكان", q="أين سيكون المشروع؟", hint="المدينة أو الموقع.", field="المدينة أو الموقع"),
+  dict(id="idea", type="text", label="الفكرة", q="حدّثنا عن الفكرة.", hint="بكلماتك، وبما تعرفه الآن."),
+  dict(id="contact", type="contact", label="من", q="لمن نوجّه ردّنا؟", hint="نعود إليك بفكرة أولى وعرض.",
        name="الاسم", org="الجهة", email="البريد الإلكتروني", phone="الهاتف"),
  ]),
 "en": dict(
- qt="The brief | Askon Creative Agency", qd="Seven questions before any camera. Answer them and get a clear, one-page creative brief.",
- kicker="The brief", bh="Seven questions before any camera.",
- bp="Answer with what you know today. At the end you'll have a clear one-page brief, for you and for us.",
- next="Next", back="Back", toReview="Review the brief", send="Send the brief", print="Save a PDF copy", edit="Edit answers",
+ qt="New project | Askon Creative Agency", qd="Five short questions, and a clear one-page summary of your project.",
+ kicker="New project", bh="Five questions before any camera.",
+ bp="Answer with what you know today. At the end you'll have a clear one-page project summary, for you and for us.",
+ next="Next", back="Back", toReview="Review the summary", send="Send the request", print="Save a PDF copy", edit="Edit answers",
  words="Or in your own words", optional="optional", q_label="Question", of="of",
  noscript="This page needs JavaScript. You can email us directly at info@askonltd.com.",
- rv_h="Your brief is ready.", rv_p="Review it, then send it to us. You can keep a copy too.",
- doc_title="Creative brief", doc_by="Prepared at askonltd.com",
+ rv_h="Your project summary is ready.", rv_p="Review it, then send it to us. You can save a PDF copy too.",
+ doc_title="Project summary", doc_by="Prepared at askonltd.com",
  err_step="Answer this one before moving on.", err_contact="Add your name, email and phone.",
- sent="Brief received. We'll come back with a first idea and a proposal.",
+ sent="Request received. We'll come back with a first idea and a proposal.",
  steps=[
-  dict(id="goal", type="radio+text", label="Objective",
-       q="What should change once people have seen this work?",
-       hint="The outcome you want, not the format you imagine.",
-       opts=["They learn who we are","They trust us","They buy, sign up or get in touch","They see us differently"]),
-  dict(id="audience", type="text", label="Audience",
-       q="Who must this reach before anyone else?",
-       hint="Describe them as if they were in the room: who they are, what is on their mind, what they already know about you."),
-  dict(id="format", type="check", label="Format",
-       q="What form do you picture it taking?",
-       hint="Pick what fits. If you're not sure, that's our question to answer.",
+  dict(id="format", type="check", label="What you need", q="What do you need?", hint="You can choose more than one.",
        opts=["Video production","Cinematic production","Documentation","Photography","Design","Social media management","Consulting and project management","Not decided yet"]),
-  dict(id="channels", type="check", label="Where it lives",
-       q="Where will your audience meet this work?",
-       hint="Where it lives decides its length, its rhythm, even where the camera stands.",
-       opts=["Social media","Television","Website","Screens at an event or exhibition","Internal, for the team or partners","Not decided yet"]),
-  dict(id="timing", type="date+text", label="Timing",
-       q="When must it be ready, and what sets that date?",
-       hint="A launch, an occasion, a season. The reason matters as much as the date.",
-       date="Date", reason="What sets it?"),
-  dict(id="budget", type="radio", label="Budget",
-       q="What range have you set aside for this?",
-       hint="A rough figure is enough. It lets us propose what can actually be made with it, not just imagined.",
-       opts=["Under $1,000","$1,000 to $3,000","$3,000 to $10,000","Over $10,000","Not set yet"]),
-  dict(id="contact", type="contact", label="From",
-       q="Who should we address the brief to?",
-       hint="We'll come back with a first idea and a proposal.",
+  dict(id="timing", type="date", label="Date", q="When do you need it?", hint="A rough date is enough.", optional_step=True, field="Date"),
+  dict(id="location", type="line", label="Location", q="Where will the project take place?", hint="City or location.", field="City or location"),
+  dict(id="idea", type="text", label="The idea", q="Tell us about the idea.", hint="In your own words, with what you know today."),
+  dict(id="contact", type="contact", label="From", q="Who should we reply to?", hint="We'll come back with a first idea and a proposal.",
        name="Name", org="Organisation", email="Email", phone="Phone"),
  ]),
 }
@@ -374,6 +334,10 @@ def brief_step(i, s, b):
             body += f'<div class="more"><label for="{s["id"]}-text">{b["words"]}</label><textarea id="{s["id"]}-text" name="{s["id"]}_text" rows="3"></textarea></div>'
     elif t == "text":
         body = f'<textarea id="{s["id"]}-text" name="{s["id"]}_text" rows="5" aria-labelledby="q-{s["id"]}"></textarea>'
+    elif t == "date":
+        body = f'<div class="one"><label for="t-date">{s["field"]} <small>({b["optional"]})</small></label><input id="t-date" type="date" name="timing_date"></div>'
+    elif t == "line":
+        body = f'<div class="one"><label for="{s["id"]}-line">{s["field"]}</label><input id="{s["id"]}-line" type="text" name="{s["id"]}" autocomplete="address-level2"></div>'
     elif t == "date+text":
         body = (f'<div class="row2"><div><label for="t-date">{s["date"]}</label><input id="t-date" type="date" name="timing_date"></div>'
                 f'<div><label for="t-reason">{s["reason"]}</label><input id="t-reason" type="text" name="timing_reason"></div></div>')
@@ -382,7 +346,8 @@ def brief_step(i, s, b):
                 f'<div><label for="co">{s["org"]} <small>({b["optional"]})</small></label><input id="co" type="text" name="company_name" autocomplete="organization"></div></div>'
                 f'<div class="row2"><div><label for="em">{s["email"]}</label><input id="em" type="email" name="email" autocomplete="email" required></div>'
                 f'<div><label for="ph">{s["phone"]}</label><input id="ph" type="tel" name="phone" autocomplete="tel" required></div></div>')
-    return f'<fieldset class="bstep" data-step="{s["id"]}" data-type="{t}">{head_}{body}</fieldset>'
+    opt = ' data-optional="1"' if s.get("optional_step") else ""
+    return f'<fieldset class="bstep" data-step="{s["id"]}" data-type="{t}"{opt}>{head_}{body}</fieldset>'
 
 def quote(l):
     c = C[l]; b = BRIEF[l]

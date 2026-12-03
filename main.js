@@ -111,6 +111,8 @@
       var t = step.getAttribute("data-type"), id = step.getAttribute("data-step"), out = [];
       [].forEach.call(step.querySelectorAll("input:checked"), function (i) { out.push(i.value); });
       if (t === "radio+text" || t === "text") { var x = step.querySelector("textarea").value.trim(); if (x) out.push(x); }
+      if (t === "date") { var dd = step.querySelector("input").value; if (dd) out.push(dd); }
+      if (t === "line") { var ln = step.querySelector("input").value.trim(); if (ln) out.push(ln); }
       if (t === "date+text") {
         var d = form.querySelector("#t-date").value, r = form.querySelector("#t-reason").value.trim();
         if (d) out.push(d); if (r) out.push(r);
@@ -129,6 +131,7 @@
         if (bad.length) { say(L.err_contact, "err"); bad[0].focus(); return false; }
         return true;
       }
+      if (step.getAttribute("data-optional") === "1") return true;
       if (!val(step)) {
         var o = step.querySelector(".opts"); if (o) o.setAttribute("aria-invalid", "true");
         say(L.err_step, "err"); var f = step.querySelector("input,textarea"); if (f) f.focus(); return false;
@@ -188,10 +191,9 @@
       var params = {   // same names the quote template already uses, plus the new answers
         full_name: get("full_name"), company_name: get("company_name"), email: get("email"), phone: get("phone"),
         selected_services: byId("format"), project_type: byId("format"),
-        event_date: get("timing_date"), location: byId("channels"),
-        project_description: briefText(),
-        objective: byId("goal"), audience: byId("audience"), channels: byId("channels"),
-        timing: byId("timing"), budget: byId("budget"), language: document.documentElement.lang
+        event_date: get("timing_date"), location: get("location"),
+        project_description: get("idea_text"),
+        summary: briefText(), language: document.documentElement.lang
       };
       var btn = form.querySelector('button[type="submit"]'), label = btn.textContent;
       btn.disabled = true; btn.textContent = T.sending; say("");
