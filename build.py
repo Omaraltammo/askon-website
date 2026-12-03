@@ -6,6 +6,7 @@ All page text lives in C below (both languages). Menu behaviour lives in main.js
 import os, json, datetime
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+ON = ' class="on"'   # (kept outside f-strings so the script runs on Python 3.8+)
 SITE = "https://askonltd.com"
 SK = "0x4AAAAAACewk_qC2RQSIRfS"          # Cloudflare Turnstile site key
 
@@ -159,12 +160,17 @@ def brand(lang, h):
 def header(lang, en_path, ar_path, with_work):
     c = C[lang]; ar = lang == "ar"; pre = "/ar" if ar else ""
     other_href = en_path if ar else ar_path
-    work = f'<a href="{pre}/projects.html">{c["nav_work"]}</a>'
+    # Logo always on the left and the menu always on the right, in both languages.
+    # The section links sit on a small Premiere-style timeline: ruler, playhead, and a marker on hover.
+    links = (f'<a href="{pre}/projects.html" data-sec="projects">{c["nav_work"]}</a>'
+             f'<a href="{pre}/#services" data-sec="services">{c["nav_services"]}</a>'
+             f'<a href="{pre}/#about" data-sec="about">{c["nav_about"]}</a>'
+             f'<a href="{pre}/#contact" data-sec="contact">{c["nav_contact"]}</a>')
     return (f'<header id="site-header" class="site-header"><div class="wrap">{brand(lang,52)}'
             f'<button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">{c["menu"]}</button>'
-            f'<nav class="nav" id="nav" aria-label="{"الرئيسية" if ar else "Main"}">{work}'
-            f'<a href="{pre}/#services">{c["nav_services"]}</a><a href="{pre}/#about">{c["nav_about"]}</a>'
-            f'<a href="{pre}/#contact">{c["nav_contact"]}</a>'
+            f'<nav class="nav" id="nav" aria-label="{"الرئيسية" if ar else "Main"}">'
+            f'<div class="nav-tl"><span class="nav-ruler" aria-hidden="true"></span><span class="nav-head" aria-hidden="true"></span>'
+            f'<span class="nav-marker" aria-hidden="true"></span>{links}</div>'
             f'<a class="lang" href="{other_href}" hreflang="{"en" if ar else "ar"}" lang="{"en" if ar else "ar"}" aria-label="{c["other_label"]}">{c["other"]}</a>'
             f'<a class="btn" href="{pre}/quote.html">{c["b1"]}</a></nav></div></header>')
 
@@ -193,6 +199,52 @@ def jsonld(lang):
             "description": C["en"]["d"], "email": "info@askonltd.com", "telephone": "+963959654951",
             "address": {"@type": "PostalAddress", "streetAddress": "64/26 Al-Adawi Commercial Complex, Al-Adawi District",
                         "addressLocality": "Damascus", "addressCountry": "SY"}}
+
+
+# "What we make" as a Lightroom tone curve. Points run from shadows (the first question) to highlights (publishing).
+CURVE_ORDER = [6, 0, 1, 2, 3, 4, 5]          # indexes into C[l]["makes"]
+CURVE_TXT = {
+"ar": dict(hint="اسحب النقاط للأعلى والأسفل وشاهد الصورة تتغيّر، أو اضغط على أي نقطة لتعرف ماذا نصنع.",
+           panel="منحنى النغمات", reset="إعادة الضبط", inp="الإدخال", out="الإخراج",
+           regions=["الظلال", "الداكن", "الفاتح", "الإضاءات"],
+           io=[("سؤال", "خطة"), ("فكرة", "إعلان"), ("قصة", "فيلم"), ("حدث", "أرشيف"), ("لحظة", "صورة"), ("هوية", "نظام بصري"), ("محتوى", "جمهور")]),
+"en": dict(hint="Drag the points up and down and watch the photo change, or tap any point to see what we make.",
+           panel="Tone curve", reset="Reset", inp="Input", out="Output",
+           regions=["Shadows", "Darks", "Lights", "Highlights"],
+           io=[("Question", "Plan"), ("Idea", "Commercial"), ("Story", "Film"), ("Event", "Archive"), ("Moment", "Photograph"), ("Identity", "Visual system"), ("Content", "Audience")]),
+}
+CURVE_PHOTO = "/assets/work/kanaf-idlib/01-flare.webp"
+
+def curve_block(l):
+    c = C[l]; t = CURVE_TXT[l]
+    items = [c["makes"][k] for k in CURVE_ORDER]
+    data = json.dumps(dict(items=[dict(name=n, desc=d, inp=i, out=o) for (n, d), (i, o) in zip(items, t["io"])],
+                           inp=t["inp"], out=t["out"]), ensure_ascii=False)
+    grid = "".join(f'<line x1="{x}" y1="0" x2="{x}" y2="560"/>' for x in (250, 500, 750)) + "".join(f'<line x1="0" y1="{y}" x2="1000" y2="{y}"/>' for y in (140, 280, 420))
+    legend = "".join(f'<li><button type="button" data-i="{k}"{ON if k == 0 else ""}><span class="n ltr">{k+1:02d}</span>{n}</button></li>' for k, (n, d) in enumerate(items))
+    n0, d0 = items[0]; i0, o0 = t["io"][0]
+    regions = "".join(f"<span>{r}</span>" for r in t["regions"])
+    return f'''<div class="curve" id="curve">
+  <svg class="tone-defs" width="0" height="0" aria-hidden="true" focusable="false"><filter id="tone" color-interpolation-filters="sRGB"><feComponentTransfer>
+   <feFuncR type="table" tableValues="0 1"/><feFuncG type="table" tableValues="0 1"/><feFuncB type="table" tableValues="0 1"/></feComponentTransfer></filter></svg>
+  <div class="curve-bar"><span class="ttl">{t["panel"]}</span><span class="chan ltr">RGB</span><span class="readout" id="readout"><span>{t["inp"]} <b class="ltr" id="ro-in">0%</b></span><span>{t["out"]} <b class="ltr" id="ro-out">0%</b></span></span><button type="button" class="reset" id="curve-reset">{t["reset"]}</button></div>
+  <div class="curve-panel" id="curve-panel">
+   <div class="curve-photo"><img src="{CURVE_PHOTO}" alt="" width="1600" height="900" loading="lazy"></div>
+   <svg class="curve-svg" viewBox="0 0 1000 560" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    <path class="hist" id="hist" d=""/><g class="grid">{grid}</g>
+    <line class="diag" x1="0" y1="560" x2="1000" y2="0"/><path class="cpath" id="cpath" d="M0 560 L1000 0"/>
+   </svg>
+   <div class="pts" id="pts"></div>
+   <div class="tip" id="tip" aria-hidden="true"></div>
+   <div class="regions">{regions}</div>
+  </div>
+  <div class="curve-foot">
+   <ol class="legend" id="legend">{legend}</ol>
+   <article class="svc-card" id="svc-card" aria-live="polite"><span class="n ltr" id="sc-n">01</span><h3 id="sc-name">{n0}</h3><p id="sc-desc">{d0}</p>
+    <p class="io"><span>{t["inp"]}: <b id="sc-in">{i0}</b></span><span class="arrow" aria-hidden="true"></span><span>{t["out"]}: <b id="sc-out">{o0}</b></span></p></article>
+  </div>
+  <script type="application/json" id="curve-data">{data}</script>
+ </div>'''
 
 def home(l):
     c = C[l]; ar = l == "ar"; pre = "/ar" if ar else ""
@@ -242,9 +294,8 @@ def home(l):
  <div><p>{c["mp"]}</p><p class="kicker">{c["mk"]}</p></div>
 </div><div class="wrap"><ul class="stats">{stats}</ul></div></section>
 <section id="services" data-clip="{c["sh"]}" class="on-ink"><div class="wrap">
- <div class="head"><h2>{c["sh"]}</h2></div>
- <ol class="makes">{makes}</ol>
- <p class="common"><span class="dot"></span>{c["common"]}</p>
+ <div class="head"><h2>{c["sh"]}</h2><p>{CURVE_TXT[l]["hint"]}</p></div>
+ {curve_block(l)}
  <div class="formats"><div class="head"><h3 class="h2s">{c["fh"]}</h3><p>{c["fp"]}</p></div><ul>{fmts}</ul></div>
 </div></section>
 {work}<section id="process" data-clip="{c["pr"]}"><div class="wrap">
@@ -525,7 +576,7 @@ def project_page(pr, l):
     num = sorted_projects().index(pr) + 1
     covs = pr["coverages"]; c0 = covs[0]; f = c0[l]; base = f'/assets/work/{c0["slug"]}/'
     client = CLIENTS[pr["client"]][l]; client_href = f'{pre}/projects.html?client={pr["client"]}'
-    strip = "".join(f'<button type="button"{" class=\"on\"" if i == 0 else ""} aria-label="{p["shot"]} {i+1}">'
+    strip = "".join(f'<button type="button"{ON if i == 0 else ""} aria-label="{p["shot"]} {i+1}">'
                     f'<img src="{base}{s}-t.webp" alt="" width="160" height="90" loading="lazy"></button>' for i, s in enumerate(c0["stills"]))
     lanes = ""
     for i, cv in enumerate(covs):

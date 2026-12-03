@@ -518,3 +518,166 @@ function askonLeader(skipLabel, done) {
   addEventListener("load", placeHead);
   placeHead(); snap();
 })();
+
+/* Header timeline: the playhead sits on the current section; hovering a link drops a marker on it */
+(function () {
+  var tl = document.querySelector(".nav-tl"); if (!tl) return;
+  var head = tl.querySelector(".nav-head"), marker = tl.querySelector(".nav-marker");
+  var links = [].slice.call(tl.querySelectorAll("a[data-sec]")), active = null;
+  function x(a) { return a.offsetLeft + a.offsetWidth / 2; }
+  function put(el, a) { el.style.transform = "translateX(" + x(a) + "px)" + (el === marker ? " translateY(0)" : ""); }
+  function setActive(a) {
+    active = a; links.forEach(function (l) { l.classList.toggle("cur", l === a); });
+    if (a) { put(head, a); head.classList.add("on"); } else head.classList.remove("on");
+  }
+  links.forEach(function (a) {
+    a.addEventListener("mouseenter", function () { put(marker, a); marker.classList.add("on"); put(head, a); head.classList.add("on"); });
+    a.addEventListener("focus", function () { put(marker, a); marker.classList.add("on"); });
+  });
+  tl.addEventListener("mouseleave", function () { marker.classList.remove("on"); setActive(active); });
+  tl.addEventListener("focusout", function () { marker.classList.remove("on"); });
+  // which link is "current"
+  var byKey = {}; links.forEach(function (a) { byKey[a.getAttribute("data-sec")] = a; });
+  if (document.body.classList.contains("page-suite")) setActive(byKey.projects);
+  else {
+    var secs = ["services", "about", "contact"].map(function (k) { return document.getElementById(k); }).filter(Boolean);
+    if (secs.length && "IntersectionObserver" in window) {
+      var io = new IntersectionObserver(function (es) {
+        es.forEach(function (e) { if (e.isIntersecting) setActive(byKey[e.target.id]); });
+      }, { rootMargin: "-45% 0px -50% 0px" });
+      secs.forEach(function (s) { io.observe(s); });
+      var top = document.getElementById("top");
+      if (top) new IntersectionObserver(function (es) { if (es[0].isIntersecting) setActive(null); }, { rootMargin: "-45% 0px -50% 0px" }).observe(top);
+    }
+  }
+  addEventListener("resize", function () { if (active) put(head, active); });
+  addEventListener("load", function () { if (active) put(head, active); });
+})();
+
+/* What we make: an interactive tone curve. Dragging a point really re-grades the photo (SVG table filter) */
+(function () {
+  var root = document.getElementById("curve"); if (!root) return;
+  var D = JSON.parse(document.getElementById("curve-data").textContent), N = D.items.length;
+  var panel = document.getElementById("curve-panel"), ptsBox = document.getElementById("pts"), tip = document.getElementById("tip");
+  var cpath = document.getElementById("cpath"), hist = document.getElementById("hist");
+  var funcs = root.querySelectorAll("feFuncR,feFuncG,feFuncB"), img = root.querySelector(".curve-photo img");
+  var legend = document.getElementById("legend"), card = document.getElementById("svc-card");
+  var roIn = document.getElementById("ro-in"), roOut = document.getElementById("ro-out");
+  var X = [], Y0 = [], Y = [], sel = 0, H = null, raf = 0;
+  for (var i = 0; i < N; i++) { var x = 0.08 + i * (0.84 / (N - 1)); X.push(x); Y0.push(x - 0.07 * Math.sin(2 * Math.PI * x)); }
+  Y = Y0.slice();
+
+  // monotone cubic interpolation (Fritsch-Carlson) through (0,0), the points, (1,1)
+  function spline() {
+    var xs = [0].concat(X, [1]), ys = [0].concat(Y, [1]), n = xs.length, d = [], m = [];
+    for (var k = 0; k < n - 1; k++) d.push((ys[k + 1] - ys[k]) / (xs[k + 1] - xs[k]));
+    m[0] = d[0]; m[n - 1] = d[n - 2];
+    for (k = 1; k < n - 1; k++) m[k] = d[k - 1] * d[k] <= 0 ? 0 : (d[k - 1] + d[k]) / 2;
+    for (k = 0; k < n - 1; k++) {
+      if (d[k] === 0) { m[k] = m[k + 1] = 0; continue; }
+      var a = m[k] / d[k], b = m[k + 1] / d[k], s = a * a + b * b;
+      if (s > 9) { var t = 3 / Math.sqrt(s); m[k] = t * a * d[k]; m[k + 1] = t * b * d[k]; }
+    }
+    return function (x) {
+      var k = 0; while (k < n - 2 && x > xs[k + 1]) k++;
+      var h = xs[k + 1] - xs[k], t = (x - xs[k]) / h, t2 = t * t, t3 = t2 * t;
+      var v = (2 * t3 - 3 * t2 + 1) * ys[k] + (t3 - 2 * t2 + t) * h * m[k] + (-2 * t3 + 3 * t2) * ys[k + 1] + (t3 - t2) * h * m[k + 1];
+      return Math.max(0, Math.min(1, v));
+    };
+  }
+
+  // luminance histogram of the photo, read once (same-origin image, so the canvas stays readable)
+  function readHist() {
+    try {
+      var c = document.createElement("canvas"), w = 160, h = 90; c.width = w; c.height = h;
+      var g = c.getContext("2d"); g.drawImage(img, 0, 0, w, h);
+      var px = g.getImageData(0, 0, w, h).data, b = new Array(64).fill(0);
+      for (var p = 0; p < px.length; p += 4) b[Math.min(63, Math.floor((0.2126 * px[p] + 0.7152 * px[p + 1] + 0.0722 * px[p + 2]) / 4))]++;
+      H = b; draw();
+    } catch (e) { H = null; }
+  }
+
+  function draw() {
+    raf = 0; var f = spline(), path = "", tbl = [];
+    for (var s = 0; s <= 100; s++) { var x = s / 100; path += (s ? "L" : "M") + (x * 1000).toFixed(1) + " " + ((1 - f(x)) * 560).toFixed(1); }
+    cpath.setAttribute("d", path);
+    for (s = 0; s < 33; s++) tbl.push(f(s / 32).toFixed(4));
+    [].forEach.call(funcs, function (fn) { fn.setAttribute("tableValues", tbl.join(" ")); });
+    if (H) {   // the histogram after the curve, like Lightroom
+      var o = new Array(64).fill(0), mx = 1;
+      for (var k = 0; k < 64; k++) o[Math.min(63, Math.floor(f((k + 0.5) / 64) * 64))] += H[k];
+      var sm = o.map(function (v, k) { return (o[k - 1] || v) * 0.25 + v * 0.5 + (o[k + 1] || v) * 0.25; });
+      sm.forEach(function (v) { if (v > mx) mx = v; });
+      var d = "M0 560"; sm.forEach(function (v, k) { d += "L" + (k / 63 * 1000).toFixed(1) + " " + (560 - Math.sqrt(v / mx) * 300).toFixed(1); });
+      hist.setAttribute("d", d + "L1000 560Z");
+    }
+    pts.forEach(function (b, k) {
+      b.style.left = (X[k] * 100) + "%"; b.style.top = ((1 - Y[k]) * 100) + "%";
+      b.setAttribute("aria-valuenow", Math.round(Y[k] * 100));
+    });
+    placeTip(); readout();
+  }
+  function schedule() { if (!raf) raf = requestAnimationFrame(draw); }
+  function readout() { roIn.textContent = Math.round(X[sel] * 100) + "%"; roOut.textContent = Math.round(Y[sel] * 100) + "%"; }
+  function placeTip() { tip.style.left = (X[sel] * 100) + "%"; tip.style.top = ((1 - Y[sel]) * 100) + "%"; tip.style.setProperty("--tx", (X[sel] < 0.2 ? 14 : X[sel] > 0.8 ? 86 : 50) + "%"); }
+
+  function select(k, focus) {
+    sel = k; var it = D.items[k];
+    pts.forEach(function (b, j) { b.classList.toggle("on", j === k); });
+    [].forEach.call(legend.querySelectorAll("button"), function (b, j) { b.classList.toggle("on", j === k); });
+    tip.textContent = it.name; tip.classList.add("on"); placeTip(); readout();
+    document.getElementById("sc-n").textContent = (k < 9 ? "0" : "") + (k + 1);
+    document.getElementById("sc-name").textContent = it.name; document.getElementById("sc-desc").textContent = it.desc;
+    document.getElementById("sc-in").textContent = it.inp; document.getElementById("sc-out").textContent = it.out;
+    card.classList.remove("swap"); void card.offsetWidth; card.classList.add("swap");
+    if (focus) pts[k].focus();
+  }
+
+  // the draggable points
+  var pts = D.items.map(function (it, k) {
+    var b = document.createElement("button"); b.type = "button"; b.className = "pt";
+    b.setAttribute("role", "slider"); b.setAttribute("aria-label", it.name);
+    b.setAttribute("aria-valuemin", "0"); b.setAttribute("aria-valuemax", "100");
+    ptsBox.appendChild(b); return b;
+  });
+  var dragging = -1;
+  function yFrom(e) { var r = panel.getBoundingClientRect(); return Math.max(0.02, Math.min(0.98, 1 - (e.clientY - r.top) / r.height)); }
+  pts.forEach(function (b, k) {
+    b.addEventListener("pointerdown", function (e) { e.preventDefault(); dragging = k; b.setPointerCapture(e.pointerId); b.classList.add("drag"); select(k); });
+    b.addEventListener("pointermove", function (e) { if (dragging !== k) return; Y[k] = yFrom(e); schedule(); });
+    b.addEventListener("pointerup", function () { dragging = -1; b.classList.remove("drag"); });
+    b.addEventListener("pointercancel", function () { dragging = -1; b.classList.remove("drag"); });
+    b.addEventListener("keydown", function (e) {
+      var step = e.shiftKey ? 0.1 : 0.02;
+      if (e.key === "ArrowUp") { Y[k] = Math.min(0.98, Y[k] + step); }
+      else if (e.key === "ArrowDown") { Y[k] = Math.max(0.02, Y[k] - step); }
+      else if (e.key === "ArrowRight" || e.key === "ArrowLeft") { select(Math.max(0, Math.min(N - 1, k + (e.key === "ArrowRight" ? 1 : -1))), true); e.preventDefault(); return; }
+      else if (e.key === "Home") { Y[k] = Y0[k]; }
+      else return;
+      e.preventDefault(); select(k); schedule();
+    });
+    b.addEventListener("focus", function () { if (sel !== k) select(k); });
+  });
+  legend.addEventListener("click", function (e) { var b = e.target.closest("button[data-i]"); if (b) select(+b.getAttribute("data-i")); });
+  function reset() { Y = Y0.slice(); schedule(); }
+  document.getElementById("curve-reset").addEventListener("click", reset);
+  panel.addEventListener("dblclick", reset);   // double-click resets, like Lightroom
+
+  // a gentle demo on first view: the curve breathes once so people see it is alive
+  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!reduce && "IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (es) {
+      if (!es[0].isIntersecting) return; io.disconnect();
+      var t0 = performance.now();
+      (function anim(now) {
+        var p = Math.min(1, (now - t0) / 1400), a = Math.sin(p * Math.PI) * 0.12;
+        Y = Y0.map(function (y, k) { return Math.max(0.02, Math.min(0.98, y + (k % 2 ? a : -a) * (k === 0 || k === N - 1 ? 0.5 : 1))); });
+        draw(); if (p < 1) requestAnimationFrame(anim); else { Y = Y0.slice(); draw(); }
+      })(t0);
+    }, { threshold: 0.5 });
+    io.observe(panel);
+  }
+
+  if (img.complete && img.naturalWidth) readHist(); else img.addEventListener("load", readHist);
+  select(0); draw();
+})();
