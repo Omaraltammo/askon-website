@@ -55,6 +55,12 @@ C = {
  formats=[("16:9","YouTube, presentations, screens"),("9:16","Reels · TikTok · Shorts"),("1:1","Feed posts and ads"),("TV","Broadcast")],
  common="We write, shoot and finish every piece ourselves.",
  pr="How we work",
+ gets_label="What you get", seq_hint="Drag the playhead, or tap a step.",
+ gets=["A meeting within 12 hours of your message, and a clear summary of the problem and the result you need.",
+       "An idea, a team, and a plan for making it.",
+       "A creative and financial proposal, a scope of work, and a timeline.",
+       "Work on location, and four quality reviews before anything reaches you.",
+       "Every format, safe 3-2-1 archiving, and impact measured after launch."],
  steps=[("Ask.","A meeting to find the real problem, and the result you need."),("Design.","The idea, who will work on it, and how."),("Agree.","A clear creative and financial proposal, scope and timeline."),("Make.","Every deliverable passes four quality reviews before it reaches you."),("Deliver.","In every format, safely archived, with impact measured after launch.")],
  ah="From Damascus.",
  ap1="Askon Creative is a creative agency in Damascus working with government bodies, organisations and companies: three in-house teams, a network of field specialists for larger projects, and one project manager who stays with you from the first question to the final file.",
@@ -94,6 +100,12 @@ C = {
  formats=[("16:9","يوتيوب، عروض، شاشات"),("9:16","Reels · TikTok · Shorts"),("1:1","منشورات وإعلانات"),("TV","بث تلفزيوني")],
  common="نكتب ونصوّر ونُنهي كل عمل بأنفسنا.",
  pr="الطريقة",
+ gets_label="ما تحصل عليه", seq_hint="اسحب رأس التشغيل، أو اضغط على أي خطوة.",
+ gets=["اجتماع خلال ١٢ ساعة من تواصلك، وملخّص واضح للمشكلة والنتيجة المطلوبة.",
+       "فكرة، وفريق، وخطة تنفيذ.",
+       "عرض فني ومالي، ونطاق عمل، وجدول زمني.",
+       "تنفيذ ميداني، وأربع مراحل مراجعة قبل أن يصلك أي شيء.",
+       "كل الصيغ، وأرشفة آمنة 3-2-1، وقياس الأثر بعد النشر."],
  steps=[("نسأل.","اجتماع نفهم فيه المشكلة الحقيقية، والنتيجة المطلوبة."),("نصمّم الحل.","الفكرة، ومن سيعمل عليها، وكيف."),("نتّفق.","عرض فني ومالي واضح، ونطاق عمل، وجدول زمني."),("ننفّذ.","كل مخرج يمر بأربع مراحل مراجعة قبل أن يصلك."),("نسلّم ونتابع.","بكل الصيغ، مع أرشفة آمنة، وقياس الأثر بعد النشر.")],
  ah="من دمشق.",
  ap1="آسكون كرييتف وكالة إبداعية في دمشق، نعمل مع جهات حكومية ومنظمات وشركات: ثلاث فرق عمل، وشبكة من الخبراء الميدانيين للمشاريع الكبيرة، ومدير مشروع واحد يبقى معك من أول سؤال حتى آخر ملف.",
@@ -333,8 +345,9 @@ def home(l):
     makes = "".join(f'<li><span class="n">{i:02d}</span><div><h3>{t}</h3><p>{d}</p></div></li>' for i, (t, d) in enumerate(c["makes"], 1))
     stats = "".join(f'<li><b class="ltr">{n}</b><span>{t}</span></li>' for n, t in c["stats"])
     fmts = "".join(f'<li class="f{k}"><div class="fr"><span class="ltr">{r}</span></div><p>{t}</p></li>' for k, (r, t) in enumerate(c["formats"], 1))
-    steps = "".join(f'<li class="clip g{g}"><span class="n">{i}</span><h3>{a}</h3><p>{b}</p></li>'
-                    for i, ((a, b), g) in enumerate(zip(c["steps"], (3, 4, 4, 4, 3)), 1))
+    steps = "".join(f'<li class="clip g{g}" data-i="{i-1}" tabindex="0"><span class="n">{i}</span><h3>{a}</h3><p>{b}</p>'
+                    f'<p class="get"><b>{c["gets_label"]}</b>{gt}</p><span class="wave" aria-hidden="true"></span></li>'
+                    for i, ((a, b), g, gt) in enumerate(zip(c["steps"], (3, 4, 4, 4, 3), c["gets"]), 1))
     if SHOWREEL_ID:
         hero_frame = f'<div class="frame">{iframe(SHOWREEL_ID, "Askon showreel")}</div>'
     else:  # decorative viewfinder: brand mark + live scroll timecode, no fake player
@@ -380,9 +393,13 @@ def home(l):
  {reframe_block(l)}
 </div></section>
 {work}<section id="process" data-clip="{c["pr"]}"><div class="wrap">
- <div class="head"><h2>{c["pr"]}</h2></div>
- <div class="ruler" aria-hidden="true"></div>
- <ol class="reel">{steps}</ol>
+ <div class="head"><h2>{c["pr"]}</h2><p class="seq-hint">{c["seq_hint"]}</p></div>
+ <div class="seq" id="seq">
+  <div class="seq-top" aria-hidden="true"><span class="dot rec-dot"></span><span class="tc ltr" id="seq-tc">00:00:00:00</span></div>
+  <div class="ruler" id="seq-ruler" aria-hidden="true"></div>
+  <span class="seq-head" id="seq-head" aria-hidden="true"></span>
+  <ol class="reel" id="reel">{steps}</ol>
+ </div>
 </div></section>
 <section id="about" data-clip="{c["nav_about"]}" class="on-ink"><div class="wrap">
  <h2 class="statement">{c["ah"]}</h2>

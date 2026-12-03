@@ -729,6 +729,41 @@ main>section.brief-page{padding-top:clamp(40px,6vw,80px)}
  .rf-bar .ttl{display:none}
  .ui svg{width:16px;height:16px}.ui-916 .rail{gap:10px}.ui-tv .safe em{display:none}.ui-tv .l3{font-size:10px}.ui-11 .top b,.ui-916 .cap b{font-size:10px}
 }
+
+/* ---- sizing: keep the curve and the reframe screen inside one viewport ---- */
+.curve{max-width:min(100%,calc(50vh * 2.15 + 2px),1000px);margin-inline:auto}
+.curve-panel{aspect-ratio:2.15/1}
+.rf-bar,.rf-stage,.rf-foot{max-width:min(100%,calc(48vh * 16 / 9 + 2px),900px);margin-inline:auto}
+@media (max-width:900px){.curve{max-width:100%}.curve-panel{aspect-ratio:4/3.4}.rf-bar,.rf-stage,.rf-foot{max-width:100%}}
+/* ---- hover: chips and cards warm up to fuchsia ---- */
+.legend button:hover{background:var(--fuchsia);border-color:var(--fuchsia);color:var(--paper)}
+.legend button:hover .n{opacity:.9}
+.svc-card{transition:background .3s,border-color .3s,transform .3s cubic-bezier(.2,.8,.2,1)}
+.svc-card:hover{background:var(--fuchsia);border-color:var(--fuchsia);transform:translateY(-2px)}
+.svc-card:hover .n{color:var(--paper)}
+.svc-card:hover .arrow{background:var(--paper)}.svc-card:hover .arrow::after{border-left-color:var(--paper)}
+.rf-fmt:not(.on):hover{background:var(--fuchsia);border-color:var(--fuchsia)}
+/* ---- How we work: a sequence you can scrub ---- */
+.seq-hint{opacity:.75}
+.seq{position:relative;padding-top:26px}
+.seq-top{position:absolute;top:0;inset-inline-start:0;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700}
+.seq-top .tc{font-variant-numeric:tabular-nums}
+.seq .ruler{cursor:ew-resize;height:24px;touch-action:none}
+.seq-head{position:absolute;top:26px;height:36px;left:0;width:2px;margin-left:-1px;background:var(--fuchsia);z-index:3;pointer-events:none;transition:left .5s cubic-bezier(.2,.8,.2,1)}
+.seq-head::before{content:"";position:absolute;top:-2px;left:50%;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--fuchsia);box-shadow:0 0 0 4px rgba(173,32,116,.2)}
+.seq.scrub .seq-head{transition:none}
+.reel .clip{position:relative;cursor:pointer;border-radius:var(--r-sm);overflow:hidden;transition:flex-grow .55s cubic-bezier(.2,.8,.2,1),background .3s;outline:none}
+.reel .clip:hover{background:#3a1c47}
+.reel .clip.on{flex-grow:9;background:var(--fuchsia)}
+.reel .clip.on .n::before{background:var(--paper)}
+.reel .clip:focus-visible{box-shadow:0 0 0 3px var(--ink),0 0 0 5px var(--fuchsia)}
+.clip .get{margin:0;max-height:0;opacity:0;overflow:hidden;font-size:14.5px;transition:max-height .5s cubic-bezier(.2,.8,.2,1),opacity .3s,margin .3s}
+.clip .get b{display:block;font-size:11px;letter-spacing:.08em;opacity:.75;margin-bottom:4px}
+.clip.on .get{max-height:140px;opacity:1;margin-top:14px}
+.clip .wave{display:block;height:16px;margin-top:18px;opacity:.35;background:repeating-linear-gradient(90deg,currentColor 0 2px,transparent 2px 5px);
+ -webkit-mask:radial-gradient(ellipse 60% 100% at 50% 50%,#000 40%,transparent 100%);mask:radial-gradient(ellipse 60% 100% at 50% 50%,#000 40%,transparent 100%)}
+.clip.on .wave{opacity:.7}
+@media (max-width:900px){.seq{padding-top:0}.seq-top,.seq-head{display:none}.reel .clip.on{flex-grow:1}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 .curve .pts{z-index:4}
 .nav .btn,.nav .btn:hover,.nav .lang:hover{text-decoration:none}

@@ -264,7 +264,7 @@
     })(el);
   });
   // 2. Focus-pull reveal, staggered inside each group
-  var groups = [".manifesto > div", ".stats li", ".formats li", ".makes li", ".common", ".reel .clip", ".markfig", ".about > div > p", ".contact-grid > div", ".contact-grid form", ".work-grid article"];
+  var groups = [".manifesto > div", ".stats li", ".formats li", ".makes li", ".common", ".seq", ".markfig", ".about > div > p", ".contact-grid > div", ".contact-grid form", ".work-grid article"];
   groups.forEach(function (sel) {
     [].forEach.call(document.querySelectorAll(sel), function (el, k) {
       el.classList.add("reveal"); el.style.transitionDelay = Math.min(k, 6) * 90 + "ms";
@@ -862,4 +862,56 @@ function askonLeader(skipLabel, done) {
     }, { threshold: 0.2 }).observe(stage);
   } else { visible = true; video.play().catch(function () {}); }
   layout();
+})();
+
+/* How we work: a sequence. Drag the playhead along the ruler, or tap a step; it plays through once on first view */
+(function () {
+  var seq = document.getElementById("seq"); if (!seq) return;
+  var reel = document.getElementById("reel"), clips = [].slice.call(reel.children), head = document.getElementById("seq-head");
+  var ruler = document.getElementById("seq-ruler"), tc = document.getElementById("seq-tc"), N = clips.length, cur = -1, timer = null;
+  var RTL = getComputedStyle(reel).direction === "rtl";
+  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function placeHead() {
+    if (cur < 0) return; var s = seq.getBoundingClientRect(), r = clips[cur].getBoundingClientRect();
+    head.style.left = (r.left - s.left + r.width / 2) + "px";
+  }
+  function follow() { var t0 = performance.now(); (function f(now) { placeHead(); if (now - t0 < 650) requestAnimationFrame(f); })(t0); }
+  function activate(i) {
+    if (i === cur) return; cur = i;
+    clips.forEach(function (c, k) { c.classList.toggle("on", k === i); c.setAttribute("aria-current", k === i ? "step" : "false"); });
+    tc.textContent = "00:00:" + pad(12 * i + 4) + ":" + pad((i * 7) % 25);
+    follow();
+  }
+  function stopAuto() { if (timer) { clearInterval(timer); timer = null; } }
+  // zone under the pointer: equal shares of the ruler, in reading order
+  function zone(clientX) {
+    var r = ruler.getBoundingClientRect(), p = (clientX - r.left) / r.width; p = Math.max(0, Math.min(0.999, p));
+    return Math.floor((RTL ? 1 - p : p) * N);
+  }
+  var drag = false;
+  ruler.addEventListener("pointerdown", function (e) { drag = true; stopAuto(); ruler.setPointerCapture(e.pointerId); seq.classList.add("scrub"); move(e); });
+  ruler.addEventListener("pointermove", function (e) { if (drag) move(e); });
+  function move(e) { var s = seq.getBoundingClientRect(); head.style.left = (e.clientX - s.left) + "px"; var z = zone(e.clientX); if (z !== cur) { cur = -1; activate(z); seq.classList.add("scrub"); } }
+  function up() { if (!drag) return; drag = false; seq.classList.remove("scrub"); follow(); }
+  ruler.addEventListener("pointerup", up); ruler.addEventListener("pointercancel", up);
+  clips.forEach(function (c, k) {
+    c.addEventListener("click", function () { stopAuto(); activate(k); });
+    c.addEventListener("keydown", function (e) {
+      var next = RTL ? "ArrowLeft" : "ArrowRight", prev = RTL ? "ArrowRight" : "ArrowLeft";
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); stopAuto(); activate(k); }
+      else if (e.key === next && k < N - 1) { e.preventDefault(); stopAuto(); activate(k + 1); clips[k + 1].focus(); }
+      else if (e.key === prev && k > 0) { e.preventDefault(); stopAuto(); activate(k - 1); clips[k - 1].focus(); }
+    });
+  });
+  addEventListener("resize", placeHead);
+  activate(0);
+  // first time it scrolls into view, the playhead plays through every step once
+  if (!reduce && "IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (es) {
+      if (!es[0].isIntersecting) return; io.disconnect(); var i = 0;
+      timer = setInterval(function () { i++; if (i >= N) { stopAuto(); activate(0); return; } activate(i); }, 1300);
+    }, { threshold: 0.6 });
+    io.observe(seq);
+  }
 })();
