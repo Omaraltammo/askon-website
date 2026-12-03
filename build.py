@@ -601,7 +601,7 @@ def home(l):
   <dt>{c["tel"]}</dt><dd><a href="tel:+963959654951">{ph1}</a></dd><dd><a href="tel:+963959401656">{ph2}</a></dd>
   <dt>{c["addr"]}</dt><dd>{c["address"]}</dd></dl></div>
  <form id="contact-form" class="on-paper vf-form" novalidate data-sending="{c["vf"]["sending"]}">
-  <div class="vf" id="vf" aria-hidden="true">
+  <div class="cvf" id="vf" aria-hidden="true">
    <i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i><span class="vf-thirds"></span>
    <span class="vf-st ltr"><b class="vf-dot"></b><span id="vf-st">STBY</span></span><span class="vf-sc ltr">SC 01 · TK 01</span>
    <span class="vf-tc ltr" id="vf-tc">00:00:00:00</span><span class="vf-fmt ltr">4K · 25p</span>
@@ -804,7 +804,7 @@ PJ = {
            # detail page
            index="المشاريع", scene="مشهد", project="المشروع", place="المكان", client="الجهة", date="التاريخ",
            note="ملاحظة المخرج", yours="مشروعك", stills="لقطات من التغطية", tracks="التغطيات",
-           keys="تنقّل بين التغطيات بالأسهم، أو كالمونتير:", jkl="رجوع · إيقاف · تقديم", shot="لقطة"),
+           keys="بين التغطيات", keys2="بين لقطات التغطية", keys3="أو كالمونتير:", jkl="رجوع · إيقاف · تقديم", shot="لقطة"),
 "en": dict(t="Projects | Askon Creative Agency", d="Projects by Askon Creative: documentation, video production and photography, shown as a camera screen and an edit suite.",
            h="Projects", folder="100ASKON", by_project="By project", by_client="By client", all="All",
            back="Back", soon="Coming soon", disp="DISP", wheel="Control wheel", open="Open", count_cov="{n} coverages", one_cov="1 coverage",
@@ -812,7 +812,7 @@ PJ = {
            hint="Pick with the arrow keys and open with Enter, or click a card.", skip="Skip", projects_of="Work for",
            index="Projects", scene="Scene", project="Project", place="Place", client="Client", date="Date",
            note="Director's note", yours="Your project", stills="Frames from this coverage", tracks="Coverages",
-           keys="Move between coverages with the arrow keys, or like an editor:", jkl="back · pause · forward", shot="Frame"),
+           keys="between coverages", keys2="between frames of a coverage", keys3="or like an editor:", jkl="back · pause · forward", shot="Frame"),
 }
 AR_DIGITS = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
 
@@ -954,7 +954,7 @@ def project_page(pr, l):
   <div class="tl2" role="group" aria-label="{p["tracks"]}">
    <div class="tl2-ruler" aria-hidden="true"></div>
    <div class="tracks" id="tracks"><span class="tl2-head" id="tl-head" aria-hidden="true"></span>{lanes}</div>
-   <p class="keys">{p["keys"]} <kbd>J</kbd> <kbd>K</kbd> <kbd>L</kbd> <span>({p["jkl"]})</span></p>
+   <p class="keys"><kbd>↑</kbd><kbd>↓</kbd> {p["keys"]}<span class="ksep">·</span><kbd>{"→" if ar else "←"}</kbd><kbd>{"←" if ar else "→"}</kbd> {p["keys2"]}<span class="ksep">·</span>{p["keys3"]} <kbd>J</kbd> <kbd>K</kbd> <kbd>L</kbd> <span>({p["jkl"]})</span></p>
   </div>
  </div>
  <script type="application/json" id="projects-data">{data}</script>

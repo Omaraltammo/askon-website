@@ -544,8 +544,9 @@ function askonLeader(skipLabel, done) {
     monVisible = es[0].isIntersecting; if (monVisible) playLoop(); else video.pause();
   }).observe(mon);
 
+  var si = 0;   // which frame of the current coverage is on the monitor (0 = the moving shot)
   function setStill(i) {
-    var p = P[cur];
+    var p = P[cur]; si = i;
     [].forEach.call(strip.children, function (b, k) { b.classList.toggle("on", k === i); });
     cut();
     if (i === 0 && video && p.loop) { playLoop(); return; }
@@ -555,7 +556,7 @@ function askonLeader(skipLabel, done) {
 
   function show(i) {
     if (i < 0 || i >= P.length || (i === cur && show.done)) return;
-    show.done = true; cur = i; var p = P[i], b = base(p);
+    show.done = true; cur = i; si = 0; var p = P[i], b = base(p);
     $("s-scene").textContent = scene + " · TK " + p.take; $("scn").textContent = "SC " + scene + " · TK " + p.take;
     $("s-loc").textContent = p.line; $("s-date").textContent = p.date; $("s-note").textContent = p.note;
     $("lower").textContent = p.line; $("tc-top").textContent = p.tc; $("tc-mon").textContent = p.tc;
@@ -587,8 +588,11 @@ function askonLeader(skipLabel, done) {
   document.addEventListener("keydown", function (e) {
     if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.metaKey || e.ctrlKey || e.altKey) return;
     var k = e.key.toLowerCase(), nextKey = AR ? "arrowleft" : "arrowright", prevKey = AR ? "arrowright" : "arrowleft";
-    if (k === nextKey || k === "l" || k === "arrowdown") { e.preventDefault(); show(Math.min(cur + 1, P.length - 1)); }
-    else if (k === prevKey || k === "j" || k === "arrowup") { e.preventDefault(); show(Math.max(cur - 1, 0)); }
+    // up / down (and J / L): coverages. left / right: the frames inside the current coverage, moving shot first
+    if (k === "l" || k === "arrowdown") { e.preventDefault(); show(Math.min(cur + 1, P.length - 1)); }
+    else if (k === "j" || k === "arrowup") { e.preventDefault(); show(Math.max(cur - 1, 0)); }
+    else if (k === nextKey) { e.preventDefault(); if (si < P[cur].stills.length - 1) setStill(si + 1); }
+    else if (k === prevKey) { e.preventDefault(); if (si > 0) setStill(si - 1); }
     else if (k === "k" && video && !video.hidden) { e.preventDefault(); video.paused ? video.play() : video.pause(); }
   });
 
