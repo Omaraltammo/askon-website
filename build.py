@@ -305,6 +305,107 @@ ICON = {
  "play": '<svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>',
 }
 
+
+# "From Damascus" as a hand-drawn storyboard: six panels, the About text split across them, the mark sketched last.
+SB = {
+"ar": dict(sheet="ستوري بورد · آسكون · لوحة ٠١", scenes="٦ لقطات", play="شغّل الأنيماتيك",
+  panels=[
+   ("لقطة عامة · دمشق", "PAN →", "آسكون كرييتف وكالة إبداعية في دمشق."),
+   ("لقطة متوسطة · الفريق", "TRACK →", "نعمل مع جهات حكومية ومنظمات وشركات: ثلاث فرق عمل، وشبكة من الخبراء الميدانيين للمشاريع الكبيرة."),
+   ("لقطة قريبة · معك", "OTS", "ومدير مشروع واحد يبقى معك من أول سؤال حتى آخر ملف."),
+   ("إدراج · تشغيل", "INSERT", "في شعارنا زرّان: التشغيل والتسجيل. المثلث حرف A من Ask،"),
+   ("إدراج · تسجيل", "INSERT", "والدائرة حرف O من On."),
+   ("اللقطة الأخيرة", "HOLD · REC", "نسأل، ثم نضغط تسجيل."),
+  ]),
+"en": dict(sheet="Storyboard · Askon · Sheet 01", scenes="6 shots", play="Play animatic",
+  panels=[
+   ("Wide · Damascus", "PAN →", "Askon Creative is a creative agency in Damascus."),
+   ("Medium · The team", "TRACK →", "We work with government bodies, organisations and companies: three in-house teams, and a network of field specialists for larger projects."),
+   ("Close-up · With you", "OTS", "And one project manager who stays with you from the first question to the final file."),
+   ("Insert · Play", "INSERT", "Our mark holds two buttons: play and record. The triangle is the A in Ask,"),
+   ("Insert · Record", "INSERT", "the circle is the O in On."),
+   ("Final shot", "HOLD · REC", "We ask, then we press record."),
+  ]),
+}
+
+def _fig(x, y, s=1.0, cls="sk"):
+    r = 11 * s
+    return [(cls, f'<circle cx="{x}" cy="{y}" r="{r:.1f}"/>'),
+            (cls, f'<path d="M{x-22*s:.1f} {y+46*s:.1f} C{x-22*s:.1f} {y+26*s:.1f} {x-12*s:.1f} {y+16*s:.1f} {x} {y+16*s:.1f} S{x+22*s:.1f} {y+26*s:.1f} {x+22*s:.1f} {y+46*s:.1f}"/>')]
+
+# each sketch: list of (class, element). Order = drawing order.
+SKETCH = [
+ # 1 Damascus skyline
+ [("sk-h", '<path d="M0 96 C40 74 80 62 122 74 S204 50 244 66 S300 78 320 70"/>'),
+  ("sk-h", '<path d="M60 84 l14 -10 M96 78 l14 -8 M196 66 l14 -9 M232 70 l12 -7"/>'),
+  ("sk-g", '<circle cx="262" cy="38" r="13"/>'),
+  ("sk", '<path d="M14 136 H306"/>'),
+  ("sk", '<path d="M28 136 v-26 h30 v26 M58 136 v-36 h26 v36 M68 112 h6 M68 122 h6"/>'),
+  ("sk", '<path d="M118 136 v-22 a21 21 0 0 1 42 0 v22 M139 92 v-8 M112 136 v-22 h54 v22"/>'),
+  ("sk", '<path d="M196 136 V72 M190 80 h12 M191 72 l5 -12 l5 12 M196 60 v-6"/>'),
+  ("sk", '<path d="M222 136 v-30 h34 v30 M256 136 v-18 h44 v18 M232 116 h6 M244 116 h6"/>'),
+  ("sk-f", '<path d="M44 24 H104 M96 18 l8 6 l-8 6"/>')],
+ # 2 three teams + field network
+ [("sk-h", '<path d="M36 40 L155 22 M96 18 L156 21 M224 18 L164 21 M284 40 L165 22"/>'),
+  ("sk-h", '<circle cx="36" cy="40" r="4"/>'), ("sk-h", '<circle cx="96" cy="18" r="4"/>'),
+  ("sk-h", '<circle cx="224" cy="18" r="4"/>'), ("sk-h", '<circle cx="284" cy="40" r="4"/>'),
+  *_fig(84, 78), *_fig(160, 68, 1.12, "sk-f"), *_fig(236, 78),
+  ("sk", '<path d="M40 150 H280"/>'),
+  ("sk-g", '<circle cx="160" cy="22" r="6"/>')],
+ # 3 PM with you: question bubble -> file
+ [*_fig(78, 96, 1.0, "sk-f"), *_fig(244, 96),
+  ("sk", '<path d="M44 26 h52 a10 10 0 0 1 10 10 v22 a10 10 0 0 1 -10 10 h-30 l-12 12 v-12 h-10 a10 10 0 0 1 -10 -10 v-22 a10 10 0 0 1 10 -10z"/>'),
+  ("sk-f", '<path d="M62 38 c0 -8 18 -8 18 0 c0 6 -9 6 -9 13 M71 57 v1"/>'),
+  ("sk-h", '<path d="M110 46 C150 14 196 14 222 38"/>'),
+  ("sk", '<path d="M226 28 h20 l10 10 v32 h-30z M246 28 v10 h10"/>'),
+  ("sk-g", '<path d="M232 52 l6 6 l12 -12"/>'),
+  ("sk", '<path d="M30 150 H290"/>')],
+ # 4 play triangle = A
+ [("sk-h", '<rect x="40" y="34" width="112" height="112" rx="18"/>'),
+  ("sk", '<path d="M76 56 L76 124 L134 90 Z"/>'),
+  ("sk-h", '<path d="M164 90 H194 M186 84 l8 6 l-8 6"/>'),
+  ("sk-f", '<path d="M212 136 L246 44 L280 136 M224 106 H268"/>'),
+  ("sk-h", '<path d="M206 146 H286"/>')],
+ # 5 record circle = O
+ [("sk-h", '<rect x="40" y="34" width="112" height="112" rx="18"/>'),
+  ("sk", '<circle cx="96" cy="90" r="30"/>'),
+  ("fill", '<circle cx="96" cy="90" r="22"/>'),
+  ("sk-h", '<path d="M164 90 H194 M186 84 l8 6 l-8 6"/>'),
+  ("sk-f", '<ellipse cx="246" cy="90" rx="30" ry="44"/>'),
+  ("sk-h", '<path d="M206 146 H286"/>')],
+ # 6 the mark, sketched then inked
+ [("sk-h", '<path d="M160 14 V166 M70 98 H250"/>'),
+  ("sk-h", '<circle cx="182" cy="98" r="26"/>'),
+  ("sk", '<path d="M161.6 27.2 L177.8 55.5 L140.6 119.8 L215.1 119.8 L231.2 147.9 L92 147.9 Z"/>'),
+  ("sk", '<path d="M163 25 L179 54 M93 149 L232 146"/>'),
+  ("sk-f", '<circle cx="182.4" cy="98.5" r="16.3"/>'),
+  ("logo", '<g><path class="lg-a" d="M161.6 27.2 L177.8 55.5 L140.6 119.8 L215.1 119.8 L231.2 147.9 L92 147.9 Z"/><circle class="lg-o" cx="182.4" cy="98.5" r="16.3"/></g>')],
+]
+
+def _el(cls, el, i):
+    if cls == "logo":
+        return el.replace("<g>", f'<g class="logo d{i}">', 1)
+    if cls == "fill":
+        return el.replace(" ", f' class="fill d{i}" ', 1)
+    tag_end = el.index(" ")
+    return el[:tag_end] + f' class="{cls} d{i}" pathLength="1"' + el[tag_end:]
+
+def storyboard_block(l):
+    t = SB[l]; lis = []
+    for k, ((shot, cam, cap), sk) in enumerate(zip(t["panels"], SKETCH)):
+        main = "".join(_el(c, e, i) for i, (c, e) in enumerate(sk))
+        ghost = "".join(_el(c, e, i) for i, (c, e) in enumerate(sk) if c in ("sk", "sk-f"))
+        last = " sb-last" if k == 5 else ""
+        lis.append(f'''<li class="sb-p{last}"><div class="sb-top"><span class="ltr sb-n">SC {k+1:02d}</span><span class="sb-shot">{shot}</span><span class="ltr sb-dur">0:0{3 if k < 5 else 4}</span></div>
+   <div class="sb-frame"><svg viewBox="0 0 320 180" aria-hidden="true" focusable="false"><g class="sb-g">{main}</g><g class="sb-ghost">{ghost}</g></svg><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i></div>
+   <p class="sb-cap">{cap}</p><span class="sb-cam ltr">{cam}</span></li>''')
+    return f'''<div class="sb-wrap" id="sb">
+  <div class="sb-head"><span class="sb-sheet">{t["sheet"]}</span><span class="sb-sc">{t["scenes"]}</span>
+   <button type="button" class="tgl sb-play" id="sb-play">{t["play"]}</button></div>
+  <svg class="sb-defs" width="0" height="0" aria-hidden="true" focusable="false"><filter id="pencil"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="1.6"/></filter></svg>
+  <ol class="sb">{"".join(lis)}</ol>
+ </div>'''
+
 def reframe_block(l):
     t = RF[l]; f0 = t["formats"][0]
     btns = "".join(f'<button type="button" class="rf-fmt{" on" if k == 0 else ""}" data-f="{key}" aria-pressed="{"true" if k == 0 else "false"}">'
@@ -446,10 +547,9 @@ def home(l):
   <ol class="reel" id="reel">{steps}</ol>
  </div>
 </div></section>
-<section id="about" data-clip="{c["nav_about"]}" class="on-ink"><div class="wrap">
+<section id="about" data-clip="{c["nav_about"]}" class="on-ink sb-sec"><div class="wrap">
  <h2 class="statement">{c["ah"]}</h2>
- <div class="about"><div><p>{c["ap1"]}</p><p class="markstory">{c["ap2"]}</p></div>
- <figure class="markfig" aria-hidden="true"><img src="/assets/askon-symbol-reversed.svg" alt="" width="260" height="227"></figure></div>
+  {storyboard_block(l)}
 </div></section>
 <section id="contact" data-clip="{c["nav_contact"]}"><div class="wrap contact-grid">
  <div><h2>{c["ch"]}</h2>

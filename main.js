@@ -264,7 +264,7 @@
     })(el);
   });
   // 2. Focus-pull reveal, staggered inside each group
-  var groups = [".makes li", ".common", ".seq", ".markfig", ".about > div > p", ".contact-grid > div", ".contact-grid form", ".work-grid article"];
+  var groups = [".makes li", ".common", ".seq", ".contact-grid > div", ".contact-grid form", ".work-grid article"];
   groups.forEach(function (sel) {
     [].forEach.call(document.querySelectorAll(sel), function (el, k) {
       el.classList.add("reveal"); el.style.transitionDelay = Math.min(k, 6) * 90 + "ms";
@@ -1172,4 +1172,51 @@ function askonLeader(skipLabel, done) {
   addEventListener("scroll", ask, { passive: true });
   if (!small) addEventListener("mousemove", function (e) { mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5; ask(); }, { passive: true });
   ask();
+})();
+
+/* About storyboard: panels are drawn one after another like an animatic; click a frame to redraw it */
+(function () {
+  var root = document.getElementById("sb"); if (!root) return;
+  var panels = [].slice.call(root.querySelectorAll(".sb-p")), btn = document.getElementById("sb-play");
+  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches, timers = [];
+  var STEP = 0.9;
+  function clear() { timers.forEach(clearTimeout); timers = []; panels.forEach(function (p) { p.classList.remove("cur"); }); }
+  function reset(list) {
+    list.forEach(function (p) { p.classList.add("rd"); p.classList.remove("in"); });
+    void root.offsetWidth;
+    list.forEach(function (p) { p.classList.remove("rd"); });
+  }
+  function play(fromZero) {
+    clear();
+    if (fromZero) reset(panels);
+    panels.forEach(function (p, k) {
+      p.style.setProperty("--pd", (k * STEP).toFixed(2) + "s");
+      timers.push(setTimeout(function () { panels.forEach(function (q) { q.classList.remove("cur"); }); p.classList.add("cur"); }, k * STEP * 1000));
+    });
+    timers.push(setTimeout(function () { panels.forEach(function (q) { q.classList.remove("cur"); }); }, (panels.length * STEP + 1.4) * 1000));
+    requestAnimationFrame(function () { panels.forEach(function (p) { p.classList.add("in"); }); });
+  }
+  if (reduce || !("IntersectionObserver" in window)) { panels.forEach(function (p) { p.classList.add("in"); }); }
+  else {
+    if (matchMedia("(max-width: 600px)").matches) {
+      // one column: each board draws as it scrolls into view
+      var io1 = new IntersectionObserver(function (es) {
+        es.forEach(function (e) { if (e.isIntersecting) { e.target.style.setProperty("--pd", "0s"); e.target.classList.add("in"); io1.unobserve(e.target); } });
+      }, { threshold: 0.35 });
+      panels.forEach(function (p) { io1.observe(p); });
+    } else {
+      var io = new IntersectionObserver(function (es) {
+        if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); play(false); }
+      }, { threshold: 0.2 });
+      io.observe(root);
+    }
+  }
+  if (btn) btn.addEventListener("click", function () { if (!reduce) play(true); });
+  panels.forEach(function (p) {
+    p.querySelector(".sb-frame").addEventListener("click", function () {
+      if (reduce) return;
+      reset([p]); p.style.setProperty("--pd", "0s");
+      requestAnimationFrame(function () { p.classList.add("in"); });
+    });
+  });
 })();
