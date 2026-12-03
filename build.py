@@ -70,6 +70,8 @@ C = {
  ch="Let&rsquo;s start with a question.", mail="Email", tel="Phone", addr="Office",
  address="64/26 Al-Adawi Commercial Complex, Al-Adawi District, Damascus",
  n="Name", e="Email", m="Project", send="Send",
+ vf=dict(ph="Your question appears here, like a subtitle, as you type.", hint="The record button sends your message.", rec="Record &amp; send",
+         ok_h="We have your question.", ok_p="We reply within 12 hours. Your reference:", again="Ask another question", sending="Recording", you="You"),
  qt="New project | Askon Creative Agency", qd="A few questions, then we come back with an idea and a proposal.",
  qh="New project", qp="A few questions, then we come back with an idea and a proposal.",
  s1="What do you need?", svcs=["Creative idea and strategy","Commercial or brand film","Documentary","Photography","Post-production","Something else"],
@@ -117,6 +119,8 @@ C = {
  ch="لنبدأ بسؤال.", mail="البريد", tel="الهاتف", addr="المكتب",
  address="مجمع العدوي التجاري ٦٤/٢٦، حي العدوي، دمشق",
  n="الاسم", e="البريد الإلكتروني", m="المشروع", send="إرسال",
+ vf=dict(ph="سؤالك يظهر هنا كترجمة على الشاشة وأنت تكتب.", hint="زر التسجيل يرسل رسالتك.", rec="سجّل وأرسل",
+         ok_h="وصلنا سؤالك.", ok_p="نردّ عليك خلال ١٢ ساعة. رقم سؤالك:", again="اطرح سؤالاً آخر", sending="جارٍ التسجيل", you="أنت"),
  qt="مشروع جديد | آسكون كرييتف", qd="بضعة أسئلة، ثم نعود إليك بفكرة وعرض.",
  qh="مشروع جديد", qp="بضعة أسئلة، ثم نعود إليك بفكرة وعرض.",
  s1="ما الذي تحتاجه؟", svcs=["فكرة واستراتيجية إبداعية","إعلان أو فيلم علامة","فيلم وثائقي","تصوير فوتوغرافي","ما بعد الإنتاج","شيء آخر"],
@@ -126,7 +130,7 @@ C = {
 }
 
 # ---------------------------------------------------------------- shared pieces
-def head(lang, title, desc, en_path, ar_path, jsonld=None):
+def head(lang, title, desc, en_path, ar_path, jsonld=None, og=None, og_alt=None):
     c = C[lang]; ar = lang == "ar"; cur = SITE + (ar_path if ar else en_path)
     other = "en" if ar else "ar"
     ld = ('<script type="application/ld+json">' + json.dumps(jsonld, ensure_ascii=False) + '</script>\n') if jsonld else ""
@@ -151,12 +155,12 @@ def head(lang, title, desc, en_path, ar_path, jsonld=None):
 <meta property="og:url" content="{cur}">
 <meta property="og:locale" content="{c['og_locale']}">
 <meta property="og:locale:alternate" content="{C[other]['og_locale']}">
-<meta property="og:image" content="{SITE}/assets/og-image.jpg">
+<meta property="og:image" content="{SITE}{og or "/assets/og-image.jpg"}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="{c['og_alt']}">
+<meta property="og:image:alt" content="{og_alt or c['og_alt']}">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="{SITE}/assets/og-image.jpg">
+<meta name="twitter:image" content="{SITE}{og or "/assets/og-image.jpg"}">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
@@ -194,7 +198,11 @@ def footer(lang):
     c = C[lang]
     return (f'<footer id="site-footer" class="site-footer"><div class="wrap">{brand(lang,44)}<p>{c["tag"]}</p>'
             f'<p>{c["city"]}<span class="sep"></span><a class="ltr" href="mailto:info@askonltd.com">info@askonltd.com</a></p>'
-            f'<p>{c["copy"]}</p></div></footer>')
+            f'<p>{c["copy"]}</p>'
+            f'<button type="button" class="motion-tgl" id="motion-tgl" aria-pressed="false" data-on="{MOTION[lang][0]}" data-off="{MOTION[lang][1]}">'
+            f'<span class="mi" aria-hidden="true"></span><span class="ml">{MOTION[lang][0]}</span></button></div></footer>')
+
+MOTION = {"ar": ("إيقاف الحركة", "تشغيل الحركة"), "en": ("Stop motion", "Play motion")}
 
 SCRIPTS = '''<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4.4.1/dist/email.min.js" defer></script>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" defer></script>
@@ -391,10 +399,10 @@ def _el(cls, el, i):
     return el[:tag_end] + f' class="{cls} d{i}" pathLength="1"' + el[tag_end:]
 
 CV_UI = {
- "ar": dict(file="askon · ستوري بورد", user="آسكون", layers="الطبقات", label="من دمشق: جلسة رسم ستوري بورد مسجّلة",
-            play="تشغيل", pause="إيقاف"),
- "en": dict(file="askon · storyboard", user="Askon", layers="Layers", label="From Damascus: a recorded storyboard session",
-            play="Play", pause="Pause"),
+ "ar": dict(user="آسكون", client="العميل", ci="ع", layers="الطبقات", resume="متابعة التسجيل", paused="متوقف",
+            q="من يتابع معنا المشروع؟", a="مدير مشروع واحد، من أول سؤال حتى آخر ملف."),
+ "en": dict(user="Askon", client="Client", ci="C", layers="Layers", resume="Resume recording", paused="Paused",
+            q="Who follows our project?", a="One project manager, from the first question to the final file."),
 }
 CV_TOOLS = [
  ("move", '<path d="M6 3l12 7-5 1.6L10.5 17z"/>'),
@@ -402,10 +410,10 @@ CV_TOOLS = [
  ("pen", '<path d="M4 20l3-1 11-11-2-2L5 17zM14 6l2 2"/>'),
  ("text", '<path d="M5 5h14M12 5v14M9 19h6"/>'),
  ("fill", '<path d="M5 12l7-7 7 7-7 7zM19 15c1 1.6 1.6 2.6 1.6 3.3a1.6 1.6 0 0 1-3.2 0c0-.7.6-1.7 1.6-3.3z"/>'),
- ("hand", '<path d="M8 12V6a1.5 1.5 0 0 1 3 0v5M11 11V4.5a1.5 1.5 0 0 1 3 0V11M14 11V6a1.5 1.5 0 0 1 3 0v7c0 4-2.5 7-6 7-2.5 0-4-1.5-5.5-4L4 13a1.5 1.5 0 0 1 2.5-1.5L8 13"/>'),
+ ("comment", '<path d="M4 5h16v11H9l-5 4z"/>'),
 ]
 
-def storyboard_block(l):
+def storyboard_block(l, title):
     t = SB[l]; u = CV_UI[l]; frs = []; layers = []
     for k, ((shot, cam, cap), sk) in enumerate(zip(t["panels"], SKETCH)):
         main = "".join(_el(c, e, i) for i, (c, e) in enumerate(sk))
@@ -417,28 +425,29 @@ def storyboard_block(l):
      <p class="cv-cap" data-full="{cap}"></p><span class="cv-cam ltr">{cam}</span></div>''')
         layers.append(f'<li data-k="{k}"><i></i><span class="ltr">SC {k+1:02d}</span> {shot}</li>')
     tools = "".join(f'<span class="cv-tool" data-tool="{n}"><svg viewBox="0 0 24 24">{p}</svg></span>' for n, p in CV_TOOLS)
-    sr = "".join(f"<li>{cap}</li>" for shot, cam, cap in t["panels"])
+    plain = title.replace("&rsquo;", "’")
     return f'''<div class="cv" id="cv">
-  <div class="cv-screen" id="cv-screen" aria-hidden="true">
-   <div class="cv-top"><span class="cv-file">{u["file"]}</span><span class="cv-tools">{tools}</span>
-    <span class="cv-av">A</span><span class="cv-rec"><span class="dot"></span>REC <b class="ltr" id="cv-rtc">00:00</b></span></div>
-   <div class="cv-view" id="cv-view">
-    <div class="cv-world" id="cv-world"><svg class="cv-links" id="cv-links" width="10" height="10" focusable="false"></svg>{"".join(frs)}</div>
-    <div class="cv-cursor" id="cv-cursor"><svg viewBox="0 0 20 22"><path d="M2 2l15 8.5-6.6 1.6L7.2 19z"/></svg><span>{u["user"]}</span></div>
-    <span class="cv-ripple" id="cv-ripple"></span>
-    <span class="cv-key ltr" id="cv-key"></span><span class="cv-speed ltr" id="cv-speed"></span>
-    <aside class="cv-layers"><b>{u["layers"]}</b><ol id="cv-layers">{"".join(layers)}</ol></aside>
+  <div class="cv-view" id="cv-view" aria-hidden="true">
+   <div class="cv-world" id="cv-world"><svg class="cv-links" id="cv-links" width="10" height="10" focusable="false"></svg>
+    <div class="cv-title" id="cv-title" data-full="{plain}"><span class="tt"></span></div>
+    {"".join(frs)}
+    <div class="cv-pin" id="cv-pin"><span class="cv-av2">{u["ci"]}</span>
+     <p class="cv-bub q" data-full="{u["q"]}"></p><p class="cv-bub a" data-full="{u["a"]}"></p></div>
    </div>
+   <div class="cv-tb"><span class="cv-tools">{tools}</span><span class="cv-sep"></span>
+    <span class="cv-avs"><span class="cv-av">A</span><span class="cv-av c2">{u["ci"]}</span></span>
+    <span class="cv-rec"><span class="dot"></span><b class="ltr" id="cv-rtc">00:00</b></span></div>
+   <aside class="cv-layers"><b>{u["layers"]}</b><ol id="cv-layers">{"".join(layers)}</ol></aside>
+   <div class="cv-cursor" id="cv-cursor"><svg viewBox="0 0 20 22"><path d="M2 2l15 8.5-6.6 1.6L7.2 19z"/></svg><span>{u["user"]}</span></div>
+   <div class="cv-cursor c2" id="cv-cursor2"><svg viewBox="0 0 20 22"><path d="M2 2l15 8.5-6.6 1.6L7.2 19z"/></svg><span>{u["client"]}</span></div>
+   <span class="cv-ripple" id="cv-ripple"></span>
+   <span class="cv-key ltr" id="cv-key"></span>
+   <span class="cv-paused" id="cv-paused">{u["paused"]}</span>
+   <button type="button" class="cv-resume" id="cv-resume" tabindex="-1">{u["resume"]}</button>
   </div>
-  <div class="film-bar">
-   <button type="button" class="fb-play" id="cv-play" aria-label="{u["play"]}" data-play="{u["play"]}" data-pause="{u["pause"]}"></button>
-   <span class="fb-tc ltr" id="cv-tc">00:00:00:00</span>
-   <div class="fb-track" id="cv-track" role="slider" tabindex="0" aria-label="{u["label"]}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="cv-fill"></i><span class="fb-head" id="cv-head"></span></div>
-   <span class="fb-tc ltr" id="cv-end">00:00:00:00</span>
-  </div>
-  <ol class="sr-only">{sr}</ol>
   <svg class="sb-defs" width="0" height="0" aria-hidden="true" focusable="false"><filter id="pencil"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="1.4"/></filter></svg>
- </div>'''
+ </div>
+ <div class="sr-only"><p>{t["panels"][0][2]} {t["panels"][1][2]} {t["panels"][2][2]}</p><p>{t["panels"][3][2]} {t["panels"][4][2]} {t["panels"][5][2]}</p></div>'''
 
 
 def reframe_block(l):
@@ -457,7 +466,7 @@ def reframe_block(l):
    <span class="readout ltr" id="rf-res">{f0[4]}</span>
    <button type="button" class="tgl" id="rf-track" aria-pressed="true">{t["track"]}</button></div>
   <div class="rf-stage f-169" id="rf-stage">
-   <video src="{RF_VIDEO}" poster="{RF_POSTER}" muted loop playsinline preload="metadata" aria-hidden="true"></video>
+   <video src="{RF_VIDEO}" poster="{RF_POSTER}" muted loop playsinline preload="none" aria-hidden="true"></video>
    <div class="rf-crop" id="rf-crop">
     <i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i>
     <span class="rf-target" id="rf-target" aria-hidden="true"></span>
@@ -583,21 +592,37 @@ def home(l):
  </div>
 </div></section>
 <section id="about" data-clip="{c["nav_about"]}" class="on-ink cv-sec"><div class="wrap">
- <h2 class="statement">{c["ah"]}</h2>
-  {storyboard_block(l)}
+ <h2 class="sr-only">{c["ah"]}</h2>
+  {storyboard_block(l, c["ah"])}
 </div></section>
 <section id="contact" data-clip="{c["nav_contact"]}"><div class="wrap contact-grid">
  <div><h2>{c["ch"]}</h2>
   <dl><dt>{c["mail"]}</dt><dd><a class="ltr" href="mailto:info@askonltd.com">info@askonltd.com</a></dd>
   <dt>{c["tel"]}</dt><dd><a href="tel:+963959654951">{ph1}</a></dd><dd><a href="tel:+963959401656">{ph2}</a></dd>
   <dt>{c["addr"]}</dt><dd>{c["address"]}</dd></dl></div>
- <form id="contact-form" class="on-paper" novalidate>
+ <form id="contact-form" class="on-paper vf-form" novalidate data-sending="{c["vf"]["sending"]}">
+  <div class="vf" id="vf" aria-hidden="true">
+   <i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i><span class="vf-thirds"></span>
+   <span class="vf-st ltr"><b class="vf-dot"></b><span id="vf-st">STBY</span></span><span class="vf-sc ltr">SC 01 · TK 01</span>
+   <span class="vf-tc ltr" id="vf-tc">00:00:00:00</span><span class="vf-fmt ltr">4K · 25p</span>
+   <p class="vf-ph" id="vf-ph">{c["vf"]["ph"]}</p>
+   <div class="vf-l3" id="vf-l3"><b id="vf-name"></b><span id="vf-mail" class="ltr"></span></div>
+   <p class="vf-sub" id="vf-sub"><span></span></p>
+   <div class="vf-count" id="vf-count"><b>3</b></div>
+   <div class="vf-slate" id="vf-slate"><div class="sl-top"></div>
+    <div class="sl-row ltr"><span>SC 01</span><span>TK 01</span><span id="sl-date"></span></div>
+    <p class="sl-h">{c["vf"]["ok_h"]}</p><p class="sl-p">{c["vf"]["ok_p"]} <b class="ltr" id="sl-ref"></b></p></div>
+  </div>
   <div class="hp" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
-  <div><label for="cn">{c["n"]}</label><input id="cn" type="text" name="name" autocomplete="name" required></div>
-  <div><label for="ce">{c["e"]}</label><input id="ce" type="email" name="email" autocomplete="email" required></div>
+  <div class="vf-fields">
+   <div><label for="cn">{c["n"]}</label><input id="cn" type="text" name="name" autocomplete="name" required></div>
+   <div><label for="ce">{c["e"]}</label><input id="ce" type="email" name="email" autocomplete="email" required></div>
+  </div>
   <div><label for="cm">{c["m"]}</label><textarea id="cm" name="message" required></textarea></div>
   {TS}
-  <button class="btn" type="submit">{c["send"]}</button>
+  <div class="vf-act"><button class="recbtn" type="submit"><span class="rb" aria-hidden="true"></span><span class="rl">{c["vf"]["rec"]}</span></button>
+   <span class="vf-hint">{c["vf"]["hint"]}</span>
+   <button type="button" class="linkbtn vf-again" id="vf-again" hidden>{c["vf"]["again"]}</button></div>
   <p class="status" role="status" aria-live="polite"></p>
  </form>
 </div></section>
@@ -895,7 +920,8 @@ def project_page(pr, l):
     support = f'<div class="slate-row"><dt>&nbsp;</dt><dd class="support">{pr[l]["support"]}</dd></div>' if pr[l].get("support") else ""
     title = pr[l]["title"]
     en_path, ar_path = f'/projects/{pr["slug"]}.html', f'/ar/projects/{pr["slug"]}.html'
-    return head(l, f'{title} | {c["name"]}', f'{title}: {", ".join(cv[l]["place"] for cv in covs)}. {c0[l]["note"]}', en_path, ar_path) + f'''<body class="page-suite">
+    return head(l, f'{title} | {c["name"]}', f'{title}: {", ".join(cv[l]["place"] for cv in covs)}. {c0[l]["note"]}', en_path, ar_path,
+                og=f'/assets/work/{pr["slug"]}-og.jpg', og_alt=f'{title}, {c0[l]["place"]}') + f'''<body class="page-suite">
 <a class="skip" href="#main">{c["skip"]}</a>
 {header(l, en_path, ar_path, True)}
 <main id="main" class="suite">
