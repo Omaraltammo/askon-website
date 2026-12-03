@@ -985,3 +985,191 @@ function askonLeader(skipLabel, done) {
       items.forEach(function (it, k) { var d = (k + 1) * 6; it.style.transform = "translate(" + (mx * d) + "px," + (my * d) + "px)"; }); });
   });
 })();
+
+/* Start with the problem: an illustrated motion film (brand shapes), driven by one clock so it can be scrubbed */
+(function () {
+  var film = document.getElementById("film"); if (!film) return;
+  var D = JSON.parse(document.getElementById("film-data").textContent);
+  var RTL = document.documentElement.dir === "rtl", T = 16, CH = [0, 3, 6, 9, 12.5];
+  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var $ = function (id) { return document.getElementById(id); };
+  var tangle = $("fm-tangle"), straight = $("fm-straight"), roll = $("fm-roll"), q = $("fm-q"), qdot = $("fm-qdot");
+  var shortP = $("fm-short"), wall = $("fm-wall"), longP = $("fm-long"), target = $("fm-target"), tri = $("fm-tri");
+  var title = $("film-title"), sub = $("film-sub"), stats = [].slice.call($("film-stats").children);
+  var play = $("film-play"), tc = $("film-tc"), track = $("film-track"), fill = $("film-fill"), head = $("film-head");
+  var chBtns = [].slice.call($("film-chapters").children);
+  if (RTL) $("fm-mir").setAttribute("transform", "translate(1600 0) scale(-1 1)");
+  var Lt = tangle.getTotalLength(), Ls = straight.getTotalLength(), Lq = q.getTotalLength(), Lsh = shortP.getTotalLength(), Ll = longP.getTotalLength();
+  [[tangle, Lt], [straight, Ls], [q, Lq]].forEach(function (a) { a[0].style.strokeDasharray = a[1]; });
+  CH.forEach(function (c) { var m = document.createElement("span"); m.className = "mk"; m.style.left = (c / T * 100) + "%"; track.appendChild(m); });
+
+  function cl(x) { return Math.max(0, Math.min(1, x)); }
+  function seg(t, a, b) { return cl((t - a) / (b - a)); }
+  function ez(x) { return 1 - Math.pow(1 - x, 3); }
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function op(el, v) { el.style.opacity = v; }
+
+  // titles: words appear one after another (whole words, so Arabic stays joined)
+  var titleKey = null, titleStart = 0;
+  function setTitle(key, text, start, accentAfterComma) {
+    if (key === titleKey) return; titleKey = key; titleStart = start; title.innerHTML = "";
+    if (!text) return; var after = false;
+    text.split(/(\s+)/).forEach(function (w) {
+      if (!w) return; if (/^\s+$/.test(w)) { title.appendChild(document.createTextNode(w)); return; }
+      var s = document.createElement("span"); s.className = "w" + (after && accentAfterComma ? " acc" : ""); s.textContent = w; title.appendChild(s);
+      if (/[،,]$/.test(w)) after = true;
+    });
+  }
+  var subKey = null;
+  function setSub(key, html) { if (key === subKey) return; subKey = key; sub.classList.remove("in"); if (html) { sub.innerHTML = html; void sub.offsetWidth; sub.classList.add("in"); } }
+
+  function along(path, L, p) { var a = path.getPointAtLength(L * cl(p)), b = path.getPointAtLength(Math.min(L, L * cl(p) + 2)); return { x: a.x, y: a.y, r: Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI }; }
+
+  function render(t) {
+    // 1. the problem: a tangle draws itself
+    var tOut = seg(t, 4.0, 5.2);
+    tangle.style.strokeDashoffset = Lt * (1 - ez(seg(t, 0.3, 2.4)));
+    op(tangle, 1 - tOut);
+    // 2. not the service: the record dot rolls in and untangles it into a calm line
+    var rIn = ez(seg(t, 3.0, 4.2)), rx = -60 + (800 + 60) * rIn, rOut = seg(t, 6.0, 6.4);
+    roll.setAttribute("transform", "translate(" + rx + " 398) rotate(" + (rx / (2 * Math.PI * 38) * 360) + ") scale(" + (1 - rOut) + ")");
+    op(roll, t >= 3 ? 1 - rOut : 0);
+    straight.style.strokeDashoffset = Ls * (1 - ez(seg(t, 4.0, 5.4)));
+    op(straight, (t >= 4 ? 1 : 0) * (1 - seg(t, 6.0, 6.5)));
+    // 3. the question: the line becomes a question mark
+    q.style.strokeDashoffset = Lq * (1 - ez(seg(t, 6.3, 7.8)));
+    var qOut = seg(t, 9.0, 9.4);
+    op(q, (t >= 6.3 ? 1 : 0) * (1 - qOut));
+    var qd = ez(seg(t, 7.7, 8.1)); qdot.setAttribute("transform", "translate(800 556) scale(" + qd + ") translate(-800 -556)"); op(qdot, qd * (1 - qOut));
+    // 4. after the first answer: the play triangle hits a wall, turns back, and takes the longer road
+    var s4 = seg(t, 9.0, 9.4) * (1 - seg(t, 12.3, 12.7));
+    [shortP, longP, wall, target].forEach(function (e) { op(e, s4); }); op(tri, s4);
+    var pos;
+    if (t < 10.4) pos = along(shortP, Lsh, 0.92 * ez(seg(t, 9.4, 10.4)));
+    else if (t < 10.7) { pos = along(shortP, Lsh, 0.92); pos.x += Math.sin((t - 10.4) * 60) * 6 * (1 - seg(t, 10.4, 10.7)); }
+    else if (t < 11.1) { pos = along(shortP, Lsh, 0.92 * (1 - ez(seg(t, 10.7, 11.1)))); pos.r += 180 * (1 - seg(t, 10.7, 10.85)) * 0; }
+    else pos = along(longP, Ll, ez(seg(t, 11.1, 12.3)));
+    tri.setAttribute("transform", "translate(" + pos.x + " " + pos.y + ") rotate(" + pos.r + ")");
+    wall.style.fill = (t > 10.35 && t < 10.75) ? "var(--fuchsia)" : "";
+    var pulse = t > 12.1 ? 1 + 0.35 * Math.sin((t - 12.1) * 9) * (1 - seg(t, 12.1, 12.7)) : 1;
+    target.setAttribute("transform", "translate(1260 370) scale(" + pulse + ") translate(-1260 -370)");
+    // 5. in numbers: each figure arrives as a small animated drawing
+    stats.forEach(function (li, k) {
+      var a = 12.9 + k * 0.45; li.classList.toggle("in", t > a);
+      var b = li.querySelector("b"), m = /^(\d+)(.*)$/.exec(b.getAttribute("data-n"));
+      if (m) b.textContent = Math.round(+m[1] * ez(seg(t, a, a + 0.8))) + m[2];
+    });
+    var hand = film.querySelector(".hand"); if (hand) hand.style.transform = "rotate(" + (720 * ez(seg(t, 13.4, 15.2))) + "deg)";
+    // titles and captions
+    if (t < 3) setTitle("t1", D.t1, 0.4, false); else if (t < 6) setTitle("t2", D.t2, 3.0, true);
+    else if (t < 12.5) setTitle(null, "", 0); else setTitle("n", D.nums, 12.6, false);
+    [].forEach.call(title.querySelectorAll(".w"), function (w, i) { w.classList.toggle("in", t > titleStart + i * 0.12); });
+    if (t >= 6.3 && t < 9.1) setSub("q", D.q); else if (t >= 9.3 && t < 12.4) setSub("k", D.k); else setSub(null, "");
+    // player chrome
+    var f = Math.floor(t * 25); tc.textContent = "00:00:" + pad(Math.floor(f / 25)) + ":" + pad(f % 25);
+    fill.style.width = (t / T * 100) + "%"; head.style.left = (t / T * 100) + "%"; track.setAttribute("aria-valuenow", Math.round(t));
+    var ch = 0; CH.forEach(function (c, i) { if (t >= c) ch = i; });
+    chBtns.forEach(function (b, i) { b.classList.toggle("on", i === ch); });
+  }
+
+  var t = 0, playing = false, last = 0, started = false, visible = false, autoPaused = false;
+  function setBtn() {
+    var ended = t >= T && !playing;
+    play.classList.toggle("playing", playing); play.classList.toggle("ended", ended);
+    play.setAttribute("aria-label", play.getAttribute(ended ? "data-replay" : playing ? "data-pause" : "data-play"));
+  }
+  function tick(now) {
+    if (!playing) return;
+    t = Math.min(T, t + (now - last) / 1000); last = now; render(t);
+    if (t >= T) { playing = false; setBtn(); return; }
+    requestAnimationFrame(tick);
+  }
+  function start() { if (t >= T) t = 0; playing = true; started = true; last = performance.now(); setBtn(); requestAnimationFrame(tick); }
+  function stop() { playing = false; setBtn(); }
+  function seek(x) { t = Math.max(0, Math.min(T, x)); render(t); setBtn(); }
+  play.addEventListener("click", function () { autoPaused = false; playing ? stop() : start(); });
+
+  var drag = false;
+  function fromEvent(e) { var r = track.getBoundingClientRect(); return (e.clientX - r.left) / r.width * T; }
+  track.addEventListener("pointerdown", function (e) { drag = true; track.setPointerCapture(e.pointerId); var was = playing; stop(); seek(fromEvent(e)); track.dataset.was = was ? "1" : ""; });
+  track.addEventListener("pointermove", function (e) { if (drag) seek(fromEvent(e)); });
+  track.addEventListener("pointerup", function () { drag = false; if (track.dataset.was) start(); });
+  track.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowRight") { seek(t + 1); e.preventDefault(); } else if (e.key === "ArrowLeft") { seek(t - 1); e.preventDefault(); }
+    else if (e.key === " " || e.key === "Enter") { e.preventDefault(); playing ? stop() : start(); }
+  });
+  chBtns.forEach(function (b, i) { b.addEventListener("click", function () {
+    var end = i < CH.length - 1 ? CH[i + 1] - 0.05 : T;
+    if (reduce) seek(end); else { seek(CH[i]); start(); }
+  }); });
+
+  if (reduce) { seek(T); return; }
+  seek(0);
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(function (es) {
+      visible = es[0].isIntersecting;
+      if (visible) { if (!started || autoPaused) { autoPaused = false; start(); } }
+      else if (playing) { autoPaused = true; stop(); }
+    }, { threshold: 0.55 }).observe(film);
+  } else start();
+})();
+
+/* Site-wide background: the brand's own shapes (the A triangle, the record dot, plus marks, frame corners)
+   drift in every section, with depth, following the mouse and the scroll. Only sections on screen move. */
+(function () {
+  var hosts = [].slice.call(document.querySelectorAll("main > section, main.suite, main.playback, main.notfound"));
+  if (!hosts.length) return;
+  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var small = window.matchMedia && matchMedia("(max-width: 900px)").matches;
+  var SH = {
+    tri: '<svg viewBox="0 0 100 88"><polygon points="50,2 98,86 2,86" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>',
+    mark: '<svg viewBox="0 0 120 104"><path d="M60 0 74 28 42 92 106 92 120 104 0 104Z" fill="currentColor"/><circle cx="73" cy="64" r="14" fill="currentColor"/></svg>',
+    dot: '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="currentColor"/></svg>',
+    ring: '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>',
+    plus: '<svg viewBox="0 0 100 100"><path d="M50 8v84M8 50h84" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>',
+    corner: '<svg viewBox="0 0 100 100"><path d="M6 46V18a12 12 0 0 1 12-12h28M94 54v28a12 12 0 0 1-12 12H54" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>',
+    play: '<svg viewBox="0 0 100 100"><polygon points="20,8 92,50 20,92" fill="currentColor"/></svg>'
+  };
+  var KINDS = ["tri", "dot", "ring", "plus", "corner", "mark", "play", "ring", "plus", "tri"];
+  function rnd(seed) { return function () { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }; }
+  var items = [];   // {host, el, d, rot}
+  hosts.forEach(function (host, hi) {
+    if (host.querySelector(":scope > .deco")) return;
+    var cls = host.classList, tone = cls.contains("on-ghost") ? "gh" : (cls.contains("on-ink") || cls.contains("hero") || host.matches("main.suite, main.playback") ? "dk" : "lt");
+    host.classList.add("has-deco");
+    var deco = document.createElement("div"); deco.className = "deco " + tone; deco.setAttribute("aria-hidden", "true");
+    var R = rnd(hi * 7 + 3), n = small ? 4 : 8;
+    for (var k = 0; k < n; k++) {
+      var kind = KINDS[(hi * 3 + k) % KINDS.length], z = document.createElement("span");
+      var size = kind === "mark" ? 160 + R() * 140 : kind === "plus" || kind === "corner" ? 26 + R() * 30 : 36 + R() * 110;
+      var accent = R(); z.className = "dz" + (accent > 0.8 ? " acc" : accent > 0.72 ? " gold" : "");
+      z.innerHTML = SH[kind];
+      var x = R(), y = R(); if (x > 0.3 && x < 0.7) x = x < 0.5 ? x - 0.25 : x + 0.25;   // keep the reading column calm
+      z.style.left = (x * 100) + "%"; z.style.top = (y * 92) + "%"; z.style.width = size + "px";
+      var sv = z.firstChild; sv.style.setProperty("--dur", (10 + R() * 12) + "s"); sv.style.setProperty("--fx", (R() * 24 - 12) + "px");
+      sv.style.setProperty("--fy", (R() * 30 - 15) + "px"); sv.style.setProperty("--fr", (R() * 24 - 12) + "deg");
+      if (reduce) sv.style.animation = "none";
+      deco.appendChild(z); items.push({ host: host, el: z, d: 0.25 + R() * 0.9, rot: R() * 360 });
+      z.style.transform = "rotate(" + items[items.length - 1].rot + "deg)";
+    }
+    host.insertBefore(deco, host.firstChild);
+  });
+  if (reduce) return;
+  var on = new Set(), mx = 0, my = 0, raf = 0;
+  function frame() {
+    raf = 0; var vh = innerHeight;
+    items.forEach(function (it) {
+      if (!on.has(it.host)) return;
+      var r = it.host.getBoundingClientRect(), p = ((r.top + r.height / 2) - vh / 2) / vh;
+      it.el.style.transform = "translate(" + (mx * it.d * 46) + "px," + (my * it.d * 46 + p * it.d * 90) + "px) rotate(" + (it.rot + p * it.d * 50) + "deg)";
+    });
+  }
+  function ask() { if (!raf) raf = requestAnimationFrame(frame); }
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) on.add(e.target); else on.delete(e.target); }); ask(); });
+    hosts.forEach(function (h) { io.observe(h); });
+  } else hosts.forEach(function (h) { on.add(h); });
+  addEventListener("scroll", ask, { passive: true });
+  if (!small) addEventListener("mousemove", function (e) { mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5; ask(); }, { passive: true });
+  ask();
+})();

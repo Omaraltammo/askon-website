@@ -39,7 +39,9 @@ C = {
  h1a="Keep on", h1b="asking", tl="Intro",
  lead="We start with a question and end with an impact you can see.<br>A creative agency in Damascus bringing strategy, creativity and quality execution together.",
  b1="New project", b2="Projects", rec="REC",
- mc="Why we ask", show_all="Show all", fclip="Every platform", mh="Start with the problem, not the service.",
+ mc="Why we ask", show_all="Show all",
+ film=dict(play="Play", pause="Pause", replay="Replay", nums="How we work, in numbers.",
+           chapters=["The problem", "Not the service", "The question", "After the first answer", "In numbers"]), fclip="Every platform", mh="Start with the problem, not the service.",
  mp="We don't begin with what we can offer. We begin with one question: what result are you trying to reach?",
  stats=[("3","specialist teams"),("12h","maximum time to our first reply"),("4","quality reviews before anything is delivered"),("1","project manager, from the first question to the final file")],
  mk="The first answer is easy.<br>We look for the one after it.",
@@ -84,7 +86,9 @@ C = {
  h1a="خليك عم", h1b="تسأل", tl="المقدمة",
  lead="نبدأ بالسؤال، وننتهي بأثر يُرى.<br>وكالة إبداعية في دمشق تجمع الاستراتيجية والإبداع وجودة التنفيذ.",
  b1="مشروع جديد", b2="المشاريع", rec="REC",
- mc="لماذا نسأل", show_all="اعرض الكل", fclip="لكل منصة", mh="ابدأ بالمشكلة، لا بالخدمة.",
+ mc="لماذا نسأل", show_all="اعرض الكل",
+ film=dict(play="تشغيل", pause="إيقاف", replay="إعادة", nums="كيف نعمل، بالأرقام.",
+           chapters=["المشكلة", "لا الخدمة", "السؤال", "ما بعد الجواب", "بالأرقام"]), fclip="لكل منصة", mh="ابدأ بالمشكلة، لا بالخدمة.",
  mp="لا نبدأ من الخدمة التي نستطيع تقديمها، بل من سؤال واحد: ما النتيجة التي تريد الوصول إليها؟",
  stats=[("3","فرق عمل متخصصة"),("12h","أقصى مدة للرد الأول"),("4","مراحل مراجعة قبل أي تسليم"),("1","مدير مشروع واحد، من أول سؤال حتى آخر ملف")],
  mk="الجواب الأول سهل.<br>نحن نبحث عمّا بعده.",
@@ -385,18 +389,45 @@ def home(l):
   </div>
  </div>
 </section>
-<section id="why" data-clip="{c["mc"]}" class="pres"><div class="pres-track"><div class="pres-stage">
- <div class="wrap">
-  <div class="pres-meta"><span class="dot rec-dot"></span><span>{c["mc"]}</span><span class="pc ltr" id="pres-count">01 / 04</span>
-   <button type="button" class="pres-all" id="pres-all">{c["show_all"]}</button></div>
-  <div class="manifesto">
-   <div class="ps ps1"><h2 id="pres-h">{c["mh"]}</h2><span class="rule-g" aria-hidden="true"></span></div>
-   <div><p class="ps ps2">{mp_html}</p><p class="ps ps3 kicker">{c["mk"]}</p></div>
+<section id="why" data-clip="{c["mc"]}" class="film-sec"><div class="wrap">
+ <div class="film" id="film">
+  <div class="film-screen" id="film-screen">
+   <svg class="film-svg" viewBox="0 0 1600 760" aria-hidden="true" focusable="false">
+    <g id="fm-mir">
+     <path id="fm-tangle" class="ink-line" d="M500 440 C 580 300, 690 570, 750 430 S 900 270, 860 440 S 690 580, 820 510 S 1010 300, 960 430 S 810 540, 900 380 S 1060 470, 1100 440"/>
+     <path id="fm-straight" class="ink-line" d="M500 440 L1100 440"/>
+     <g id="fm-roll"><circle r="38" class="fm-fuchsia"/><circle cx="16" cy="-12" r="7" class="fm-paper"/></g>
+     <path id="fm-q" class="ink-line" d="M700 300 C 700 200, 900 200, 900 300 C 900 370, 800 380, 800 460 L 800 490"/>
+     <circle id="fm-qdot" cx="800" cy="556" r="14" class="fm-fuchsia"/>
+     <path id="fm-short" class="path-line" d="M360 370 L 760 370"/>
+     <rect id="fm-wall" x="772" y="292" width="12" height="156" rx="4" class="fm-paper"/>
+     <path id="fm-long" class="path-line" d="M360 370 C 560 370, 600 500, 860 500 S 1160 370, 1260 370"/>
+     <circle id="fm-target" cx="1260" cy="370" r="18" class="fm-gold"/>
+     <polygon id="fm-tri" points="-26,-26 30,0 -26,26" class="fm-paper"/>
+    </g>
+   </svg>
+   <div class="film-title" id="film-title"></div>
+   <div class="film-sub" id="film-sub"></div>
+   <ul class="film-stats" id="film-stats">
+    <li data-k="0"><svg viewBox="0 0 120 80" aria-hidden="true"><circle class="t1" cx="38" cy="42" r="22"/><circle class="t2" cx="60" cy="42" r="22"/><circle class="t3" cx="82" cy="42" r="22"/></svg><b class="ltr" data-n="{c["stats"][0][0]}">{c["stats"][0][0]}</b><span>{c["stats"][0][1]}</span></li>
+    <li data-k="1"><svg viewBox="0 0 120 80" aria-hidden="true"><circle class="dial" cx="60" cy="42" r="30"/><line class="hand" x1="60" y1="42" x2="60" y2="20"/><circle class="hub" cx="60" cy="42" r="4"/></svg><b class="ltr" data-n="{c["stats"][1][0]}">{c["stats"][1][0]}</b><span>{c["stats"][1][1]}</span></li>
+    <li data-k="2"><svg viewBox="0 0 120 80" aria-hidden="true"><rect class="strip" x="6" y="22" width="108" height="40" rx="5"/><path class="ck c1" d="M14 42 l7 7 l12 -14"/><path class="ck c2" d="M40 42 l7 7 l12 -14"/><path class="ck c3" d="M66 42 l7 7 l12 -14"/><path class="ck c4" d="M92 42 l7 7 l12 -14"/></svg><b class="ltr" data-n="{c["stats"][2][0]}">{c["stats"][2][0]}</b><span>{c["stats"][2][1]}</span></li>
+    <li data-k="3"><svg viewBox="0 0 120 80" aria-hidden="true"><polygon class="lead" points="10,26 36,42 10,58"/><circle class="f1" cx="58" cy="42" r="9"/><circle class="f2" cx="82" cy="42" r="9"/><circle class="f3" cx="106" cy="42" r="9"/></svg><b class="ltr" data-n="{c["stats"][3][0]}">{c["stats"][3][0]}</b><span>{c["stats"][3][1]}</span></li>
+   </ul>
+   <i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i>
+   <span class="film-rec"><span class="dot"></span>REC</span>
   </div>
-  <ul class="stats ps ps4" id="pres-stats">{stats}</ul>
+  <div class="film-bar">
+   <button type="button" class="fb-play" id="film-play" aria-label="{c["film"]["play"]}" data-play="{c["film"]["play"]}" data-pause="{c["film"]["pause"]}" data-replay="{c["film"]["replay"]}"></button>
+   <span class="fb-tc ltr" id="film-tc">00:00:00:00</span>
+   <div class="fb-track" id="film-track" role="slider" tabindex="0" aria-label="{c["mc"]}" aria-valuemin="0" aria-valuemax="16" aria-valuenow="0"><i id="film-fill"></i><span class="fb-head" id="film-head"></span></div>
+   <span class="fb-tc ltr">00:00:16:00</span>
+  </div>
+  <div class="film-chapters" id="film-chapters">{"".join(f'<button type="button" data-ch="{k}"><span class="ltr">{k+1:02d}</span>{n}</button>' for k, n in enumerate(c["film"]["chapters"]))}</div>
  </div>
- <div class="pres-prog" aria-hidden="true"><i id="pres-bar"></i></div>
-</div></div></section>
+ <div class="sr-only"><h2>{c["mh"]}</h2><p>{c["mp"]}</p><p>{c["mk"].replace("<br>", " ")}</p><ul>{"".join(f"<li>{n} {t}</li>" for n, t in c["stats"])}</ul></div>
+ <script type="application/json" id="film-data">{json.dumps(dict(t1=c["mh"].replace("،", ",").split(",")[0] + ("،" if l == "ar" else ","), t2=c["mh"], q=mp_html, k=c["mk"], nums=c["film"]["nums"]), ensure_ascii=False)}</script>
+</div></section>
 <section id="services" data-clip="{c["sh"]}" class="on-ink ambi"><div class="wrap">
  <div class="head"><h2>{c["sh"]}</h2><p>{CURVE_TXT[l]["hint"]}</p></div>
  {curve_block(l)}
