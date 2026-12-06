@@ -1066,3 +1066,8 @@ html.still *,html.still *::before,html.still *::after{animation:none!important;t
 #formats{overflow:visible}
 #formats .fbg{overflow:hidden}
 #formats .cutline{z-index:3}
+/* «New project» sits alone on the far side; the links stay next to the logo */
+@media (min-width:901px){
+ .site-header .nav{flex:1}
+ .site-header .nav .btn{order:-1;margin-right:auto}
+}
