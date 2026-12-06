@@ -1059,3 +1059,10 @@ html.still *,html.still *::before,html.still *::after{animation:none!important;t
 .nav .btn,.nav .btn:hover,.nav .lang:hover{text-decoration:none}
 .nav .btn::after{left:24%;right:24%;height:9px}
 .nav .btn:hover::after{transform:translateY(-7px)}
+
+/* Header: logo always on the right, navigation on the left (both languages) */
+.site-header .wrap{flex-direction:row-reverse}
+/* «For every platform, its language»: the CUT marker straddles the section edge instead of being clipped */
+#formats{overflow:visible}
+#formats .fbg{overflow:hidden}
+#formats .cutline{z-index:3}
