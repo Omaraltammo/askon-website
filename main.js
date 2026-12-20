@@ -559,6 +559,7 @@ function askonLeader(skipLabel, done) {
     show.done = true; cur = i; si = 0; var p = P[i], b = base(p);
     $("s-scene").textContent = scene + " · TK " + p.take; $("scn").textContent = "SC " + scene + " · TK " + p.take;
     $("s-loc").textContent = p.line; $("s-date").textContent = p.date; $("s-note").textContent = p.note;
+    var yt = $("s-yt"); if (yt) { if (p.yt) { yt.href = p.yt; yt.hidden = false; } else { yt.hidden = true; yt.removeAttribute("href"); } }
     $("lower").textContent = p.line; $("tc-top").textContent = p.tc; $("tc-mon").textContent = p.tc;
     still.src = b + p.stills[0] + ".webp"; still.alt = p.place;
     if (video) {
@@ -779,7 +780,7 @@ function askonLeader(skipLabel, done) {
     pts.forEach(function (b, j) { b.classList.toggle("on", j === k); });
     renderLegend(); readout();
     document.getElementById("sc-n").textContent = (slot < 9 ? "0" : "") + (slot + 1);
-    document.getElementById("sc-name").textContent = it.name; document.getElementById("sc-desc").textContent = it.desc;
+    document.getElementById("sc-name").textContent = it.name; document.getElementById("sc-desc").textContent = it.desc; var scm = document.getElementById("sc-more"); if (scm && it.url) scm.href = it.url;
     document.getElementById("sc-in").textContent = it.inp; document.getElementById("sc-out").textContent = it.out;
     var tn = title.querySelector(".n"); if (tn) tn.textContent = (slot < 9 ? "0" : "") + (slot + 1);
     if (changed || !quiet) { showTitle(k); card.classList.remove("swap"); void card.offsetWidth; card.classList.add("swap"); setPhoto(it.img); }
