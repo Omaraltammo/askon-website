@@ -19,7 +19,7 @@ WORK = [
     # ("VIDEO_ID", "Project name", "Client, service", "اسم المشروع", "العميل، الخدمة"),
 ]
 
-CSP = ("default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://challenges.cloudflare.com; "
+CSP = ("default-src 'self'; script-src 'self' https://challenges.cloudflare.com; "
        "style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; "
        "img-src 'self' data:; connect-src 'self' https://api.emailjs.com; "
        "frame-src https://challenges.cloudflare.com https://www.youtube-nocookie.com; "
@@ -204,7 +204,7 @@ def footer(lang):
 
 MOTION = {"ar": ("إيقاف الحركة", "تشغيل الحركة"), "en": ("Stop motion", "Play motion")}
 
-SCRIPTS = '''<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4.4.1/dist/email.min.js" defer></script>
+SCRIPTS = '''<script src="/vendor/emailjs-4.4.1.min.js" defer></script>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" defer></script>
 <script src="/main.js" defer></script>
 </body>
