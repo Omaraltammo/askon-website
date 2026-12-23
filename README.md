@@ -27,9 +27,7 @@
 - GitHub Pages لا يرسل HTTP headers: ضع الدومين خلف Cloudflare (proxy، SSL Full strict، HSTS) وأضف Transform Rule: `X-Content-Type-Options: nosniff` و`X-Frame-Options: DENY` و`Permissions-Policy: camera=(), microphone=(), geolocation=()`.
 - مفاتيح EmailJS علنية بطبيعتها: قيّد الدومين `askonltd.com` وحدّد حداً شهرياً من لوحة EmailJS.
 - Turnstile: قيّده على `askonltd.com`. التحقق حالياً في المتصفح فقط؛ للحماية الحقيقية من السبام نحتاج Cloudflare Worker يتحقق من التوكن.
-- SRI لسكربت EmailJS (لم أضفه لأنه يحتاج حساب hash من الإنترنت):
-  `curl -s https://cdn.jsdelivr.net/npm/@emailjs/browser@4.4.1/dist/email.min.js | openssl dgst -sha384 -binary | openssl base64 -A`
-  ثم أضف `integrity="sha384-..." crossorigin="anonymous"` على وسم السكربت في `SCRIPTS` داخل build.py.
+- سكربت EmailJS محفوظ في `vendor/` بنسخة ثابتة (4.4.1)، ولا يُحمّل من أي موقع خارجي.
 - قالب EmailJS `template_6akujta` يستلم الآن `selected_services` و`project_type` (نفس القيمة) و`event_date` و`location` و`project_description` و`full_name` و`company_name` و`email` و`phone`.
 
 ## ما زال ناقصاً
