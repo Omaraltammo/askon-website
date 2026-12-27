@@ -358,15 +358,15 @@ SHOTS = {"ar": ["خربة الجوز، إدلب", "بصرى الشام، درع�
 RF = {
 "ar": dict(fh="لكل منصة لغتها.", fp="المشهد واحد، والإيقاع يتغيّر من شاشة إلى أخرى.", drag="اسحب الإطار", pos="مكان الإطار على المشهد",
            alt="لقطة من مشروع كنف في سوريا، في خربة الجوز", group="المنصات",
-           formats=[("169", "16:9", "يوتيوب، عروض، شاشات", "إيقاع أهدأ، وقصة أطول، وفصول واضحة."),
-                    ("916", "9:16", "ريلز، تيك توك، شورتس", "ثلاث ثوانٍ لتكسب المشاهد، ونص يغنيه عن الصوت."),
+           formats=[("916", "9:16", "ريلز، تيك توك، شورتس", "ثلاث ثوانٍ لتكسب المشاهد، ونص يغنيه عن الصوت."),
                     ("11", "1:1", "منشورات وإعلانات", "إطار في المنتصف، ورسالة تُقرأ في لمحة."),
+                    ("169", "16:9", "يوتيوب، عروض، شاشات", "إيقاع أهدأ، وقصة أطول، وفصول واضحة."),
                     ("tv", "TV", "بث تلفزيوني", "مناطق آمنة للعناوين، وألوان ضمن معايير البث.")]),
 "en": dict(fh="Every platform speaks its own language.", fp="One scene, and a rhythm that changes from screen to screen.", drag="Drag the frame", pos="Position of the frame on the scene",
            alt="A shot from Kanaf in Syria, in Khirbet al-Joz", group="Platforms",
-           formats=[("169", "16:9", "YouTube, presentations, screens", "A calmer rhythm, a longer story, clear chapters."),
-                    ("916", "9:16", "Reels, TikTok, Shorts", "Three seconds to win the viewer, and text that works without sound."),
+           formats=[("916", "9:16", "Reels, TikTok, Shorts", "Three seconds to win the viewer, and text that works without sound."),
                     ("11", "1:1", "Feed posts and ads", "A centred frame, and a message you can read at a glance."),
+                    ("169", "16:9", "YouTube, presentations, screens", "A calmer rhythm, a longer story, clear chapters."),
                     ("tv", "TV", "Broadcast", "Safe areas for titles, and colour within broadcast standards.")]),
 }
 
@@ -401,8 +401,7 @@ def _mark_path():   # the question mark the line ends as; also what visitors wit
     return "M" + "L".join(f"{x:.1f} {y:.1f}" for x, y in pts)
 
 def why_block(l):
-    c = C[l]; w = c["why"]; unit = {"ar": "ساعة", "en": "hours"}[l]
-    stats = "".join(f'<li class="reveal"><b>{n[:-1] + f"<small>{unit}</small>" if n.endswith("h") else n}</b><span>{t}</span></li>' for n, t in c["stats"])
+    c = C[l]; w = c["why"]
     return f'''<section id="why" data-clip="{c["mc"]}" class="wy on-ink">
  <div class="wy-pin" id="wy"><div class="wy-stage">
   <svg class="wy-svg" viewBox="240 215 800 345" aria-hidden="true" focusable="false"><path id="wy-p" d="{_mark_path()}"/><circle id="wy-d" cx="640" cy="540" r="18"/></svg>
@@ -410,17 +409,17 @@ def why_block(l):
    <p class="wy-b" data-b="0">{w[0]}</p><p class="wy-b" data-b="1">{w[1]}</p>
    <div class="wy-b" data-b="2"><p>{w[2]}</p><p class="wy-s">{c["mk"]}</p></div></div>
  </div></div>
- <div class="wrap wy-n"><h2>{c["nums"]}</h2><ul>{stats}</ul></div>
 </section>'''
 
 def work_block(l):
     c = C[l]; pre = "/ar" if l == "ar" else ""; out = ""
     for i, p in enumerate(PROJECTS):
+        s0 = 1 if i == 0 else 0      # which coverage the card opens on; the first card must match IRIS in home.js
         cov = p["coverages"]; url = f'{pre}/projects/{p["slug"]}.html'
-        ph = "".join(f'<img class="wk-i{" on" if k == 0 else ""}" {"src" if k == 0 else "data-src"}="/assets/home/{v["slug"]}.webp" alt="" width="1280" height="720"{" loading=lazy" if k == 0 else ""}>' for k, v in enumerate(cov))
-        th = "".join(f'<button type="button" aria-label="{place_line(v, l)}" aria-pressed="{"true" if k == 0 else "false"}"><img src="/assets/work/{v["slug"]}/{v["stills"][0]}-t.webp" alt="" width="320" height="180" loading="lazy"></button>' for k, v in enumerate(cov))
+        ph = "".join(f'<img class="wk-i{" on" if k == s0 else ""}" {"src" if k == s0 else "data-src"}="/assets/home/{v["slug"]}.webp" alt="" width="1280" height="720"{" loading=lazy" if k == s0 else ""}>' for k, v in enumerate(cov))
+        th = "".join(f'<button type="button" aria-label="{place_line(v, l)}" aria-pressed="{"true" if k == s0 else "false"}"><img src="/assets/work/{v["slug"]}/{v["stills"][0]}-t.webp" alt="" width="320" height="180" loading="lazy"></button>' for k, v in enumerate(cov))
         out += (f'<article class="wk-p{" on" if i == 0 else ""}"><div class="wk-ph" aria-hidden="true">{ph}</div><i class="wk-head" aria-hidden="true"></i>'
-                f'<div class="wk-t"><h3><a href="{url}">{p[l]["title"]}</a></h3><p class="wk-place">{place_line(cov[0], l)}</p>'
+                f'<div class="wk-t"><h3><a href="{url}">{p[l]["title"]}</a></h3><p class="wk-place">{place_line(cov[s0], l)}</p>'
                 f'<p class="wk-c">{cov_count(len(cov), l)} <span aria-hidden="true">·</span> {CLIENTS[p["client"]][l]}</p><div class="wk-th">{th}</div></div></article>')
     return f'''<section id="work" data-clip="{c["wh"]}" class="wk"><div class="wrap">
  <div class="hd"><h2>{c["wk_h"]}</h2><a class="more" href="{pre}/projects.html">{c["wk_all"]}</a></div>
@@ -437,33 +436,36 @@ def services_block(l):
         art += (f'<article class="sv-a{on}"><h3>{n}</h3><p>{d}</p><p class="sv-io"><span>{a}</span>{arrow}<span>{b}</span></p>'
                 f'<a class="btn" href="{svc_path(SVC[i], l)}">{t["btn"]}<span class="sr-only">: {n}</span></a></article>')
         st += f'<button type="button" aria-label="{n}" aria-pressed="{"true" if k == 0 else "false"}"><i></i></button>'
-    return f'''<section id="services" data-clip="{c["sh"]}" class="sv on-ink"><div class="sv-ph" id="sv-ph" aria-hidden="true">{ph}</div>
+    return f'''<section id="services" data-clip="{c["sh"]}" class="sv on-ink"><div class="pn"><div class="stg"><div class="sv-ph" id="sv-ph" aria-hidden="true">{ph}</div>
  <div class="wrap"><div class="sv-h"><h2>{c["sh"]}</h2><p>{t["hint"]}</p></div>
   <div class="sv-l" id="sv-l">{art}</div></div>
  <div class="sv-c" id="sv-c"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d=""/></svg>
   <div role="group" aria-label="{t["list"]}">{st}</div><span class="sv-d" aria-hidden="true"></span></div>
-</section>'''
+</div></div></section>'''
 
 def formats_block(l):
     c = C[l]; t = RF[l]
     b = "".join(f'<button type="button" data-f="{k}" aria-pressed="{"true" if k == "916" else "false"}"><span class="pf-ic" aria-hidden="true"><i class="i{k}"></i></span><b class="ltr">{a}</b><span>{w}</span></button>' for k, a, w, r in t["formats"])
     r = "".join(f'<p data-f="{k}"{" class=on" if k == "916" else ""}>{x}</p>' for k, a, w, x in t["formats"])
-    return f'''<section id="formats" data-clip="{c["fclip"]}" class="pf on-ink"><div class="wrap pf-g" id="pf" data-f="916">
+    return f'''<section id="formats" data-clip="{c["fclip"]}" class="pf on-ink"><div class="pn"><div class="stg"><div class="wrap pf-g" id="pf" data-f="916">
  <div class="pf-t"><h2>{t["fh"]}</h2><p>{t["fp"]}</p><div class="pf-b" role="group" aria-label="{t["group"]}">{b}</div></div>
  <div class="pf-v"><div class="pf-st"><img src="/assets/home/hero-1.webp" alt="{t["alt"]}" width="1280" height="720" loading="lazy" data-v="/assets/home/hero-1.mp4">
-   <div class="pf-crop" id="pf-crop" role="slider" tabindex="0" aria-label="{t["pos"]}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="45"><i class="pf-dot"></i><i class="pf-safe"></i><span class="pf-drag" aria-hidden="true">{t["drag"]}</span></div></div>
+   <div class="pf-crop" id="pf-crop" role="slider" tabindex="0" aria-label="{t["pos"]}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="45"><i class="pf-safe"></i><span class="pf-drag" aria-hidden="true">{t["drag"]}</span></div></div>
   <div class="pf-r" aria-live="polite">{r}</div></div>
-</div></section>'''
+</div></div></div></section>'''
 
 def process_block(l):
-    c = C[l]
+    c = C[l]; unit = {"ar": "ساعة", "en": "hours"}[l]
+    stats = "".join(f'<li class="reveal"><b>{n[:-1] + f"<small>{unit}</small>" if n.endswith("h") else n}</b><span>{t}</span></li>' for n, t in c["stats"])
     li = "".join(f'<li{" class=on" if k == 0 else ""}><h3><button type="button" aria-expanded="{"true" if k == 0 else "false"}" aria-controls="pr-{k}">{a}</button></h3>'
                  f'<div class="pr-b" id="pr-{k}"><div><p>{b}</p><p class="pr-g"><b>{c["gets_label"]}</b>{g}</p></div></div></li>' for k, ((a, b), g) in enumerate(zip(c["steps"], c["gets"])))
-    return f'''<section id="process" data-clip="{c["pr"]}" class="pr"><div class="wrap">
+    return f'''<section id="process" data-clip="{c["pr"]}" class="pr"><div class="pn"><div class="stg"><div class="wrap">
  <div class="hd"><div><h2>{c["pr_h"]}</h2><p>{c["pr_p"]}</p></div></div>
  <div class="pr-r" id="pr-r" aria-hidden="true"><i></i></div>
  <ol class="pr-l" id="pr">{li}</ol>
-</div></section>'''
+</div></div></div>
+ <div class="wrap wy-n"><h2>{c["nums"]}</h2><ul>{stats}</ul></div>
+</section>'''
 
 def contact_block(l):
     c = C[l]; v = c["vf"]
@@ -716,10 +718,9 @@ PROJECTS = [
                           note="A camp in the desert, with low houses and dirt roads. The clothing reached 795 children aged one to fifteen. We filmed the camp from the air, then came down to the ground where parents and children were on their way home.")),
          ]),
 ]
-SLOTS = 8   # the index screen always shows this many cards; empty slots read "coming soon"
 
 PJ = {
-"ar": dict(t="المشاريع | آسكون كرييتف", d="مشاريع آسكون كرييتف: توثيق وإنتاج مرئي وتصوير، معروضة كشاشة كاميرا وغرفة مونتاج.",
+"ar": dict(t="المشاريع | آسكون كرييتف", d="مشاريع آسكون كرييتف: توثيق وإنتاج مرئي وتصوير من الميدان في سوريا، مكاناً بعد مكان.",
            h="المشاريع", folder="100ASKON", by_project="حسب المشاريع", by_client="حسب الجهات", all="الكل",
            back="رجوع", soon="قريباً", disp="DISP", wheel="عجلة التحكم", open="فتح", count_cov="{n} تغطيات", one_cov="تغطية واحدة",
            count_proj="{n} مشاريع", one_proj="مشروع واحد", up="أعلى", down="أسفل", left="يسار", right="يمين",
@@ -728,7 +729,7 @@ PJ = {
            index="المشاريع", scene="مشهد", project="المشروع", place="المكان", client="الجهة", date="التاريخ",
            note="ملاحظة المخرج", yours="مشروعك", stills="لقطات من التغطية", tracks="التغطيات",
            keys="بين التغطيات", keys2="بين لقطات التغطية", keys3="أو كالمونتير:", jkl="رجوع · إيقاف · تقديم", shot="لقطة", yt="شاهد الفيلم كاملاً على يوتيوب", yt_new="(يفتح في نافذة جديدة)"),
-"en": dict(t="Projects | Askon Creative Agency", d="Projects by Askon Creative: documentation, video production and photography, shown as a camera screen and an edit suite.",
+"en": dict(t="Projects | Askon Creative Agency", d="Projects by Askon Creative: documentation, video production and photography from the field in Syria, place by place.",
            h="Projects", folder="100ASKON", by_project="By project", by_client="By client", all="All",
            back="Back", soon="Coming soon", disp="DISP", wheel="Control wheel", open="Open", count_cov="{n} coverages", one_cov="1 coverage",
            count_proj="{n} projects", one_proj="1 project", up="Up", down="Down", left="Left", right="Right",
@@ -748,75 +749,48 @@ def proj_count(n, l):
     p = PJ[l]; return p["one_proj"] if n == 1 else p["count_proj"].format(n=n)
 def place_line(c, l): return f'{c[l]["place"]}، {c[l]["region"]}' if l == "ar" else f'{c[l]["place"]}, {c[l]["region"]}'
 
-def card_project(p, i, l, pre):
-    c0 = p["coverages"][0]; n = len(p["coverages"]); b = f'/assets/work/{c0["slug"]}/'
-    places = " · ".join(c[l]["place"] for c in p["coverages"])
-    info = " · ".join([p[l]["title"], places, latest(p)[:4], cov_count(n, l), kind_label(p["kind"], l), CLIENTS[p["client"]][l]])
-    loop = f'{b}{c0["loop"]}' if c0.get("loop") else ""
-    return (f'<a class="card{" folder" if n > 1 else ""}" href="{pre}/projects/{p["slug"]}.html" data-client="{p["client"]}" data-kind="{p["kind"]}" '
-            f'data-info="{esc(info)}" data-loop="{loop}">'
-            f'<span class="thumb"><img src="{b}{c0["stills"][1 if len(c0["stills"]) > 1 else 0]}-t.webp" alt="" width="320" height="180">'
-            f'<span class="fno ltr">ASK-{i:04d}</span>{"<span class=play aria-hidden=true></span>" if loop else ""}'
-            f'{f"<span class=stackn>{n}</span>" if n > 1 else ""}</span>'
-            f'<span class="meta"><b>{p[l]["title"]}</b><span>{cov_count(n, l) if n > 1 else place_line(c0, l)}</span></span></a>')
-
-def card_client(key, l):
-    ps = [p for p in sorted_projects() if p["client"] == key]; c0 = ps[0]["coverages"][0]
-    ncov = sum(len(p["coverages"]) for p in ps)
-    info = " · ".join([CLIENTS[key][l], proj_count(len(ps), l), cov_count(ncov, l)])
-    return (f'<button type="button" class="card client" data-client-open="{key}" data-info="{esc(info)}">'
-            f'<span class="thumb"><img src="/assets/work/{c0["slug"]}/{c0["stills"][2 if len(c0["stills"]) > 2 else 0]}-t.webp" alt="" width="320" height="180">'
-            f'<span class="fno">◉</span></span>'
-            f'<span class="meta"><b>{CLIENTS[key][l]}</b><span>{proj_count(len(ps), l)} · {cov_count(ncov, l)}</span></span></button>')
-
-def soon_cards(n, l):
-    return "".join(f'<span class="card soon" aria-hidden="true"><span class="thumb"><span class="fno">—</span></span>'
-                   f'<span class="meta"><b>{PJ[l]["soon"]}</b><span>&nbsp;</span></span></span>' for _ in range(max(0, n)))
+# Where each coverage sits on the projects page, in % of the field (left, top). A loose geography, not a map: nudged so names never touch.
+SPOTS = {"kanaf-idlib": (27, 13), "kanaf-busra": (36, 95), "kanaf-latakia": (15, 28), "kanaf-sweida": (54, 83), "kanaf-musayfira": (17, 83),
+         "kanaf-andan": (47, 3), "kanaf-deir-asafir": (33, 63), "kiswa-deir-ez-zor": (88, 28), "kiswa-aleppo": (50, 4), "kiswa-daraa": (24, 88),
+         "kiswa-idlib": (33, 15), "kiswa-latakia": (14, 30), "kiswa-rif-dimashq": (47, 61)}
+PM = {"ar": dict(open="افتح المشروع", next="المكان التالي", places="أماكن التصوير", tabs="المشاريع", go="افتح المشروع"),
+      "en": dict(open="Open the project", next="Next place", places="Places we filmed", tabs="Projects", go="Open the project")}
 
 def projects_index(l):
-    c = C[l]; p = PJ[l]; ar = l == "ar"; pre = "/ar" if ar else ""
-    ps = sorted_projects()
-    cards = "".join(card_project(pr, i + 1, l, pre) for i, pr in enumerate(ps)) + soon_cards(SLOTS - len(ps), l)
-    ckeys = list(dict.fromkeys(pr["client"] for pr in ps))
-    ccards = "".join(card_client(k, l) for k in ckeys) + soon_cards(SLOTS - len(ckeys), l)
-    kinds = f'<button type="button" class="on" data-kind="all" aria-pressed="true">{p["all"]}</button>' + "".join(
-        f'<button type="button" data-kind="{k}" aria-pressed="false">{a if ar else e}</button>' for k, a, e in KINDS)
-    names = json.dumps({k: v[l] for k, v in CLIENTS.items()}, ensure_ascii=False)
-    first_info = ps[0] and esc(" · ".join([ps[0][l]["title"], latest(ps[0])[:4], cov_count(len(ps[0]["coverages"]), l)]))
-    return head(l, p["t"], p["d"], "/projects.html", "/ar/projects.html") + f'''<body class="page-suite page-index">
+    c = C[l]; p = PJ[l]; pm = PM[l]; ar = l == "ar"; pre = "/ar" if ar else ""
+    tabs = ph = tx = fields = ""; k = 0
+    for g, pr in enumerate(PROJECTS):
+        n = len(pr["coverages"]); url = f'{pre}/projects/{pr["slug"]}.html'
+        tabs += f'<button type="button" data-k="{k}" aria-pressed="{"true" if g == 0 else "false"}">{pr[l]["title"]}</button>'
+        pts = ""
+        for cv in pr["coverages"]:
+            x, y = SPOTS[cv["slug"]]; on = " on" if k == 0 else ""
+            ph += f'<img class="{on.strip()}" {"src" if k == 0 else "data-src"}="/assets/home/{cv["slug"]}.webp" alt="" width="1280" height="720">'
+            note = re.split(r"(?<=[.؟?])\s", cv[l]["note"])[0]
+            tx += (f'<article class="pm-a{on}" data-g="{g}"><h2>{cv[l]["place"]}</h2><p class="pm-r">{cv[l]["region"]}</p><p class="pm-n">{note}</p>'
+                   f'<p class="pm-c">{pr[l]["title"]} <span aria-hidden="true">·</span> {cov_count(n, l)} <span aria-hidden="true">·</span> {CLIENTS[pr["client"]][l]}</p>'
+                   f'<a class="btn" href="{url}">{pm["open"]}<span class="sr-only">: {pr[l]["title"]}</span></a><button type="button" class="btn ghost pm-next">{pm["next"]}</button></article>')
+            pts += f'<button type="button" data-k="{k}" data-x="{x}" data-y="{y}" aria-pressed="{"true" if k == 0 else "false"}"><i></i><span>{cv[l]["place"]}</span></button>'
+            k += 1
+        fields += f'<div class="pm-f{" on" if g == 0 else ""}" data-g="{g}" role="group" aria-label="{pm["places"]}: {pr[l]["title"]}">{pts}</div>'
+    h = head(l, p["t"], p["d"], "/projects.html", "/ar/projects.html").replace("</head>", f'<link rel="stylesheet" href="{ver("projects.css")}">\n</head>', 1)
+    return h + f'''<body class="page-map">
 <a class="skip" href="#main">{c["skip"]}</a>
 {header(l, "/projects.html", "/ar/projects.html")}
-<main id="main" class="playback" data-skip="{p["skip"]}">
- <div class="wrap">
-  <div class="cam">
-   <div class="lcd" id="lcd">
-    <div class="status">
-     <div class="st-l"><span class="pb" aria-hidden="true"></span><h1 class="path"><span class="ltr">{p["folder"]}</span><span id="crumb" hidden> › <b></b></span></h1>
-      <button type="button" class="crumb-back" id="crumb-back" hidden>{p["back"]}</button></div>
-     <div class="st-c ltr" id="counter">1/{len(ps)}</div>
-     <div class="st-r ltr"><span>SD 1</span><span class="clock" id="clock">--:--</span><span class="batt" aria-hidden="true"><i></i></span></div>
-    </div>
-    <div class="modes">
-     <div class="views" role="group"><button type="button" class="on" data-view="projects" aria-pressed="true">▦ {p["by_project"]}</button><button type="button" data-view="clients" aria-pressed="false">◉ {p["by_client"]}</button></div>
-     <div class="kinds" id="kinds" role="group">{kinds}</div>
-    </div>
-    <div class="grid" id="grid-projects">{cards}</div>
-    <div class="grid" id="grid-clients" hidden>{ccards}</div>
-    <div class="infobar"><span class="dot" aria-hidden="true"></span><span id="info" aria-live="polite">{first_info}</span><button type="button" class="disp" id="disp" aria-pressed="false">{p["disp"]}</button></div>
-   </div>
-   <div class="wheel" role="group" aria-label="{p["wheel"]}">
-    <button type="button" class="w-up" data-move="up" aria-label="{p["up"]}"></button>
-    <button type="button" class="w-right" data-move="right" aria-label="{p["right"]}"></button>
-    <button type="button" class="w-down" data-move="down" aria-label="{p["down"]}"></button>
-    <button type="button" class="w-left" data-move="left" aria-label="{p["left"]}"></button>
-    <button type="button" class="w-ok" data-move="ok" aria-label="{p["open"]}"></button>
-   </div>
+<main id="main" class="pm on-ink">
+ <div class="pn"><div class="stg" id="pm">
+  <div class="pm-ph" id="pm-ph" aria-hidden="true">{ph}<div class="pm-iris" id="pm-iris"><img alt=""></div></div>
+  <div class="wrap">
+   <h1 class="sr-only">{p["h"]}</h1>
+   <div class="pm-tabs" role="group" aria-label="{pm["tabs"]}">{tabs}</div>
+   <div class="pm-t" id="pm-t">{tx}</div>
   </div>
-  <p class="keys">{p["hint"]}</p>
- </div>
- <script type="application/json" id="clients-data">{names}</script>
+  <div class="pm-map" id="pm-map">{fields}<button type="button" class="pm-dot" id="pm-dot" aria-label="{pm["go"]}"></button></div>
+ </div></div>
 </main>
+{footer(l)}
 <script src="{ver("main.js")}" defer></script>
+<script src="{ver("projects.js")}" defer></script>
 </body>
 </html>
 '''
@@ -830,7 +804,7 @@ def project_page(pr, l):
     c = C[l]; p = PJ[l]; ar = l == "ar"; pre = "/ar" if ar else ""
     num = sorted_projects().index(pr) + 1
     covs = pr["coverages"]; c0 = covs[0]; f = c0[l]; base = f'/assets/work/{c0["slug"]}/'
-    client = CLIENTS[pr["client"]][l]; client_href = f'{pre}/projects.html?client={pr["client"]}'
+    client = CLIENTS[pr["client"]][l]; client_href = f'{pre}/projects.html'
     strip = "".join(f'<button type="button"{ON if i == 0 else ""} aria-label="{p["shot"]} {i+1}">'
                     f'<img src="{base}{s}-t.webp" alt="" width="160" height="90" loading="lazy"></button>' for i, s in enumerate(c0["stills"]))
     lanes = ""
@@ -849,7 +823,7 @@ def project_page(pr, l):
     title = pr[l]["title"]
     en_path, ar_path = f'/projects/{pr["slug"]}.html', f'/ar/projects/{pr["slug"]}.html'
     return head(l, f'{title} | {c["name"]}', f'{title}: {", ".join(cv[l]["place"] for cv in covs)}. {c0[l]["note"]}', en_path, ar_path,
-                og=f'/assets/work/{pr["slug"]}-og.jpg', og_alt=f'{title}, {c0[l]["place"]}') + f'''<body class="page-suite">
+                og=f'/assets/work/{pr["slug"]}-og.jpg', og_alt=f'{title}, {c0[l]["place"]}').replace("</head>", f'<link rel="stylesheet" href="{ver("projects.css")}">\n<script src="{ver("enter.js")}"></script>\n</head>', 1) + f'''<body class="page-suite">
 <a class="skip" href="#main">{c["skip"]}</a>
 {header(l, en_path, ar_path)}
 <main id="main" class="suite">

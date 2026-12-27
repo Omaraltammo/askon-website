@@ -1,33 +1,6 @@
 "use strict";
 /* Home page scenes. One idea runs through all of them: the fuchsia record dot is the thing you touch.
    Motion follows the visitor's scroll or finger and never takes the scroll over. main.js is loaded first. */
-var ASKON = (function () {
-  var de = document.documentElement, reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var small = window.matchMedia && matchMedia("(max-width: 900px)").matches, net = navigator.connection || {};
-  return {
-    rtl: de.dir === "rtl", reduce: reduce,
-    video: !reduce && !small && !net.saveData && !/2g|3g/.test(net.effectiveType || ""),      // phones and slow lines keep the still photos
-    all: function (s, r) { return [].slice.call((r || document).querySelectorAll(s)); },
-    clamp: function (x, a, b) { return Math.max(a, Math.min(b, x)); },
-    src: function (img) { var d = img && img.getAttribute("data-src"); if (d) { img.src = d; img.removeAttribute("data-src"); } },
-    press: function (list, i) { list.forEach(function (b, k) { b.setAttribute("aria-pressed", k === i ? "true" : "false"); }); },
-    see: function (el, fn, opt) {      // fn(true / false) when el enters / leaves the screen
-      if (!("IntersectionObserver" in window)) { fn(true); return; }
-      new IntersectionObserver(function (es) { fn(es[es.length - 1].isIntersecting); }, opt || {}).observe(el);
-    },
-    swipe: function (el, fn) {         // sideways swipe only: up and down stays with the page (touch-action: pan-y)
-      var x = 0, y = 0, id = null;
-      el.addEventListener("pointerdown", function (e) { if (e.pointerType !== "mouse") { id = e.pointerId; x = e.clientX; y = e.clientY; } });
-      el.addEventListener("pointerup", function (e) {
-        if (e.pointerId !== id) return; id = null; var dx = e.clientX - x, dy = e.clientY - y;
-        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.4) { el._sw = Date.now(); fn((dx < 0 ? 1 : -1) * (ASKON.rtl ? -1 : 1)); }
-      });
-      el.addEventListener("pointercancel", function () { id = null; });
-      el.addEventListener("click", function (e) { if (Date.now() - (el._sw || 0) < 350) { e.preventDefault(); e.stopPropagation(); } }, true);
-    }
-  };
-})();
-
 /* 1. Hero: the dot after the question is the button. It cuts to the next shot, like an edit */
 (function () {
   var A = ASKON, box = document.getElementById("hx"); if (!box) return;
@@ -52,7 +25,7 @@ var ASKON = (function () {
     if (!A.reduce) { var f = document.createElement("i"); f.className = "hx-cut"; box.appendChild(f); setTimeout(function () { f.remove(); }, 320); }
     play(k);
   }
-  document.getElementById("hx-dot").addEventListener("click", function () { auto = false; go((cur + 1) % shots.length); });
+  document.getElementById("hx-dot").addEventListener("click", function () { A.ring(this); auto = false; go((cur + 1) % shots.length); });
   th.forEach(function (b, k) { b.addEventListener("click", function () { auto = false; go(k); }); });
   A.swipe(box.parentNode, function (d) { auto = false; go((cur + d + shots.length) % shots.length); });
   A.see(box, function (on) { seen = on; var v = vids[cur]; if (v && !v.ended) { if (on) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } else v.pause(); } });
@@ -63,7 +36,7 @@ var ASKON = (function () {
 /* 2. Why we ask: a tangled line straightens, then bends into a question mark, exactly as far as the page is scrolled */
 (function () {
   var A = ASKON, pin = document.getElementById("wy"); if (!pin || A.reduce) return;
-  var path = document.getElementById("wy-p"), dot = document.getElementById("wy-d"), beats = A.all(".wy-b", pin), N = 140, cur = -1, want = 0, now = -1, raf = 0, near = false;
+  var path = document.getElementById("wy-p"), dot = document.getElementById("wy-d"), beats = A.all(".wy-b", pin), N = 140, WY = document.documentElement.classList.contains("dotted") ? 0.66 : 1, cur = -1, want = 0, now = -1, raf = 0, near = false;
   pin.classList.add("live");
   function ez(x) { x = A.clamp(x, 0, 1); return x * x * (3 - 2 * x); }
   function tangle(u) { return [900 - 520 * u + 170 * Math.sin(u * 15), 400 + 115 * Math.sin(u * 21 + 0.6) * Math.sin(Math.PI * u) + 40 * Math.cos(u * 9)]; }
@@ -82,7 +55,7 @@ var ASKON = (function () {
     var k = t < 0.26 ? 0 : t < 0.6 ? 1 : 2;
     if (k !== cur) { cur = k; beats.forEach(function (e, i) { e.classList.toggle("on", i === k); }); }
   }
-  function aim() { var r = pin.getBoundingClientRect(), room = r.height - pin.firstElementChild.offsetHeight; want = A.clamp((73 - r.top) / Math.max(1, room), 0, 1); if (near && !raf) raf = requestAnimationFrame(step); }
+  function aim() { var r = pin.getBoundingClientRect(), room = r.height - pin.firstElementChild.offsetHeight; want = A.clamp((73 - r.top) / Math.max(1, room) / WY, 0, 1); if (near && !raf) raf = requestAnimationFrame(step); }
   function step() {
     raf = 0; if (now < 0) now = want;
     now += (want - now) * 0.18; if (Math.abs(want - now) < 0.0015) now = want;
@@ -96,7 +69,7 @@ var ASKON = (function () {
 (function () {
   var A = ASKON;
   A.all("#wk .wk-p").forEach(function (p, pi, panels) {
-    var imgs = A.all(".wk-i", p), th = A.all(".wk-th button", p), place = p.querySelector(".wk-place"), head = p.querySelector(".wk-head"), n = imgs.length, cur = 0;
+    var imgs = A.all(".wk-i", p), th = A.all(".wk-th button", p), place = p.querySelector(".wk-place"), head = p.querySelector(".wk-head"), n = imgs.length, cur = Math.max(0, imgs.findIndex(function (i) { return i.classList.contains("on"); }));
     function show(k) {
       if (k === cur) return; cur = k; A.src(imgs[k]);
       imgs.forEach(function (im, i) { im.classList.toggle("on", i === k); }); A.press(th, k); place.textContent = th[k].getAttribute("aria-label"); at((k + 0.5) / n);
@@ -104,7 +77,7 @@ var ASKON = (function () {
     function at(u) { head.style[A.rtl ? "right" : "left"] = (u * 100).toFixed(2) + "%"; }
     function open() { if (p.classList.contains("on")) return; panels.forEach(function (q) { q.classList.toggle("on", q === p); }); }
     function load() { imgs.forEach(A.src); }
-    at(0.5 / n);
+    at((cur + 0.5) / n);
     p.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") { open(); load(); } });
     p.addEventListener("focusin", function () { open(); load(); });
     p.addEventListener("pointermove", function (e) {
@@ -117,47 +90,53 @@ var ASKON = (function () {
   });
 })();
 
-/* 4. What we make: one curve, seven stops, one dot */
+/* 4. What we make: one curve, seven stops, one dot. The scroll carries it from stop to stop; a hand can take it over */
 (function () {
   var A = ASKON, box = document.getElementById("sv-c"); if (!box) return;
-  var sec = document.getElementById("services"), st = A.all("button", box), arts = A.all("#sv-l .sv-a"), ph = A.all("#sv-ph img"), dot = box.querySelector(".sv-d"), n = st.length, cur = 0, drag = false, d = "";
+  var sec = document.getElementById("services"), st = A.all("button", box), arts = A.all("#sv-l .sv-a"), ph = A.all("#sv-ph img"), dot = box.querySelector(".sv-d"), n = st.length, cur = 0, drag = false, d = "", pin;
   function X(u) { return A.rtl ? 94 - 88 * u : 6 + 88 * u; }
   function Y(u) { return 88 - 76 * (u - 0.1 * Math.sin(2 * Math.PI * u)) * u; }
   function put(el, u) { el.style.left = X(u) + "%"; el.style.top = Y(u) + "%"; }
   function light(u) { ph[cur].style.filter = "brightness(" + (0.86 + 0.24 * u).toFixed(2) + ") contrast(" + (1.12 - 0.1 * u).toFixed(2) + ")"; }
   function show(k) {
-    if (k !== cur) { cur = k; A.src(ph[k]); A.src(ph[k + 1]); A.src(ph[k - 1]);
-      ph.forEach(function (e, i) { e.classList.toggle("on", i === k); }); arts.forEach(function (e, i) { e.classList.toggle("on", i === k); }); A.press(st, k); }
+    if (k === cur) return; cur = k; A.src(ph[k]); A.src(ph[k + 1]); A.src(ph[k - 1]);
+    ph.forEach(function (e, i) { e.classList.toggle("on", i === k); }); arts.forEach(function (e, i) { e.classList.toggle("on", i === k); }); A.press(st, k);
   }
-  function go(k) { k = A.clamp(k, 0, n - 1); show(k); put(dot, k / (n - 1)); light(k / (n - 1)); }
+  function at(u) { put(dot, u); show(Math.round(u * (n - 1))); light(u); }
+  function go(k) { k = A.clamp(k, 0, n - 1); if (pin.on) pin.to(k / (n - 1)); else at(k / (n - 1)); }
   for (var i = 0; i <= 60; i++) d += (i ? "L" : "M") + X(i / 60).toFixed(2) + " " + Y(i / 60).toFixed(2);
   box.querySelector("path").setAttribute("d", d);
   st.forEach(function (b, k) { put(b, k / (n - 1)); b.addEventListener("click", function () { go(k); }); });
-  function move(e) { var r = box.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 100, u = A.clamp((A.rtl ? 94 - x : x - 6) / 88, 0, 1); put(dot, u); show(Math.round(u * (n - 1))); light(u); }
+  pin = A.pin(sec, 1.5, function (p) {      // it rests a moment at every stop
+    if (drag) return; var v = p * (n - 1), k = Math.min(n - 2, Math.floor(v)), f = A.ez((v - k - 0.22) / 0.56); at((k + f) / (n - 1));
+  }, function (on) { box.classList.toggle("byscroll", on); });
+  function move(e) { var r = box.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 100; at(A.clamp((A.rtl ? 94 - x : x - 6) / 88, 0, 1)); }
   dot.addEventListener("pointerdown", function (e) { drag = true; dot.setPointerCapture(e.pointerId); box.classList.add("drag"); e.preventDefault(); });
   dot.addEventListener("pointermove", function (e) { if (drag) move(e); });
-  function up() { if (!drag) return; drag = false; box.classList.remove("drag"); go(cur); }
+  function up() { if (!drag) return; drag = false; box.classList.remove("drag"); A.ring(dot); at(cur / (n - 1)); if (pin.on) pin.to(cur / (n - 1), true); }
   dot.addEventListener("pointerup", up); dot.addEventListener("pointercancel", up);
   box.addEventListener("keydown", function (e) {
     var s = e.key === "ArrowLeft" ? (A.rtl ? 1 : -1) : e.key === "ArrowRight" ? (A.rtl ? -1 : 1) : 0; if (!s) return;
-    e.preventDefault(); go(cur + s); st[cur].focus();
+    e.preventDefault(); var k = A.clamp(cur + s, 0, n - 1); go(k); st[k].focus({ preventScroll: true });
   });
   A.swipe(sec.querySelector(".wrap"), function (s) { go(cur + s); });
   A.see(sec, function (on) { if (on) A.src(ph[1]); }, { rootMargin: "300px 0px" });
-  go(0);
+  at(0);
 })();
 
-/* 5. Every platform: the same shot, and a frame you can move */
+/* 5. Every platform: the dot has become the frame. The scroll changes its shape; a hand moves it over the shot */
 (function () {
   var A = ASKON, root = document.getElementById("pf"); if (!root) return;
   var W = { "169": 1, "916": 0.3164, "11": 0.5625, tv: 1 }, btn = A.all(".pf-b button", root), rules = A.all(".pf-r p", root), crop = document.getElementById("pf-crop"), img = root.querySelector(".pf-st img");
-  var k = 1, c = 0.45, drag = null, vid = null;
+  var k = 0, c = 0.45, drag = null, vid = null, pin;
   function w() { return W[btn[k].getAttribute("data-f")]; }
   function draw() {
     var ww = w(), l = A.clamp(c - ww / 2, 0, 1 - ww);
     crop.style.width = ww * 100 + "%"; crop.style.left = l * 100 + "%"; crop.setAttribute("aria-valuenow", ww === 1 ? 50 : Math.round(l / (1 - ww) * 100));
   }
-  btn.forEach(function (b, i) { b.addEventListener("click", function () { k = i; root.setAttribute("data-f", b.getAttribute("data-f")); A.press(btn, i); rules.forEach(function (r, j) { r.classList.toggle("on", j === i); }); draw(); }); });
+  function set(i) { if (i === k) return; k = i; root.setAttribute("data-f", btn[i].getAttribute("data-f")); A.press(btn, i); rules.forEach(function (r, j) { r.classList.toggle("on", j === i); }); draw(); }
+  btn.forEach(function (b, i) { b.addEventListener("click", function () { if (pin.on) pin.to((i + 0.5) / btn.length); else set(i); }); });
+  pin = A.pin(document.getElementById("formats"), 1, function (p) { set(Math.min(btn.length - 1, Math.floor(p * btn.length))); });
   crop.addEventListener("pointerdown", function (e) { if (w() === 1) return; crop.setPointerCapture(e.pointerId); var ww = w(); c = A.clamp(c, ww / 2, 1 - ww / 2); drag = { x: e.clientX, c: c, r: crop.parentNode.clientWidth }; root.classList.add("drag", "used"); });
   crop.addEventListener("pointermove", function (e) { if (!drag) return; var ww = w(); c = A.clamp(drag.c + (e.clientX - drag.x) / drag.r, ww / 2, 1 - ww / 2); draw(); });
   function up() { drag = null; root.classList.remove("drag"); }
@@ -170,20 +149,24 @@ var ASKON = (function () {
   draw();
 })();
 
-/* 6. How we work: five clips on a ruler, one playhead */
+/* 6. How we work: five clips on a ruler. The dot is the playhead */
 (function () {
   var A = ASKON, list = document.getElementById("pr"); if (!list) return;
-  var li = [].slice.call(list.children), rul = document.getElementById("pr-r"), head = rul.querySelector("i"), side = A.rtl ? "right" : "left", n = li.length, G = 2.9, drag = false, cur = 0;
+  var li = [].slice.call(list.children), rul = document.getElementById("pr-r"), head = rul.querySelector("i"), side = A.rtl ? "right" : "left", n = li.length, G = 2.9, drag = false, cur = 0, pin;
   function at(u) { head.style[side] = (u * 100).toFixed(2) + "%"; }
   function show(k) { if (k === cur) return; cur = k; li.forEach(function (e, i) { e.classList.toggle("on", i === k); e.querySelector("button").setAttribute("aria-expanded", i === k ? "true" : "false"); }); }
   function rest() { at((cur + G / 2) / (n - 1 + G)); }
-  li.forEach(function (e, k) { e.addEventListener("click", function () { show(k); rest(); }); });
-  function move(e) { var r = rul.getBoundingClientRect(), u = A.clamp((A.rtl ? r.right - e.clientX : e.clientX - r.left) / r.width, 0, 0.9999); at(u); show(Math.floor(u * n)); }
+  li.forEach(function (e, k) { e.addEventListener("click", function () { if (pin.on) pin.to((k + 0.5) / n); else { show(k); rest(); } }); });
+  pin = A.pin(document.getElementById("process"), 1.2, function (p) {      // the head glides over the open clip while the scroll moves on
+    if (drag) return; var v = Math.min(n - 0.001, p * n), k = Math.floor(v), tot = n - 1 + G; show(k); at(A.small() ? (0.03 + 0.94 * v / n) : (k + G * (0.12 + 0.76 * (v - k))) / tot);
+  }, function (on) { rul.classList.toggle("byscroll", on); if (!on) rest(); });
+  function where(e) { var r = rul.getBoundingClientRect(); return A.clamp((A.rtl ? r.right - e.clientX : e.clientX - r.left) / r.width, 0, 0.9999); }
+  function move(e) { var u = where(e); at(u); show(Math.floor(u * n)); }
   rul.addEventListener("pointerdown", function (e) { drag = true; rul.setPointerCapture(e.pointerId); rul.classList.add("drag"); move(e); e.preventDefault(); });
   rul.addEventListener("pointermove", function (e) { if (drag) move(e); });
-  function up() { if (!drag) return; drag = false; rul.classList.remove("drag"); rest(); }
+  function up() { if (!drag) return; drag = false; rul.classList.remove("drag"); A.ring(head); if (pin.on) pin.to((cur + 0.5) / n, true); else rest(); }
   rul.addEventListener("pointerup", up); rul.addEventListener("pointercancel", up);
-  rest();
+  if (!pin.on) rest();
 })();
 
 /* 7. Contact: the question becomes the subtitle of the scene, and the dot becomes the send button.
@@ -480,7 +463,9 @@ var ASKON = (function () {
 
   /* ---- clock: plays when on screen, pauses on hover or when zoomed into a frame ---- */
   var t = 0, playing = false, lastNow = 0, visible = false, hover = false, raf = 0;
-  function want() { return visible && !hover && !focus && !reduce; }
+  root._hold = ASKON.dotted;      // wait for the dot to land in the logo (last frame), then begin
+  root._go = function () { root._hold = false; kick(); };
+  function want() { return visible && !hover && !focus && !reduce && !root._hold; }
   function tick(now) {
     raf = 0;
     var dt = Math.min(0.1, (now - lastNow) / 1000); lastNow = now;
@@ -526,8 +511,95 @@ var ASKON = (function () {
     render(t);
   }, 150); });
   if (reduce) { t = OVER + 0.5; render(t); return; }
-  t = L.cols > 1 ? OVER + 0.3 : FRAME_AT[1] - 2; render(t);            // the board (on a phone, its first frame) is already drawn when the visitor arrives; after a moment the session starts again
+  t = root._hold ? OVER - 1.65 : L.cols > 1 ? OVER + 0.3 : FRAME_AT[1] - 2; render(t);            // the board (on a phone, its first frame) is already drawn when the visitor arrives; after a moment the session starts again
   if ("IntersectionObserver" in window) {
     new IntersectionObserver(function (es) { visible = es[0].isIntersecting; kick(); }, { threshold: 0.35 }).observe(view);
   } else { visible = true; kick(); }
+})();
+
+/* The travelling dot. Every scene has its own dot (a button, a handle, a playhead, a frame): that is the one a visitor touches.
+   Between two scenes the scene's dot is hidden and this one flies from where it was to where the next one is, exactly as far as the
+   page is scrolled. The question mark's dot grows into a window on our footage, and the window lands on the first project card. */
+(function () {
+  var A = ASKON, de = document.documentElement; if (!A.dotted) return;
+  function $(s) { return document.querySelector(s); }
+  var IRIS = "/assets/home/kanaf-busra.webp";
+  var el = document.createElement("div"), win = document.createElement("img"), body = document.createElement("i");
+  el.className = "tdot"; el.setAttribute("aria-hidden", "true"); win.alt = ""; el.appendChild(body); el.appendChild(win); document.body.appendChild(el);
+  var hero = $("#hx-dot"), wy = $("#wy"), wd = $("#wy-d"), work = $("#work"), card = $(".wk-p"), sv = $("#services"), sd = $(".sv-d"), pf = $("#formats"), crop = $("#pf-crop"),
+    pr = $("#process"), ph = $("#pr-r i"), ab = $("#about"), board = $("#cv"), lo = $(".cv-last .lg-o"), rec = $(".cv-rec .dot"), ct = $("#contact"), cb = $(".ct-b i");
+  function box(e, size) { var r = e.getBoundingClientRect(), s = size || Math.max(r.width, r.height); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: s, h: s, r: s / 2 }; }
+  function panel() {      // the project card the visitor is looking at
+    var P = A.all(".wk-p"), b = P[0], m = 1e9; if (!A.small()) return $(".wk-p.on") || b;
+    P.forEach(function (p) { var r = p.getBoundingClientRect(), d = Math.abs(r.top + r.height / 2 - innerHeight / 2); if (d < m) { m = d; b = p; } }); return b;
+  }
+  function here() { var p = panel(); if (!p.classList.contains("here")) A.all(".wk-p").forEach(function (q) { q.classList.toggle("here", q === p); }); return p; }
+  var N = [
+    { on: hero, at: function () { return box(hero); } },
+    { on: wd, at: function () { return box(wd); } },
+    { at: function () { var h = A.stage(); return { x: innerWidth / 2, y: A.hd() + h / 2, w: innerWidth, h: h, r: 0 }; } },
+    { on: work, at: function () { var p = here(), s = A.small() ? p.querySelector(".wk-th [aria-pressed=true]") : null;
+      if (s) return box(s, 18); var r = p.querySelector(".wk-head").getBoundingClientRect(); return { x: r.left + 1, y: r.top + 13, w: 26, h: 26, r: 13 }; } },
+    { on: sd, at: function () { return box(sd, 40); } },
+    { on: crop, frame: true, at: function () { var r = crop.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height, r: 14 }; } },
+    { on: ph, at: function () { var r = ph.getBoundingClientRect(); return { x: r.left + 1.5, y: r.top + 1.5, w: 27, h: 27, r: 13.5 }; } },
+    { on: board, at: function () { return box(board._hold && lo ? lo : rec); } },
+    { on: cb, at: function () { return box(cb, 66); } }];
+  function land() { var r = card.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height, r: 14 }; }
+  var L = [], q = 0, d = -1, raf = 0, until = 0, px = 0, py = 0, holder = -9;
+  function measure() {      // where, in page pixels, each flight begins and ends
+    var hd = A.hd(), H = innerHeight, t = function (e) { return A.top(e) - hd; }, w0 = t(wy), room = wy.offsetHeight - wy.firstElementChild.offsetHeight, end = function (s, p) { return p && p.on ? t(p.box) + p.px : t(s) + 0.12 * H; };
+    var P = A.pins, max = de.scrollHeight - innerHeight;
+    L = [[0.03 * H, w0], [w0 + room * 0.7, w0 + room * 0.95], [w0 + room, t(work)], [Math.max(t(work) + 60, t(sv) - 0.72 * H), t(sv)], [end(pf, P[0]), t(pf)], [end(pf, P[1]), t(pr)], [end(pr, P[2]) + 0.05 * H, t(ab)], [t(ct) - 0.72 * H, Math.min(Math.max(t(ct), A.top(cb) + 44 - 0.72 * H), max)]];
+    L.forEach(function (l, i) { l[1] -= 6; if (i && l[0] < L[i - 1][1]) l[0] = L[i - 1][1]; if (l[1] < l[0] + 40) l[1] = l[0] + 40; });
+  }
+  function mix(a, b, p) { return a + (b - a) * p; }
+  function hold(k) {
+    if (k === holder) return; holder = k;
+    N.forEach(function (n, i) { if (n.on) n.on.classList.toggle("dot-on", i === k); });
+    if (k === 7 && board._hold) setTimeout(function () { if (holder === 7) board._go(); }, 450);      // the dot is home in the logo: now the board may start
+  }
+  function draw() {
+    raf = 0; var now = performance.now(), y = scrollY, live = now < until, i;
+    A.pins.forEach(function (o) {
+      if (!o.on) return; var w = o.want(); if (o.p === w) return;
+      if (o.p < 0) o.p = w; else { o.p += (w - o.p) * 0.24; if (Math.abs(w - o.p) < 0.0012) o.p = w; else live = true; } o.fn(o.p);
+    });
+    q = 0; for (i = 0; i < L.length; i++) q += A.clamp((y - L[i][0]) / (L[i][1] - L[i][0]), 0, 1);
+    if (d < 0) d = q; if (q - d > 1.3) d = q - 1; if (d - q > 1.3) d = q + 1;
+    d += (q - d) * 0.26; if (Math.abs(q - d) < 0.003) d = q; else live = true;
+    var k = Math.min(N.length - 2, Math.floor(d)), f = d - k; if (f >= 1) { k++; f = 0; }
+    if (q > 0.3 && !win.src) win.src = IRIS;
+    var full = f === 0 && k === 2, rest = f === 0 && !full;
+    hold(rest ? k : -1); if (rest && k === 3) here();
+    card.classList.toggle("wait", d > 1 && d < 2.86);
+    crop.style.opacity = A.clamp(1 - (Math.abs(d - 5) - 0.02) / 0.1, 0, 1).toFixed(2);
+    if (rest) { el.style.visibility = "hidden"; px = 0; }
+    else {
+      var a = N[k].at(), b = full ? a : k === 2 ? land() : N[k + 1].at(), e = A.ez(f), x = mix(a.x, b.x, e), Y = mix(a.y, b.y, e), w = mix(a.w, b.w, e), h = mix(a.h, b.h, e), r = mix(a.r, b.r, e), pic = 0, fill = 1, op = 1, s;
+      if (k === 1) {                                   // a circle first, then it meets the edges of the screen
+        var D = a.w * Math.pow(Math.max(b.w, b.h) / a.w, Math.pow(f, 0.85)), c = A.ez((f - 0.3) / 0.65); w = Math.min(D, b.w); h = Math.min(D, b.h); r = Math.min(w, h) / 2 * (1 - A.clamp((f - 0.8) / 0.2, 0, 1)); x = mix(a.x, b.x, c); Y = mix(a.y, b.y, c); pic = A.clamp((f - 0.3) / 0.25, 0, 1);
+      } else if (k === 2) { pic = 1; op = A.clamp((1 - f) / 0.1, 0, 1); }
+      else if (k === 4) { s = A.ez((f - 0.3) / 0.7); w = mix(a.w, b.w, s); h = mix(a.h, b.h, s); r = mix(a.r, b.r, s); fill = 1 - A.clamp((f - 0.82) / 0.16, 0, 1); }
+      else if (k === 5) { s = A.ez(f / 0.4); w = mix(a.w, b.w, s); h = mix(a.h, b.h, s); r = Math.min(mix(a.r, Math.min(w, h) / 2, s), Math.min(w, h) / 2); fill = A.clamp(f / 0.22, 0, 1); }
+      var vx = px ? x - px : 0, vy = px ? Y - py : 0, v = Math.sqrt(vx * vx + vy * vy), st = Math.max(w, h) < 110 ? Math.min(0.42, v / 80) : 0; px = x; py = Y;
+      el.style.visibility = "visible"; el.style.opacity = op; el.style.zIndex = k === 6 && f > 0.1 && f < 0.72 ? 2 : 40;      // on the way down it passes behind the numbers
+      el.style.width = w.toFixed(1) + "px"; el.style.height = h.toFixed(1) + "px"; el.style.borderRadius = r.toFixed(1) + "px";
+      el.style.transform = "translate(" + (x - w / 2).toFixed(1) + "px," + (Y - h / 2).toFixed(1) + "px)" + (st > 0.01 ? " rotate(" + Math.atan2(vy, vx).toFixed(3) + "rad) scale(" + (1 + st).toFixed(3) + "," + (1 - st * 0.55).toFixed(3) + ")" : "");
+      win.style.opacity = pic; body.style.opacity = fill; el.classList.toggle("edge", fill < 1); live = live || st > 0.01;
+    }
+    if (live) kick();
+  }
+  function kick() { if (!raf) raf = requestAnimationFrame(draw); }
+  function more() { until = performance.now() + 700; kick(); }
+  var vw = innerWidth, vh = innerHeight;
+  function resize(e) { if (e && e.type === "resize" && innerWidth === vw && Math.abs(innerHeight - vh) < 130 && A.small()) return; vw = innerWidth; vh = innerHeight; A.pins.forEach(function (o) { o.size(); }); measure(); more(); }
+  addEventListener("scroll", kick, { passive: true }); addEventListener("resize", resize); addEventListener("load", resize);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(resize);
+  if ("ResizeObserver" in window) new ResizeObserver(function () {      // a scene measured before its fonts or styles were ready gets another chance, while it is still below the visitor
+    if (A.pins.some(function (o) { return !o.on && o.box.firstElementChild.offsetHeight <= A.stage() + 2 && o.box.getBoundingClientRect().top > innerHeight; })) resize(); else { measure(); more(); }
+  }).observe($("main"));
+  ["pointermove", "click", "keyup"].forEach(function (n) { addEventListener(n, function () { if (holder < 0) more(); }, { passive: true }); });
+  A.dot = function () { return { q: q, d: d, holder: holder, ranges: L }; };      // used by tests
+  measure(); draw();
 })();
