@@ -1,6 +1,14 @@
 /* Askon Creative Agency — brand v1.0. Two grounds only: ink or paper. One saturated accent: the fuchsia circle. */
 /* Brand display font: add the licensed file at /fonts/overcame.woff2, uncomment this line and put "Overcame" first in --display.
 @font-face{font-family:"Overcame";src:url("/fonts/overcame.woff2") format("woff2");font-display:swap} */
+/* Fonts are served from this site (licences in /fonts): faster, and no visitor data goes to a third party. */
+@font-face{font-family:"Archivo";font-style:normal;font-weight:100 900;font-stretch:62% 125%;font-display:swap;src:url("/fonts/archivo-latin.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"IBM Plex Sans Arabic";font-style:normal;font-weight:400;font-display:swap;src:url("/fonts/plex-arabic-400.woff2") format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:"IBM Plex Sans Arabic";font-style:normal;font-weight:400;font-display:swap;src:url("/fonts/plex-latin-400.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"IBM Plex Sans Arabic";font-style:normal;font-weight:500;font-display:swap;src:url("/fonts/plex-arabic-500.woff2") format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:"IBM Plex Sans Arabic";font-style:normal;font-weight:500;font-display:swap;src:url("/fonts/plex-latin-500.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"IBM Plex Sans Arabic";font-style:normal;font-weight:700;font-display:swap;src:url("/fonts/plex-arabic-700.woff2") format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:"IBM Plex Sans Arabic";font-style:normal;font-weight:700;font-display:swap;src:url("/fonts/plex-latin-700.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 :root{--ink:#211029;--fuchsia:#AD2074;--indigo:#50489D;--paper:#F7F4F5;--gold:#E7C173;--ghost:#2d1c37;--ghostdot:#3a1233;--line:#3a2644;
 --display:"Archivo","Arial Black",sans-serif;--body:"Archivo","Helvetica Neue",Arial,sans-serif;--wrap:1240px;--pad:clamp(20px,5vw,64px)}
 *,*::before,*::after{box-sizing:border-box}
@@ -894,7 +902,7 @@ main>section.brief-page{padding-top:clamp(40px,6vw,80px)}
 .fb-track:focus-visible .fb-head{box-shadow:0 0 0 3px var(--paper)}
 .film-chapters{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
 .film-chapters button{display:flex;gap:8px;align-items:center;background:none;border:1px solid rgba(33,16,41,.2);border-radius:999px;color:var(--ink);font:inherit;font-size:13px;font-weight:500;padding:6px 14px;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
-.film-chapters button span{font-size:11px;font-weight:700;opacity:.55}
+.film-chapters button span{font-size:11px;font-weight:700;opacity:.72}
 .film-chapters button:hover{background:var(--fuchsia);border-color:var(--fuchsia);color:var(--paper)}
 .film-chapters button.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
 @media (max-width:900px){
@@ -911,7 +919,6 @@ main>section.brief-page{padding-top:clamp(40px,6vw,80px)}
 .has-bgfx .cutline{z-index:2}
 .has-bgfx main.suite,.has-bgfx main.playback,.has-bgfx main.notfound{position:relative}
 .site-footer{position:relative;z-index:2}
-.has-bgfx body::after{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;background:url(/assets/grain.png) repeat;opacity:.55}
 /* ===== About: the whole card is a live canvas (a storyboard drawn while you watch) ===== */
 .cv{position:relative}
 .cv-view{position:relative;width:min(100%,calc(80vh * 16 / 9));margin-inline:auto;aspect-ratio:16/9;border-radius:calc(var(--r) + 6px);overflow:hidden;direction:ltr;color:var(--ink);

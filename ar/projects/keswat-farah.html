@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://api.emailjs.com; frame-src https://challenges.cloudflare.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; connect-src 'self' https://api.emailjs.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>كسوة فرح | آسكون كرييتف</title>
@@ -28,10 +28,9 @@
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="/style.css">
+<link rel="preload" href="/fonts/plex-arabic-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/plex-arabic-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css?v=ee1da25d">
 </head>
 <body class="page-suite">
 <a class="skip" href="#main">انتقل إلى المحتوى</a>
@@ -42,7 +41,7 @@
    <span class="cov-count">6 تغطيات</span></div>
   <div class="stage">
    <div class="monitor" id="monitor">
-    <video src="/assets/work/kiswa-deir-ez-zor/loop.mp4" poster="/assets/work/kiswa-deir-ez-zor/01-smile.webp" autoplay muted loop playsinline preload="metadata" aria-hidden="true"></video><img class="still" id="still" src="/assets/work/kiswa-deir-ez-zor/01-smile.webp" alt="كسوة فرح, دير الزور" width="1600" height="900">
+    <video src="/assets/work/kiswa-deir-ez-zor/loop.mp4" poster="/assets/work/kiswa-deir-ez-zor/01-smile.webp" autoplay muted loop playsinline preload="metadata" aria-hidden="true"></video><img class="still" id="still" src="/assets/work/kiswa-deir-ez-zor/01-smile.webp" alt="كسوة فرح، دير الزور" width="1600" height="900">
     <i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i>
     <span class="rec"><span class="dot"></span>REC</span><span class="scn ltr" id="scn">SC 01 · TK 01</span>
     <span class="lower" id="lower">دير الزور، شرق سوريا</span><span class="tcm" id="tc-mon">01:01:23:03</span>
@@ -59,6 +58,7 @@
      <div class="slate-row"><dt>التاريخ</dt><dd><span class="pair"><span class="ltr" id="s-date">2026-03-25</span><span class="kind">توثيق</span></span></dd></div>
     </dl>
     <p class="slate-note"><b>ملاحظة المخرج</b><span id="s-note">مدارس قائمة بين الأبنية المهدّمة، وأطفال ينتظرون ثياب العيد في الصفوف. صوّرنا الحقائب وهي تنتقل من يد إلى يد، والوجوه وهي تفتحها. وصلت الكسوة هنا إلى ٦٠٠٠ مستفيد.</span></p>
+    <a class="yt-btn" id="s-yt" href="#" target="_blank" rel="noopener" hidden><span class="yt-ico" aria-hidden="true"></span><span>شاهد الفيلم كاملاً على يوتيوب</span><span class="sr-only">(يفتح في نافذة جديدة)</span></a>
    </article>
    <div class="side" aria-hidden="true"><span id="side-bar"></span></div>
   </div>
@@ -69,8 +69,8 @@
    <p class="keys"><kbd>↑</kbd><kbd>↓</kbd> بين التغطيات<span class="ksep">·</span><kbd>→</kbd><kbd>←</kbd> بين لقطات التغطية<span class="ksep">·</span>أو كالمونتير: <kbd>J</kbd> <kbd>K</kbd> <kbd>L</kbd> <span>(رجوع · إيقاف · تقديم)</span></p>
   </div>
  </div>
- <script type="application/json" id="projects-data">[{"slug": "kiswa-deir-ez-zor", "date": "2026-03-25", "tc": "01:01:23:03", "loop": "loop.mp4", "stills": ["01-smile", "02-aerial", "03-bags", "04-receive", "05-ruins", "06-friends", "07-courtyard", "08-laugh"], "take": "01", "place": "دير الزور", "region": "شرق سوريا", "line": "دير الزور، شرق سوريا", "note": "مدارس قائمة بين الأبنية المهدّمة، وأطفال ينتظرون ثياب العيد في الصفوف. صوّرنا الحقائب وهي تنتقل من يد إلى يد، والوجوه وهي تفتحها. وصلت الكسوة هنا إلى ٦٠٠٠ مستفيد."}, {"slug": "kiswa-aleppo", "date": "2026-04-21", "tc": "02:01:04:11", "loop": "loop.mp4", "stills": ["01-boy", "02-girl", "03-class", "04-desks", "05-friends", "06-bag", "07-laugh", "08-smile"], "take": "02", "place": "حلب", "region": "شمال سوريا", "line": "حلب، شمال سوريا", "note": "صفّ بعد صف، دخل فريق التوزيع إلى الغرف وقال للأطفال: كل عام وأنتم بخير. صوّرنا من داخل الصفوف، بضوئها الخافت وطاولاتها الخشبية، لأن الفرحة كانت هناك."}, {"slug": "kiswa-daraa", "date": "2026-04-10", "tc": "03:01:56:03", "loop": "loop.mp4", "stills": ["01-smile", "02-bikes", "03-bags", "04-mascot", "05-tent", "06-girl", "07-road", "08-wave"], "take": "03", "place": "معربا والقنيطرة", "region": "جنوب سوريا", "line": "معربا والقنيطرة، جنوب سوريا", "note": "من دراجات الأطفال في شوارع معربا إلى خيام القنيطرة. تحدّث إلينا رئيس مجلس البلدة والعاملون في الميدان، وتابعنا الكسوة حتى وصلت إلى ٤٢٠٠ طفل."}, {"slug": "kiswa-idlib", "date": "2026-04-03", "tc": "04:01:43:00", "loop": "loop.mp4", "stills": ["01-boy", "02-girls", "03-hat", "04-centre", "05-hands", "06-street", "07-banner", "08-group"], "take": "04", "place": "إدلب", "region": "شمال غرب سوريا", "line": "إدلب، شمال غرب سوريا", "note": "مركز توزيع على طرف شارع ما زالت آثار الحرب على جانبيه. بدأنا من طاولة التسجيل، حيث يكتب الأطفال أسماءهم بأنفسهم، وانتهينا معهم في الحقل وهم يضحكون."}, {"slug": "kiswa-latakia", "date": "2026-04-10", "tc": "05:01:10:24", "loop": "loop.mp4", "stills": ["01-smile", "02-mountain", "03-bags", "04-orange", "05-hand", "06-queue", "07-kids", "08-girl"], "take": "05", "place": "ريف اللاذقية", "region": "الساحل السوري", "line": "ريف اللاذقية، الساحل السوري", "note": "جبال تغطيها الغيوم، وقرى ينزل منها الأطفال إلى نقطة التوزيع. صوّرنا بين أشجار البرتقال، حيث حمل الصغار حقائبهم وعادوا بها إلى بيوتهم."}, {"slug": "kiswa-rif-dimashq", "date": "2026-04-21", "tc": "06:01:59:22", "loop": "loop.mp4", "stills": ["01-smile", "02-aerial", "03-friends", "04-bags", "05-elder", "06-walk", "07-queue", "08-group"], "take": "06", "place": "مخيم الرمدان", "region": "ريف دمشق", "line": "مخيم الرمدان، ريف دمشق", "note": "مخيم في البادية، بيوته منخفضة وطرقه ترابية. وصلت الكسوة إلى ٧٩٥ طفلاً بين سنة و١٥ سنة. صوّرنا المخيم من الجو، ثم نزلنا إلى الأرض حيث الأهل وأطفالهم في طريق العودة."}]</script>
+ <script type="application/json" id="projects-data">[{"slug": "kiswa-deir-ez-zor", "date": "2026-03-25", "tc": "01:01:23:03", "loop": "loop.mp4", "stills": ["01-smile", "02-aerial", "03-bags", "04-receive", "05-ruins", "06-friends", "07-courtyard", "08-laugh"], "take": "01", "place": "دير الزور", "region": "شرق سوريا", "line": "دير الزور، شرق سوريا", "note": "مدارس قائمة بين الأبنية المهدّمة، وأطفال ينتظرون ثياب العيد في الصفوف. صوّرنا الحقائب وهي تنتقل من يد إلى يد، والوجوه وهي تفتحها. وصلت الكسوة هنا إلى ٦٠٠٠ مستفيد.", "yt": ""}, {"slug": "kiswa-aleppo", "date": "2026-04-21", "tc": "02:01:04:11", "loop": "loop.mp4", "stills": ["01-boy", "02-girl", "03-class", "04-desks", "05-friends", "06-bag", "07-laugh", "08-smile"], "take": "02", "place": "حلب", "region": "شمال سوريا", "line": "حلب، شمال سوريا", "note": "صفّ بعد صف، دخل فريق التوزيع إلى الغرف وقال للأطفال: كل عام وأنتم بخير. صوّرنا من داخل الصفوف، بضوئها الخافت وطاولاتها الخشبية، لأن الفرحة كانت هناك.", "yt": ""}, {"slug": "kiswa-daraa", "date": "2026-04-10", "tc": "03:01:56:03", "loop": "loop.mp4", "stills": ["01-smile", "02-bikes", "03-bags", "04-mascot", "05-tent", "06-girl", "07-road", "08-wave"], "take": "03", "place": "معربا والقنيطرة", "region": "جنوب سوريا", "line": "معربا والقنيطرة، جنوب سوريا", "note": "من دراجات الأطفال في شوارع معربا إلى خيام القنيطرة. تحدّث إلينا رئيس مجلس البلدة والعاملون في الميدان، وتابعنا الكسوة حتى وصلت إلى ٤٢٠٠ طفل.", "yt": ""}, {"slug": "kiswa-idlib", "date": "2026-04-03", "tc": "04:01:43:00", "loop": "loop.mp4", "stills": ["01-boy", "02-girls", "03-hat", "04-centre", "05-hands", "06-street", "07-banner", "08-group"], "take": "04", "place": "إدلب", "region": "شمال غرب سوريا", "line": "إدلب، شمال غرب سوريا", "note": "مركز توزيع على طرف شارع ما زالت آثار الحرب على جانبيه. بدأنا من طاولة التسجيل، حيث يكتب الأطفال أسماءهم بأنفسهم، وانتهينا معهم في الحقل وهم يضحكون.", "yt": ""}, {"slug": "kiswa-latakia", "date": "2026-04-10", "tc": "05:01:10:24", "loop": "loop.mp4", "stills": ["01-smile", "02-mountain", "03-bags", "04-orange", "05-hand", "06-queue", "07-kids", "08-girl"], "take": "05", "place": "ريف اللاذقية", "region": "الساحل السوري", "line": "ريف اللاذقية، الساحل السوري", "note": "جبال تغطيها الغيوم، وقرى ينزل منها الأطفال إلى نقطة التوزيع. صوّرنا بين أشجار البرتقال، حيث حمل الصغار حقائبهم وعادوا بها إلى بيوتهم.", "yt": ""}, {"slug": "kiswa-rif-dimashq", "date": "2026-04-21", "tc": "06:01:59:22", "loop": "loop.mp4", "stills": ["01-smile", "02-aerial", "03-friends", "04-bags", "05-elder", "06-walk", "07-queue", "08-group"], "take": "06", "place": "مخيم الرمدان", "region": "ريف دمشق", "line": "مخيم الرمدان، ريف دمشق", "note": "مخيم في البادية، بيوته منخفضة وطرقه ترابية. وصلت الكسوة إلى ٧٩٥ طفلاً بين سنة و١٥ سنة. صوّرنا المخيم من الجو، ثم نزلنا إلى الأرض حيث الأهل وأطفالهم في طريق العودة.", "yt": ""}]</script>
 </main>
-<script src="/main.js" defer></script>
+<script src="/main.js?v=0975ae3b" defer></script>
 </body>
 </html>

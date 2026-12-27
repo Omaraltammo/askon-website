@@ -3,7 +3,7 @@
 Writes: index.html, quote.html, 404.html, ar/index.html, ar/quote.html, sitemap.xml
 All page text lives in C below (both languages). Menu behaviour lives in main.js.
 """
-import os, re, json, datetime
+import os, re, json, datetime, hashlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ON = ' class="on"'   # (kept outside f-strings so the script runs on Python 3.8+)
@@ -20,14 +20,15 @@ WORK = [
 ]
 
 CSP = ("default-src 'self'; script-src 'self' https://challenges.cloudflare.com; "
-       "style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; "
-       "img-src 'self' data:; connect-src 'self' https://api.emailjs.com; "
-       "frame-src https://challenges.cloudflare.com https://www.youtube-nocookie.com; "
-       "object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests")
-F_ARCHIVO = "family=Archivo:wdth,wght@62..125,400..900"
-F_PLEX = "family=IBM+Plex+Sans+Arabic:wght@400;500;700"
-def fonts(ar):  # Arabic font is only requested on Arabic pages
-    return "https://fonts.googleapis.com/css2?" + F_ARCHIVO + ("&" + F_PLEX if ar else "") + "&display=swap"
+       "style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; "
+       "connect-src 'self' https://api.emailjs.com; "
+       "frame-src https://challenges.cloudflare.com" + (" https://www.youtube-nocookie.com" if SHOWREEL_ID or WORK else "") + "; "
+       "object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests")
+def ver(name):   # short content hash, so a visitor never mixes a new page with an old cached file
+    return "/" + name + "?v=" + hashlib.sha256(open(os.path.join(HERE, name), "rb").read()).hexdigest()[:8]
+def preload(ar):  # the fonts of the first screen
+    return "".join(f'<link rel="preload" href="/fonts/{f}.woff2" as="font" type="font/woff2" crossorigin>\n'
+                   for f in (("plex-arabic-700", "plex-arabic-400") if ar else ("archivo-latin",)))
 
 C = {
 "en": dict(
@@ -164,10 +165,7 @@ def head(lang, title, desc, en_path, ar_path, jsonld=None, og=None, og_alt=None)
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="{fonts(ar)}">
-<link rel="stylesheet" href="/style.css">
+{preload(ar)}<link rel="stylesheet" href="{ver("style.css")}">
 {ld}</head>
 '''
 
@@ -204,12 +202,10 @@ def footer(lang):
 
 MOTION = {"ar": ("إيقاف الحركة", "تشغيل الحركة"), "en": ("Stop motion", "Play motion")}
 
-SCRIPTS = '''<script src="/vendor/emailjs-4.4.1.min.js" defer></script>
-<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" defer></script>
-<script src="/main.js" defer></script>
+SCRIPTS = f'''<script src="{ver("main.js")}" defer></script>
 </body>
 </html>
-'''
+'''   # main.js brings in EmailJS and Turnstile itself when a form comes near
 TS = f'<div class="cf-turnstile" data-sitekey="{SK}" data-theme="auto"></div>'
 
 def iframe(vid, title):
@@ -621,10 +617,10 @@ def home(l):
   </div>
   <div class="hp" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
   <div class="vf-fields">
-   <div><label for="cn">{c["n"]}</label><input id="cn" type="text" name="name" autocomplete="name" required></div>
-   <div><label for="ce">{c["e"]}</label><input id="ce" type="email" name="email" autocomplete="email" required></div>
+   <div><label for="cn">{c["n"]}</label><input id="cn" type="text" name="name" autocomplete="name" maxlength="120" required></div>
+   <div><label for="ce">{c["e"]}</label><input id="ce" type="email" name="email" autocomplete="email" maxlength="160" required></div>
   </div>
-  <div><label for="cm">{c["m"]}</label><textarea id="cm" name="message" required></textarea></div>
+  <div><label for="cm">{c["m"]}</label><textarea id="cm" name="message" maxlength="4000" required></textarea></div>
   {TS}
   <div class="vf-act"><button class="recbtn" type="submit"><span class="rb" aria-hidden="true"></span><span class="rl">{c["vf"]["rec"]}</span></button>
    <span class="vf-hint">{c["vf"]["hint"]}</span>
@@ -691,21 +687,21 @@ def brief_step(i, s, b):
         opts = "".join(f'<label class="opt"><input type="{kind}" name="{s["id"]}" value="{esc(o)}"><span>{o}</span></label>' for o in s["opts"])
         body = f'<div class="opts">{opts}</div>'
         if t == "radio+text":
-            body += f'<div class="more"><label for="{s["id"]}-text">{b["words"]}</label><textarea id="{s["id"]}-text" name="{s["id"]}_text" rows="3"></textarea></div>'
+            body += f'<div class="more"><label for="{s["id"]}-text">{b["words"]}</label><textarea id="{s["id"]}-text" name="{s["id"]}_text" maxlength="3000" rows="3"></textarea></div>'
     elif t == "text":
-        body = f'<textarea id="{s["id"]}-text" name="{s["id"]}_text" rows="5" aria-labelledby="q-{s["id"]}"></textarea>'
+        body = f'<textarea id="{s["id"]}-text" name="{s["id"]}_text" maxlength="3000" rows="5" aria-labelledby="q-{s["id"]}"></textarea>'
     elif t == "date":
         body = f'<div class="one"><label for="t-date">{s["field"]} <small>({b["optional"]})</small></label><input id="t-date" type="date" name="timing_date"></div>'
     elif t == "line":
-        body = f'<div class="one"><label for="{s["id"]}-line">{s["field"]}</label><input id="{s["id"]}-line" type="text" name="{s["id"]}" autocomplete="address-level2"></div>'
+        body = f'<div class="one"><label for="{s["id"]}-line">{s["field"]}</label><input id="{s["id"]}-line" type="text" name="{s["id"]}" autocomplete="address-level2" maxlength="160"></div>'
     elif t == "date+text":
         body = (f'<div class="row2"><div><label for="t-date">{s["date"]}</label><input id="t-date" type="date" name="timing_date"></div>'
-                f'<div><label for="t-reason">{s["reason"]}</label><input id="t-reason" type="text" name="timing_reason"></div></div>')
+                f'<div><label for="t-reason">{s["reason"]}</label><input id="t-reason" type="text" name="timing_reason" maxlength="300"></div></div>')
     else:  # contact
-        body = (f'<div class="row2"><div><label for="fn">{s["name"]}</label><input id="fn" type="text" name="full_name" autocomplete="name" required></div>'
-                f'<div><label for="co">{s["org"]} <small>({b["optional"]})</small></label><input id="co" type="text" name="company_name" autocomplete="organization"></div></div>'
-                f'<div class="row2"><div><label for="em">{s["email"]}</label><input id="em" type="email" name="email" autocomplete="email" required></div>'
-                f'<div><label for="ph">{s["phone"]}</label><input id="ph" type="tel" name="phone" autocomplete="tel" required></div></div>')
+        body = (f'<div class="row2"><div><label for="fn">{s["name"]}</label><input id="fn" type="text" name="full_name" autocomplete="name" maxlength="120" required></div>'
+                f'<div><label for="co">{s["org"]} <small>({b["optional"]})</small></label><input id="co" type="text" name="company_name" autocomplete="organization" maxlength="160"></div></div>'
+                f'<div class="row2"><div><label for="em">{s["email"]}</label><input id="em" type="email" name="email" autocomplete="email" maxlength="160" required></div>'
+                f'<div><label for="ph">{s["phone"]}</label><input id="ph" type="tel" name="phone" autocomplete="tel" maxlength="40" required></div></div>')
     opt = ' data-optional="1"' if s.get("optional_step") else ""
     return f'<fieldset class="bstep" data-step="{s["id"]}" data-type="{t}"{opt}>{head_}{body}</fieldset>'
 
@@ -940,7 +936,7 @@ def projects_index(l):
  </div>
  <script type="application/json" id="clients-data">{names}</script>
 </main>
-<script src="/main.js" defer></script>
+<script src="{ver("main.js")}" defer></script>
 </body>
 </html>
 '''
@@ -982,7 +978,7 @@ def project_page(pr, l):
    <span class="cov-count">{cov_count(len(covs), l)}</span></div>
   <div class="stage">
    <div class="monitor" id="monitor">
-    {video}<img class="still" id="still" src="{base}{c0["stills"][0]}.webp" alt="{title}, {f["place"]}" width="1600" height="900">
+    {video}<img class="still" id="still" src="{base}{c0["stills"][0]}.webp" alt="{title}{"،" if ar else ","} {f["place"]}" width="1600" height="900">
     <i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i>
     <span class="rec"><span class="dot"></span>REC</span><span class="scn ltr" id="scn">SC {num:02d} · TK 01</span>
     <span class="lower" id="lower">{place_line(c0, l)}</span><span class="tcm" id="tc-mon">{c0["tc"]}</span>
@@ -1012,7 +1008,7 @@ def project_page(pr, l):
  </div>
  <script type="application/json" id="projects-data">{data}</script>
 </main>
-<script src="/main.js" defer></script>
+<script src="{ver("main.js")}" defer></script>
 </body>
 </html>
 '''
@@ -1147,7 +1143,7 @@ def service_page(i, l):
  <section class="svp-end on-ink"><div class="wrap"><h2>{t["cta_h"]}</h2><p>{t["cta_p"]}</p><a class="btn" href="{pre}/quote.html">{c["b1"]} <span aria-hidden="true">{arrow}</span></a></div></section>
 </main>
 {footer(l)}
-<script src="/main.js" defer></script>
+<script src="{ver("main.js")}" defer></script>
 </body>
 </html>
 '''
@@ -1171,7 +1167,7 @@ def services_index(l):
  <section class="svp-end on-ink"><div class="wrap"><h2>{t["cta_h"]}</h2><p>{t["cta_p"]}</p><a class="btn" href="{pre}/quote.html">{c["b1"]} <span aria-hidden="true">{"←" if ar else "→"}</span></a></div></section>
 </main>
 {footer(l)}
-<script src="/main.js" defer></script>
+<script src="{ver("main.js")}" defer></script>
 </body>
 </html>
 '''
@@ -1186,7 +1182,7 @@ def notfound():
 <main id="main" class="notfound on-ink"><div class="wrap"><h1>{c["nf_h"]}</h1><p>{c["nf_p"]} <a href="/">{c["nf_a"]}</a></p>
 <p lang="ar" dir="rtl">لا شيء هنا. لكن السؤال في محله. <a href="/ar/">العودة إلى البداية</a></p></div></main>
 {footer("en")}
-<script src="/main.js" defer></script>
+<script src="{ver("main.js")}" defer></script>
 </body>
 </html>
 '''

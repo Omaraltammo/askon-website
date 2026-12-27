@@ -13,6 +13,7 @@
 | `build.py` | كل النصوص (عربي وإنكليزي) + يولّد الصفحات والـ sitemap و404 |
 | `main.js` | قائمة الموبايل، النماذج، شريط المونتاج |
 | `style.css` | التصميم، الألوان متغيّرات أعلى الملف |
+| `fonts/` | الخطوط المستضافة محلياً ورخصها |
 | `assets/` | الشعار (حبر ومعكوس)، الرمز، favicon، og-image، apple-touch-icon |
 
 بعد أي تعديل نصي: `python3 build.py` ثم ارفع الملفات المتغيّرة. **لا تعدّل ملفات HTML يدوياً** لأن build.py يستبدلها.
@@ -27,12 +28,14 @@
 - GitHub Pages لا يرسل HTTP headers: ضع الدومين خلف Cloudflare (proxy، SSL Full strict، HSTS) وأضف Transform Rule: `X-Content-Type-Options: nosniff` و`X-Frame-Options: DENY` و`Permissions-Policy: camera=(), microphone=(), geolocation=()`.
 - مفاتيح EmailJS علنية بطبيعتها: قيّد الدومين `askonltd.com` وحدّد حداً شهرياً من لوحة EmailJS.
 - Turnstile: قيّده على `askonltd.com`. التحقق حالياً في المتصفح فقط؛ للحماية الحقيقية من السبام نحتاج Cloudflare Worker يتحقق من التوكن.
+- الخطوط (Archivo وIBM Plex Sans Arabic) مستضافة في `fonts/` مع رخصها، ولا يُطلب أي خط من Google.
+- سكربت EmailJS وTurnstile لا يُحمّلان إلا عند الاقتراب من نموذج (في `main.js`).
+- `_config.yml` يستثني `README.md` و`build.py` من الموقع المنشور.
 - سكربت EmailJS محفوظ في `vendor/` بنسخة ثابتة (4.4.1)، ولا يُحمّل من أي موقع خارجي.
 - قالب EmailJS `template_6akujta` يستلم الآن `selected_services` و`project_type` (نفس القيمة) و`event_date` و`location` و`project_description` و`full_name` و`company_name` و`email` و`phone`.
 
 ## ما زال ناقصاً
 - خط Overcame: الملف غير موجود وهو نسخة Demo، فأزلته من CSS (العناوين بخط Archivo). عند شراء الترخيص: ضع `fonts/overcame.woff2` وفعّل السطر المعلّق أعلى `style.css`.
-- استضافة الخطوط محلياً بدل Google Fonts (أسرع وأكثر خصوصية، وتشيل اعتماداً خارجياً).
 - صفحة سياسة خصوصية (النماذج تمر عبر EmailJS وTurnstile).
 - جرّب الموقع من داخل سوريا: قد تُحجب أو تبطؤ بعض الخدمات الخارجية (الخطوط، jsDelivr، EmailJS، Turnstile).
 

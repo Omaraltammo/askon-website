@@ -1,0 +1,6 @@
+# GitHub Pages: working files stay out of the public site
+exclude:
+  - README.md
+  - build.py
+  - vendor/LICENSE-emailjs.txt
+  - assets/work/kanaf/contact-sheet.jpg

@@ -2,7 +2,7 @@
 <html lang="en" dir="ltr">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://api.emailjs.com; frame-src https://challenges.cloudflare.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; connect-src 'self' https://api.emailjs.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Askon Creative Agency | Creative agency in Damascus</title>
@@ -28,10 +28,8 @@
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
-<link rel="stylesheet" href="/style.css">
+<link rel="preload" href="/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css?v=ee1da25d">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": ["Organization", "ProfessionalService"], "name": "Askon Creative Agency", "areaServed": {"@type": "Country", "name": "Syria"}, "priceRange": "$$", "hasOfferCatalog": {"@type": "OfferCatalog", "name": "What we make", "itemListElement": [{"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Video production", "url": "https://askonltd.com/video-production.html"}}, {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Cinematic production", "url": "https://askonltd.com/cinematic-production.html"}}, {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Documentation", "url": "https://askonltd.com/documentation.html"}}, {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Photography", "url": "https://askonltd.com/photography.html"}}, {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Design", "url": "https://askonltd.com/graphic-design.html"}}, {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Social media management", "url": "https://askonltd.com/social-media.html"}}, {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Consulting and project management", "url": "https://askonltd.com/consulting.html"}}]}, "alternateName": "آسكون كرييتف", "url": "https://askonltd.com/", "logo": "https://askonltd.com/assets/askon-logo-ink.svg", "description": "A creative agency in Damascus bringing strategy, creativity and quality execution together: video and cinematic production, documentation, photography, design and social media.", "email": "info@askonltd.com", "telephone": "+963959654951", "address": {"@type": "PostalAddress", "streetAddress": "64/26 Al-Adawi Commercial Complex, Al-Adawi District", "addressLocality": "Damascus", "addressCountry": "SY"}}</script>
 </head>
 <body>
@@ -228,10 +226,10 @@
   </div>
   <div class="hp" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
   <div class="vf-fields">
-   <div><label for="cn">Name</label><input id="cn" type="text" name="name" autocomplete="name" required></div>
-   <div><label for="ce">Email</label><input id="ce" type="email" name="email" autocomplete="email" required></div>
+   <div><label for="cn">Name</label><input id="cn" type="text" name="name" autocomplete="name" maxlength="120" required></div>
+   <div><label for="ce">Email</label><input id="ce" type="email" name="email" autocomplete="email" maxlength="160" required></div>
   </div>
-  <div><label for="cm">Project</label><textarea id="cm" name="message" required></textarea></div>
+  <div><label for="cm">Project</label><textarea id="cm" name="message" maxlength="4000" required></textarea></div>
   <div class="cf-turnstile" data-sitekey="0x4AAAAAACewk_qC2RQSIRfS" data-theme="auto"></div>
   <div class="vf-act"><button class="recbtn" type="submit"><span class="rb" aria-hidden="true"></span><span class="rl">Record &amp; send</span></button>
    <span class="vf-hint">The record button sends your message.</span>
@@ -241,8 +239,6 @@
 </div></section>
 </main>
 <footer id="site-footer" class="site-footer"><div class="wrap"><a class="brand" href="/" aria-label="Askon Creative Agency"><img src="/assets/askon-logo-reversed.svg" alt="" width="127" height="44"></a><p>Keep on asking.</p><p>Damascus<span class="sep"></span><a class="ltr" href="mailto:info@askonltd.com">info@askonltd.com</a></p><p>&copy; 2026 Askon Creative Agency</p><button type="button" class="motion-tgl" id="motion-tgl" aria-pressed="false" data-on="Stop motion" data-off="Play motion"><span class="mi" aria-hidden="true"></span><span class="ml">Stop motion</span></button></div></footer>
-<script src="/vendor/emailjs-4.4.1.min.js" defer></script>
-<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" defer></script>
-<script src="/main.js" defer></script>
+<script src="/main.js?v=0975ae3b" defer></script>
 </body>
 </html>

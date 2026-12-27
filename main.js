@@ -115,6 +115,15 @@
       if (V) V.rec(go); else go();
     });
   }
+  (function () {
+    var f = document.querySelector("#contact-form,#brief-form"); if (!f) return; var on = false;
+    function add(src) { var s = document.createElement("script"); s.src = src; s.async = true; document.head.appendChild(s); }
+    function load() { if (on) return; on = true; add("/vendor/emailjs-4.4.1.min.js"); add("https://challenges.cloudflare.com/turnstile/v0/api.js"); }
+    f.addEventListener("focusin", load);
+    if (!("IntersectionObserver" in window)) { load(); return; }
+    var io = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); load(); } }, { rootMargin: "900px 0px" });
+    io.observe(f);
+  })();
   wire(document.getElementById("contact-form"), CFG.contactTpl);
   wire(document.getElementById("quote-form"), CFG.quoteTpl);
 
@@ -461,6 +470,7 @@ function askonLeader(skipLabel, done) {
     var k = e.target.closest("[data-kind]");
     if (k && k.parentNode === kindsBox) { kind = k.getAttribute("data-kind"); [].forEach.call(kindsBox.children, function (b) { var on = b === k; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); }); apply(); return; }
     var c = e.target.closest(".card");
+    if (c && c.getAttribute("href") && (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)) return;
     if (c && !c.classList.contains("soon")) { e.preventDefault(); select(cards().indexOf(c)); openCard(c); }
   });
   lcd.addEventListener("mouseover", function (e) {
@@ -502,8 +512,8 @@ function askonLeader(skipLabel, done) {
   tick(); setInterval(tick, 15000);
 
   // a link like projects.html?client=olive-branch opens that client's folder
-  var q = /[?&]client=([^&]+)/.exec(location.search);
-  if (q && names[decodeURIComponent(q[1])]) openClient(decodeURIComponent(q[1])); else apply();
+  var q = null; try { q = new URLSearchParams(location.search).get("client"); } catch (e) {}
+  if (q && Object.prototype.hasOwnProperty.call(names, q)) openClient(q); else apply();
   addEventListener("pageshow", function (e) { if (e.persisted) { var z = document.querySelector(".zoom"); if (z) z.remove(); } });
 
   askonLeader(main.getAttribute("data-skip"));
@@ -590,18 +600,19 @@ function askonLeader(skipLabel, done) {
     if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.metaKey || e.ctrlKey || e.altKey) return;
     var k = e.key.toLowerCase(), nextKey = AR ? "arrowleft" : "arrowright", prevKey = AR ? "arrowright" : "arrowleft";
     // up / down (and J / L): coverages. left / right: the frames inside the current coverage, moving shot first
-    if (k === "l" || k === "arrowdown") { e.preventDefault(); show(Math.min(cur + 1, P.length - 1)); }
-    else if (k === "j" || k === "arrowup") { e.preventDefault(); show(Math.max(cur - 1, 0)); }
+    if (k === "l" || k === "arrowdown") { if (cur < P.length - 1) { e.preventDefault(); show(cur + 1); } }
+    else if (k === "j" || k === "arrowup") { if (cur > 0) { e.preventDefault(); show(cur - 1); } }
     else if (k === nextKey) { e.preventDefault(); if (si < P[cur].stills.length - 1) setStill(si + 1); }
     else if (k === prevKey) { e.preventDefault(); if (si > 0) setStill(si - 1); }
     else if (k === "k" && video && !video.hidden) { e.preventDefault(); video.paused ? video.play() : video.pause(); }
   });
 
-  var y0 = null, stage = mon.parentNode;
-  stage.addEventListener("touchstart", function (e) { y0 = e.touches[0].clientY; }, { passive: true });
+  var p0 = null, stage = mon.parentNode;
+  stage.addEventListener("touchstart", function (e) { p0 = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; }, { passive: true });
   stage.addEventListener("touchend", function (e) {
-    if (y0 === null) return; var dy = e.changedTouches[0].clientY - y0; y0 = null;
-    if (Math.abs(dy) > 60) show(dy < 0 ? Math.min(cur + 1, P.length - 1) : Math.max(cur - 1, 0));
+    if (!p0) return; var c = e.changedTouches[0], dx = c.clientX - p0.x, dy = c.clientY - p0.y; p0 = null;
+    if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;                    // up/down is scrolling
+    var fwd = AR ? dx > 0 : dx < 0; show(fwd ? Math.min(cur + 1, P.length - 1) : Math.max(cur - 1, 0));
   }, { passive: true });
 
   if (video) video.addEventListener("timeupdate", function () {
@@ -913,7 +924,9 @@ function askonLeader(skipLabel, done) {
     crop.style.left = (left * 100) + "%"; crop.style.width = (w * 100) + "%";
     target.style.left = ((cx - left) / w * 100) + "%";
   }
-  function loop(now) { if (!visible) return; if (auto && W[fmt] < 1) layout(now); requestAnimationFrame(loop); }
+  var lid = 0;
+  function loop(now) { lid = 0; if (!visible) return; if (auto && W[fmt] < 1) layout(now); kick(); }
+  function kick() { if (!lid) lid = requestAnimationFrame(loop); }
 
   function setFormat(key) {
     fmt = key; var f = D.formats.filter(function (x) { return x.key === key; })[0];
@@ -966,7 +979,7 @@ function askonLeader(skipLabel, done) {
   if ("IntersectionObserver" in window) {
     new IntersectionObserver(function (es) {
       visible = es[0].isIntersecting;
-      if (visible) { if (!reduce) video.play().catch(function () {}); requestAnimationFrame(loop); } else video.pause();
+      if (visible) { if (!reduce) video.play().catch(function () {}); kick(); } else video.pause();
     }, { threshold: 0.2 }).observe(stage);
   } else { visible = true; video.play().catch(function () {}); }
   layout();
@@ -1177,13 +1190,15 @@ function askonLeader(skipLabel, done) {
     play.classList.toggle("playing", playing); play.classList.toggle("ended", ended);
     play.setAttribute("aria-label", play.getAttribute(ended ? "data-replay" : playing ? "data-pause" : "data-play"));
   }
+  var fid = 0;
+  function next() { if (!fid) fid = requestAnimationFrame(tick); }        // never more than one loop at a time
   function tick(now) {
-    if (!playing) return;
-    t = Math.min(T, t + (now - last) / 1000); last = now; render(t);
+    fid = 0; if (!playing) return;
+    t = Math.min(T, t + Math.max(0, now - last) / 1000); last = now; render(t);
     if (t >= T) { playing = false; setBtn(); return; }
-    requestAnimationFrame(tick);
+    next();
   }
-  function start() { if (t >= T) t = 0; playing = true; started = true; last = performance.now(); setBtn(); requestAnimationFrame(tick); }
+  function start() { if (t >= T) t = 0; playing = true; started = true; last = performance.now(); setBtn(); next(); }
   function stop() { playing = false; setBtn(); }
   function seek(x) { t = Math.max(0, Math.min(T, x)); render(t); setBtn(); }
   play.addEventListener("click", function () { autoPaused = false; playing ? stop() : start(); });
@@ -1192,7 +1207,8 @@ function askonLeader(skipLabel, done) {
   function fromEvent(e) { var r = track.getBoundingClientRect(); return (e.clientX - r.left) / r.width * T; }
   track.addEventListener("pointerdown", function (e) { drag = true; track.setPointerCapture(e.pointerId); var was = playing; stop(); seek(fromEvent(e)); track.dataset.was = was ? "1" : ""; });
   track.addEventListener("pointermove", function (e) { if (drag) seek(fromEvent(e)); });
-  track.addEventListener("pointerup", function () { drag = false; if (track.dataset.was) start(); });
+  function drop() { if (!drag) return; drag = false; if (track.dataset.was) start(); }
+  track.addEventListener("pointerup", drop); track.addEventListener("pointercancel", drop);
   track.addEventListener("keydown", function (e) {
     if (e.key === "ArrowRight") { seek(t + 1); e.preventDefault(); } else if (e.key === "ArrowLeft") { seek(t - 1); e.preventDefault(); }
     else if (e.key === " " || e.key === "Enter") { e.preventDefault(); playing ? stop() : start(); }
@@ -1296,15 +1312,16 @@ function askonLeader(skipLabel, done) {
   setInterval(measure, 3000);
   if (reduce) { frame(0); addEventListener("scroll", function () { requestAnimationFrame(function () { frame(0); }); }, { passive: true }); return; }
   if (!small) addEventListener("mousemove", function (e) { tmx = e.clientX / vw - 0.5; tmy = e.clientY / vh - 0.5; }, { passive: true });
-  var last = performance.now(), run = !document.hidden;
+  var last = performance.now(), run = !document.hidden, rid = 0;
   function loop(now) {
-    if (!run) return;
+    rid = 0; if (!run) return;
     var dt = (now - last) / 1000;
     if (dt >= 1 / 30 - 0.002) { last = now; frame(Math.min(dt, 0.1)); }
-    requestAnimationFrame(loop);
+    kick();
   }
-  frame(0); requestAnimationFrame(loop);
-  document.addEventListener("visibilitychange", function () { run = !document.hidden; if (run) { last = performance.now(); requestAnimationFrame(loop); } });
+  function kick() { if (!rid) rid = requestAnimationFrame(loop); }      // never more than one loop at a time
+  frame(0); kick();
+  document.addEventListener("visibilitychange", function () { run = !document.hidden; if (run) { last = performance.now(); kick(); } });
 })();
 
 /* About: the whole card is a live canvas. The title is typed, then the storyboard is drawn frame by frame;

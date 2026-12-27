@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://api.emailjs.com; frame-src https://challenges.cloudflare.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; connect-src 'self' https://api.emailjs.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>كنف في سوريا | آسكون كرييتف</title>
@@ -28,10 +28,9 @@
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="/style.css">
+<link rel="preload" href="/fonts/plex-arabic-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/plex-arabic-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css?v=ee1da25d">
 </head>
 <body class="page-suite">
 <a class="skip" href="#main">انتقل إلى المحتوى</a>
@@ -42,16 +41,16 @@
    <span class="cov-count">7 تغطيات</span></div>
   <div class="stage">
    <div class="monitor" id="monitor">
-    <video src="/assets/work/kanaf-idlib/loop.mp4" poster="/assets/work/kanaf-idlib/01-flare.webp" autoplay muted loop playsinline preload="metadata" aria-hidden="true"></video><img class="still" id="still" src="/assets/work/kanaf-idlib/01-flare.webp" alt="كنف في سوريا, خربة الجوز" width="1600" height="900">
+    <video src="/assets/work/kanaf-idlib/loop.mp4" poster="/assets/work/kanaf-idlib/01-flare.webp" autoplay muted loop playsinline preload="metadata" aria-hidden="true"></video><img class="still" id="still" src="/assets/work/kanaf-idlib/01-flare.webp" alt="كنف في سوريا، خربة الجوز" width="1600" height="900">
     <i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i>
-    <span class="rec"><span class="dot"></span>REC</span><span class="scn ltr" id="scn">SC 01 · TK 01</span>
+    <span class="rec"><span class="dot"></span>REC</span><span class="scn ltr" id="scn">SC 02 · TK 01</span>
     <span class="lower" id="lower">خربة الجوز، إدلب</span><span class="tcm" id="tc-mon">01:00:12:08</span>
     <div class="flash" id="flash"></div>
    </div>
    <article class="slate" id="slate" aria-live="polite">
     <div class="clap" aria-hidden="true"><span class="arm"></span><span class="base"></span></div>
     <dl class="slate-body">
-     <div class="slate-row"><dt>مشهد</dt><dd class="ltr" id="s-scene">01 · TK 01</dd></div>
+     <div class="slate-row"><dt>مشهد</dt><dd class="ltr" id="s-scene">02 · TK 01</dd></div>
      <div class="slate-row title"><dt>المشروع</dt><dd>كنف في سوريا</dd></div>
      <div class="slate-row loc"><dt>المكان</dt><dd id="s-loc">خربة الجوز، إدلب</dd></div>
      <div class="slate-row"><dt>الجهة</dt><dd><a class="client-link" href="/ar/projects.html?client=olive-branch">منظمة غصن الزيتون</a></dd></div>
@@ -59,6 +58,7 @@
      <div class="slate-row"><dt>التاريخ</dt><dd><span class="pair"><span class="ltr" id="s-date">2026-01-06</span><span class="kind">توثيق</span></span></dd></div>
     </dl>
     <p class="slate-note"><b>ملاحظة المخرج</b><span id="s-note">رافقنا حملة توزيع المساعدات بين المخيمات، ووثّقناها من الأرض ومن الجو. كان السؤال: كيف ننقل الأثر بصدق، دون أن نمسّ كرامة أحد؟</span></p>
+    <a class="yt-btn" id="s-yt" href="#" target="_blank" rel="noopener" hidden><span class="yt-ico" aria-hidden="true"></span><span>شاهد الفيلم كاملاً على يوتيوب</span><span class="sr-only">(يفتح في نافذة جديدة)</span></a>
    </article>
    <div class="side" aria-hidden="true"><span id="side-bar"></span></div>
   </div>
@@ -69,8 +69,8 @@
    <p class="keys"><kbd>↑</kbd><kbd>↓</kbd> بين التغطيات<span class="ksep">·</span><kbd>→</kbd><kbd>←</kbd> بين لقطات التغطية<span class="ksep">·</span>أو كالمونتير: <kbd>J</kbd> <kbd>K</kbd> <kbd>L</kbd> <span>(رجوع · إيقاف · تقديم)</span></p>
   </div>
  </div>
- <script type="application/json" id="projects-data">[{"slug": "kanaf-idlib", "date": "2026-01-06", "tc": "01:00:12:08", "loop": "loop.mp4", "stills": ["01-flare", "02-aerial", "03-walk", "04-street", "05-camp", "06-kids", "07-alley", "08-logo"], "take": "01", "place": "خربة الجوز", "region": "إدلب", "line": "خربة الجوز، إدلب", "note": "رافقنا حملة توزيع المساعدات بين المخيمات، ووثّقناها من الأرض ومن الجو. كان السؤال: كيف ننقل الأثر بصدق، دون أن نمسّ كرامة أحد؟"}, {"slug": "kanaf-busra", "date": "2026-01-25", "tc": "02:00:04:16", "loop": "loop.mp4", "stills": ["01-theatre", "02-ruins-bag", "04-arch", "05-bag", "06-cards", "03-aerial"], "take": "02", "place": "بصرى الشام", "region": "درعا", "line": "بصرى الشام، درعا", "note": "بين حجارة المدرج الروماني والقلعة، وصلت المساعدات إلى العائلات عبر مركز التوزيع في المدينة. صوّرنا بصرى من الجو، وجلسنا مع وجهائها ليرووا الحكاية بأصواتهم."}, {"slug": "kanaf-latakia", "date": "2026-01-21", "tc": "03:00:20:11", "loop": "loop.mp4", "stills": ["01-child", "02-together", "03-aerial", "04-alley", "05-ruins", "06-walk", "07-bag", "08-town"], "take": "03", "place": "سلمى وكنسبا", "region": "ريف اللاذقية", "line": "سلمى وكنسبا، ريف اللاذقية", "note": "قرى جبلية ما زالت تحمل آثار الحرب. مشينا مع فريق التوزيع بين البيوت المهدّمة، وصوّرنا الطريق كما هو: بارداً وطويلاً، وفي آخره عائلة تنتظر."}, {"slug": "kanaf-sweida", "date": "2026-01-15", "tc": "04:01:00:04", "loop": "loop.mp4", "stills": ["01-walk", "02-aerial", "03-trucks", "05-carry", "06-ruins", "04-village", "07-hill", "08-girl"], "take": "04", "place": "ريف السويداء", "region": "جنوب سوريا", "line": "ريف السويداء، جنوب سوريا", "note": "أرض بازلتية سوداء وبيوت مهدّمة، وعائلات نازحة تنتظر الشتاء. صوّرنا الطريق من الجو، ثم نزلنا إلى الأرض حيث حمل الأهل وأطفالهم السلال إلى بيوتهم. وُزّعت هنا ٢٠٢٠ سلة شتوية."}, {"slug": "kanaf-musayfira", "date": "2026-01-26", "tc": "05:00:14:07", "loop": "loop.mp4", "stills": ["01-smile", "02-walk", "03-aerial", "04-olives", "05-queue", "06-peace", "07-bag", "08-town"], "take": "05", "place": "المسيفرة", "region": "درعا", "line": "المسيفرة، درعا", "note": "صوّرنا توزيع كسوة الشتاء في مركز البلدة وتحت أشجار الزيتون، وتركنا العاملين في الميدان يروون الحكاية بأصواتهم. وانتهى اليوم كما يجب أن ينتهي: بابتسامة طفل."}, {"slug": "kanaf-andan", "date": "2026-02-06", "tc": "06:01:20:06", "loop": "loop.mp4", "stills": ["01-rack", "03-outside", "05-coats", "02-banner", "06-carry", "07-pink", "04-team", "08-bags"], "take": "06", "place": "عندان", "region": "حلب", "line": "عندان، حلب", "note": "داخل مستودع في عندان، صار التوزيع أشبه بمتجر صغير: معاطف معلّقة بألوانها، وأمهات يخترن مقاسات أطفالهن. صوّرنا بهدوء ومن مسافة، احتراماً لخصوصية العائلات."}, {"slug": "kanaf-deir-asafir", "date": "2026-02-13", "tc": "07:00:08:20", "loop": "loop.mp4", "stills": ["01-elder", "02-cards", "03-street", "04-centre", "05-card", "06-bag", "07-hands", "08-desk"], "take": "07", "place": "دير العصافير", "region": "ريف دمشق", "line": "دير العصافير، ريف دمشق", "note": "بدأ اليوم من طاولة التسجيل: بطاقات وأوراق ودور ينتظر. جلسنا مع مختار البلدة ليحكي عن الحاجة وعن الشتاء، وانتهينا في الشارع مع رجل يحمل سلّته إلى البيت."}]</script>
+ <script type="application/json" id="projects-data">[{"slug": "kanaf-idlib", "date": "2026-01-06", "tc": "01:00:12:08", "loop": "loop.mp4", "stills": ["01-flare", "02-aerial", "03-walk", "04-street", "05-camp", "06-kids", "07-alley", "08-logo"], "take": "01", "place": "خربة الجوز", "region": "إدلب", "line": "خربة الجوز، إدلب", "note": "رافقنا حملة توزيع المساعدات بين المخيمات، ووثّقناها من الأرض ومن الجو. كان السؤال: كيف ننقل الأثر بصدق، دون أن نمسّ كرامة أحد؟", "yt": ""}, {"slug": "kanaf-busra", "date": "2026-01-25", "tc": "02:00:04:16", "loop": "loop.mp4", "stills": ["01-theatre", "02-ruins-bag", "04-arch", "05-bag", "06-cards", "03-aerial"], "take": "02", "place": "بصرى الشام", "region": "درعا", "line": "بصرى الشام، درعا", "note": "بين حجارة المدرج الروماني والقلعة، وصلت المساعدات إلى العائلات عبر مركز التوزيع في المدينة. صوّرنا بصرى من الجو، وجلسنا مع وجهائها ليرووا الحكاية بأصواتهم.", "yt": ""}, {"slug": "kanaf-latakia", "date": "2026-01-21", "tc": "03:00:20:11", "loop": "loop.mp4", "stills": ["01-child", "02-together", "03-aerial", "04-alley", "05-ruins", "06-walk", "07-bag", "08-town"], "take": "03", "place": "سلمى وكنسبا", "region": "ريف اللاذقية", "line": "سلمى وكنسبا، ريف اللاذقية", "note": "قرى جبلية ما زالت تحمل آثار الحرب. مشينا مع فريق التوزيع بين البيوت المهدّمة، وصوّرنا الطريق كما هو: بارداً وطويلاً، وفي آخره عائلة تنتظر.", "yt": ""}, {"slug": "kanaf-sweida", "date": "2026-01-15", "tc": "04:01:00:04", "loop": "loop.mp4", "stills": ["01-walk", "02-aerial", "03-trucks", "05-carry", "06-ruins", "04-village", "07-hill", "08-girl"], "take": "04", "place": "ريف السويداء", "region": "جنوب سوريا", "line": "ريف السويداء، جنوب سوريا", "note": "أرض بازلتية سوداء وبيوت مهدّمة، وعائلات نازحة تنتظر الشتاء. صوّرنا الطريق من الجو، ثم نزلنا إلى الأرض حيث حمل الأهل وأطفالهم السلال إلى بيوتهم. وُزّعت هنا ٢٠٢٠ سلة شتوية.", "yt": ""}, {"slug": "kanaf-musayfira", "date": "2026-01-26", "tc": "05:00:14:07", "loop": "loop.mp4", "stills": ["01-smile", "02-walk", "03-aerial", "04-olives", "05-queue", "06-peace", "07-bag", "08-town"], "take": "05", "place": "المسيفرة", "region": "درعا", "line": "المسيفرة، درعا", "note": "صوّرنا توزيع كسوة الشتاء في مركز البلدة وتحت أشجار الزيتون، وتركنا العاملين في الميدان يروون الحكاية بأصواتهم. وانتهى اليوم كما يجب أن ينتهي: بابتسامة طفل.", "yt": ""}, {"slug": "kanaf-andan", "date": "2026-02-06", "tc": "06:01:20:06", "loop": "loop.mp4", "stills": ["01-rack", "03-outside", "05-coats", "02-banner", "06-carry", "07-pink", "04-team", "08-bags"], "take": "06", "place": "عندان", "region": "حلب", "line": "عندان، حلب", "note": "داخل مستودع في عندان، صار التوزيع أشبه بمتجر صغير: معاطف معلّقة بألوانها، وأمهات يخترن مقاسات أطفالهن. صوّرنا بهدوء ومن مسافة، احتراماً لخصوصية العائلات.", "yt": ""}, {"slug": "kanaf-deir-asafir", "date": "2026-02-13", "tc": "07:00:08:20", "loop": "loop.mp4", "stills": ["01-elder", "02-cards", "03-street", "04-centre", "05-card", "06-bag", "07-hands", "08-desk"], "take": "07", "place": "دير العصافير", "region": "ريف دمشق", "line": "دير العصافير، ريف دمشق", "note": "بدأ اليوم من طاولة التسجيل: بطاقات وأوراق ودور ينتظر. جلسنا مع مختار البلدة ليحكي عن الحاجة وعن الشتاء، وانتهينا في الشارع مع رجل يحمل سلّته إلى البيت.", "yt": ""}]</script>
 </main>
-<script src="/main.js" defer></script>
+<script src="/main.js?v=0975ae3b" defer></script>
 </body>
 </html>
