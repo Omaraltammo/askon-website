@@ -36,7 +36,7 @@
 /* 2. Why we ask: a tangled line straightens, then bends into a question mark, exactly as far as the page is scrolled */
 (function () {
   var A = ASKON, pin = document.getElementById("wy"); if (!pin || A.reduce) return;
-  var path = document.getElementById("wy-p"), dot = document.getElementById("wy-d"), beats = A.all(".wy-b", pin), N = 140, WY = document.documentElement.classList.contains("dotted") ? 0.66 : 1, cur = -1, want = 0, now = -1, raf = 0, near = false;
+  var path = document.getElementById("wy-p"), dot = document.getElementById("wy-d"), beats = A.all(".wy-b", pin), N = 140, WY = document.documentElement.classList.contains("dotted") ? 0.66 : 1, cur = -1, want = 0, now = -1, raf = 0, lt = 0, near = false;
   pin.classList.add("live");
   function ez(x) { x = A.clamp(x, 0, 1); return x * x * (3 - 2 * x); }
   function tangle(u) { return [900 - 520 * u + 170 * Math.sin(u * 15), 400 + 115 * Math.sin(u * 21 + 0.6) * Math.sin(Math.PI * u) + 40 * Math.cos(u * 9)]; }
@@ -58,8 +58,8 @@
   function aim() { var r = pin.getBoundingClientRect(), room = r.height - pin.firstElementChild.offsetHeight; want = A.clamp((73 - r.top) / Math.max(1, room) / WY, 0, 1); if (near && !raf) raf = requestAnimationFrame(step); }
   function step() {
     raf = 0; if (now < 0) now = want;
-    now += (want - now) * 0.18; if (Math.abs(want - now) < 0.0015) now = want;
-    draw(now); if (now !== want) raf = requestAnimationFrame(step);
+    var t = performance.now(); now += (want - now) * (1 - Math.exp(-Math.min(400, Math.max(8, t - (lt || t - 16))) / 80)); lt = t; if (Math.abs(want - now) < 0.0015) now = want;
+    draw(now); if (now !== want) raf = requestAnimationFrame(step); else lt = 0;
   }
   A.see(pin, function (on) { near = on; aim(); }, { rootMargin: "200px 0px" });
   addEventListener("scroll", aim, { passive: true }); addEventListener("resize", aim); draw(0);
@@ -546,7 +546,7 @@
     { on: board, at: function () { return box(board._hold && lo ? lo : rec); } },
     { on: cb, at: function () { return box(cb, 66); } }];
   function land() { var r = card.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height, r: 14 }; }
-  var L = [], q = 0, d = -1, raf = 0, until = 0, px = 0, py = 0, holder = -9;
+  var L = [], q = 0, d = -1, raf = 0, until = 0, last = 0, px = 0, py = 0, holder = -9;
   function measure() {      // where, in page pixels, each flight begins and ends
     var hd = A.hd(), H = innerHeight, t = function (e) { return A.top(e) - hd; }, w0 = t(wy), room = wy.offsetHeight - wy.firstElementChild.offsetHeight, end = function (s, p) { return p && p.on ? t(p.box) + p.px : t(s) + 0.12 * H; };
     var P = A.pins, max = de.scrollHeight - innerHeight;
@@ -560,14 +560,15 @@
     if (k === 7 && board._hold) setTimeout(function () { if (holder === 7) board._go(); }, 450);      // the dot is home in the logo: now the board may start
   }
   function draw() {
-    raf = 0; var now = performance.now(), y = scrollY, live = now < until, i;
+    raf = 0; var now = performance.now(), y = scrollY, live = now < until, i, g = 1 - Math.exp(-Math.min(400, Math.max(8, now - (last || now - 16))) / 56);      // by time, not by frame: a slow phone keeps up
+    last = now;
     A.pins.forEach(function (o) {
       if (!o.on) return; var w = o.want(); if (o.p === w) return;
-      if (o.p < 0) o.p = w; else { o.p += (w - o.p) * 0.24; if (Math.abs(w - o.p) < 0.0012) o.p = w; else live = true; } o.fn(o.p);
+      if (o.p < 0) o.p = w; else { o.p += (w - o.p) * g; if (Math.abs(w - o.p) < 0.0012) o.p = w; else live = true; } o.fn(o.p);
     });
     q = 0; for (i = 0; i < L.length; i++) q += A.clamp((y - L[i][0]) / (L[i][1] - L[i][0]), 0, 1);
     if (d < 0) d = q; if (q - d > 1.3) d = q - 1; if (d - q > 1.3) d = q + 1;
-    d += (q - d) * 0.26; if (Math.abs(q - d) < 0.003) d = q; else live = true;
+    d += (q - d) * g; if (Math.abs(q - d) < 0.003) d = q; else live = true;
     var k = Math.min(N.length - 2, Math.floor(d)), f = d - k; if (f >= 1) { k++; f = 0; }
     if (q > 0.3 && !win.src) win.src = IRIS;
     var full = f === 0 && k === 2, rest = f === 0 && !full;
@@ -588,7 +589,7 @@
       el.style.transform = "translate(" + (x - w / 2).toFixed(1) + "px," + (Y - h / 2).toFixed(1) + "px)" + (st > 0.01 ? " rotate(" + Math.atan2(vy, vx).toFixed(3) + "rad) scale(" + (1 + st).toFixed(3) + "," + (1 - st * 0.55).toFixed(3) + ")" : "");
       win.style.opacity = pic; body.style.opacity = fill; el.classList.toggle("edge", fill < 1); live = live || st > 0.01;
     }
-    if (live) kick();
+    if (live) kick(); else last = 0;
   }
   function kick() { if (!raf) raf = requestAnimationFrame(draw); }
   function more() { until = performance.now() + 700; kick(); }
