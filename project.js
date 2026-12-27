@@ -152,15 +152,5 @@
     else if (k === "k" && video && si === 0) { e.preventDefault(); if (video.paused) video.play(); else video.pause(); }
   });
 
-  /* the next project: the dot fills the screen, and that page opens under it */
-  var nx = $("nx");
-  A.see(nx, function (on) { if (on) { nx.classList.add("in"); A.src(nx.querySelector("img")); } }, { threshold: 0.15 });
-  nx.querySelector("h2 a").addEventListener("click", function (e) {
-    if (A.reduce || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); var url = this.href, r = nx.querySelector(".nx-dot").getBoundingClientRect(), c = document.createElement("div");
-    c.className = "pm-fill"; c.style.setProperty("--x", r.left + r.width / 2 + "px"); c.style.setProperty("--y", r.top + r.height / 2 + "px"); document.body.appendChild(c); try { sessionStorage.setItem("askon-dot", "1"); } catch (x) {}
-    setTimeout(function () { location.href = url; }, 480);
-  });
-  addEventListener("pageshow", function (e) { if (e.persisted) { A.all(".pm-fill").forEach(function (c) { c.remove(); }); try { sessionStorage.removeItem("askon-dot"); } catch (x) {} } });
-
   mark(0); size(); main.classList.add("ready"); if (n > 1) { load(full(1)); load(thumb(1)); }
 })();

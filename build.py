@@ -51,7 +51,7 @@ C = {
        "A creative and financial proposal, a scope of work, and a timeline.",
        "A reviewed version, ready for your notes.",
        "Files in order and in every format, with safe copies."],
- steps=[("Ask.","We sit with you and understand what you want to change, and for whom."),("Think.","We develop the idea, and choose its form and who will work on it."),("Agree.","We put everything on paper before we begin."),("Make.","We work to the plan, and review every piece four times."),("Deliver.","We hand over the work, then measure its impact after launch.")],
+ steps=[("Ask.","We sit with you and understand what you want to change, and for whom."),("Think.","We develop the idea, and choose its form and who will work on it."),("Agree.","We put everything on paper before we begin."),("Make.","We work to the plan, and review every piece four times."),("Deliver.","We hand over the work, then follow up with you after launch.")],
  ah="From Damascus.",
  ap1="Askon Creative is a creative agency in Damascus. We work with government bodies, organisations and companies, and take the deadline as seriously as the idea. Behind every project is a specialist team, and one manager who stays with you until delivery.",
  ap2="Our mark holds two buttons: play and record.<br>The triangle is the A in Ask. The circle is the O in On.<br>We ask, then we press record.",
@@ -96,7 +96,7 @@ C = {
        "عرض فني ومالي، ونطاق عمل، وجدول زمني.",
        "نسخة مراجَعة، جاهزة لملاحظاتك.",
        "ملفات مرتّبة بكل الصيغ، ونسخ محفوظة بأمان."],
- steps=[("نسأل.","نجلس معك، ونفهم ما تريد تغييره، ولمن تتوجّه."),("نفكّر.","نطوّر الفكرة، ونختار شكلها ومن سيعمل عليها."),("نتّفق.","نضع كل شيء على الورق قبل أن نبدأ."),("ننفّذ.","نعمل بحسب الخطة، ونراجع كل مادة أربع مرات."),("نسلّم ونتابع.","نسلّم العمل، ثم نقيس أثره بعد النشر.")],
+ steps=[("نسأل.","نجلس معك، ونفهم ما تريد تغييره، ولمن تتوجّه."),("نفكّر.","نطوّر الفكرة، ونختار شكلها ومن سيعمل عليها."),("نتّفق.","نضع كل شيء على الورق قبل أن نبدأ."),("ننفّذ.","نعمل بحسب الخطة، ونراجع كل مادة أربع مرات."),("نسلّم ونتابع.","نسلّم العمل، ثم نتابع معك بعد النشر.")],
  ah="من دمشق.",
  ap1="آسكون كرييتف وكالة إبداعية في دمشق. نعمل مع جهات حكومية ومنظمات وشركات، ونأخذ الموعد على محمل الجد كما نأخذ الفكرة. خلف كل مشروع فريق متخصص، ومدير واحد يبقى معك حتى التسليم.",
  ap2="في شعارنا زرّان: التشغيل والتسجيل.<br>المثلث حرف A من Ask، والدائرة حرف O من On.<br>نسأل، ثم نضغط تسجيل.",
@@ -175,11 +175,21 @@ def header(lang, en_path, ar_path):
             f'<a class="lang" href="{other_href}" hreflang="{"en" if ar else "ar"}" lang="{"en" if ar else "ar"}" aria-label="{c["other_label"]}">{c["other"]}</a>'
             f'<a class="btn" href="{pre}/quote.html">{c["b1"]}</a></nav></div></header>')
 
+PHONE = "+963959401656"; PHONE_T = "+963 959 401 656"
+SOCIAL = ["https://www.instagram.com/askon.sy/", "https://www.youtube.com/@AskonCreative"]
+SOC_ICON = {"Instagram": '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle class="f" cx="16.9" cy="7.1" r="1.1"/></svg>',
+            "YouTube": '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path class="f" d="M10 9.2v5.6l5-2.8z"/></svg>',
+            "WhatsApp": '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20l1.2-4A8.3 8.3 0 1 1 8.3 19z"/><path d="M9 8.6c0 3.4 3 6.4 6.4 6.4l.6-1.8-2-1-.9 1c-1.2-.5-1.9-1.2-2.3-2.3l1-.9-1-2z"/></svg>'}
+def social(l, wa=False):
+    x = [("Instagram", SOCIAL[0]), ("YouTube", SOCIAL[1])] + ([("WhatsApp", "https://wa.me/" + PHONE[1:])] if wa else [])
+    return '<ul class="soc">' + "".join(f'<li><a href="{h}" target="_blank" rel="noopener" aria-label="{n}">{SOC_ICON[n]}</a></li>' for n, h in x) + "</ul>"
+
 def footer(lang):
     c = C[lang]
     return (f'<footer id="site-footer" class="site-footer"><div class="wrap">{brand(lang,44)}<p>{c["tag"]}</p>'
             f'<p>{c["city"]}<span class="sep"></span><a class="ltr" href="mailto:info@askonltd.com">info@askonltd.com</a></p>'
-            f'<p>{c["copy"]}</p>'
+            f'{social(lang, True)}'
+            f'<p>{c["copy"]}<span class="sep"></span><a href="{"/ar" if lang == "ar" else ""}/privacy.html">{PRIV[lang]["link"]}</a></p>'
             f'<button type="button" class="motion-tgl" id="motion-tgl" aria-pressed="false" data-on="{MOTION[lang][0]}" data-off="{MOTION[lang][1]}">'
             f'<span class="mi" aria-hidden="true"></span><span class="ml">{MOTION[lang][0]}</span></button></div></footer>')
 
@@ -200,7 +210,7 @@ def jsonld(lang):
             "hasOfferCatalog": {"@type": "OfferCatalog", "name": SVC_TXT[lang]["all"], "itemListElement": [
                 {"@type": "Offer", "itemOffered": {"@type": "Service", "name": svc_name(k, lang), "url": SITE + svc_path(sv, lang)}} for k, sv in enumerate(SVC)]},
             "alternateName": "آسكون كرييتف", "url": SITE + "/", "logo": SITE + "/assets/askon-logo-ink.svg",
-            "description": C["en"]["d"], "email": "info@askonltd.com", "telephone": "+963959654951",
+            "description": C["en"]["d"], "email": "info@askonltd.com", "telephone": PHONE, "sameAs": SOCIAL,
             "address": {"@type": "PostalAddress", "streetAddress": "64/26 Al-Adawi Commercial Complex, Al-Adawi District",
                         "addressLocality": "Damascus", "addressCountry": "SY"}}
 
@@ -447,8 +457,8 @@ def contact_block(l):
  <img class="ct-ph" src="/assets/home/kiswa-latakia.webp" alt="" width="1280" height="720" loading="lazy">
  <form id="contact-form" class="wrap" novalidate data-sending="{v["sending"]}">
   <div class="ct-top"><p class="ct-st" id="ct-st" data-stby="{v["ready"]}" data-count="{v["ready"]}" data-rec="{v["recording"]}" data-done="{v["saved"]}"><i></i><span>{v["ready"]}</span></p>
-   <ul class="ct-in"><li><a class="ltr" href="mailto:info@askonltd.com">info@askonltd.com</a></li><li><a class="ltr" href="tel:+963959654951">+963 959 654 951</a></li><li><a class="ltr" href="tel:+963959401656">+963 959 401 656</a></li>
-    <li><a class="ct-wa" href="https://wa.me/963959654951" target="_blank" rel="noopener">{c["wa"]}</a></li></ul></div>
+   <ul class="ct-in"><li><a class="ltr" href="mailto:info@askonltd.com">info@askonltd.com</a></li><li><a class="ltr" href="tel:{PHONE}">{PHONE_T}</a></li>
+    <li><a class="ct-wa" href="https://wa.me/{PHONE[1:]}" target="_blank" rel="noopener">{c["wa"]}</a></li></ul>{social(l)}</div>
   <div class="ct-sc" id="ct-sc"><h2>{c["ch"]}</h2><p class="ct-q" id="ct-q" aria-hidden="true"></p><p class="ct-w" id="ct-w" aria-hidden="true">{v["ph"]}</p>
    <div class="ct-ok" id="ct-ok"><b>{v["ok_h"]}</b><p>{v["ok_p"]} <span class="ltr" id="ct-ref"></span></p><button type="button" class="linkbtn" id="ct-again">{v["again"]}</button></div>
    <b class="ct-n" id="ct-n" aria-hidden="true">3</b></div>
@@ -838,11 +848,7 @@ def project_page(pr, l):
   </div>
  </div>
  </div></div>
- <section class="nx on-ink" id="nx" aria-labelledby="nx-t">
-  <img data-src="/assets/work/{nxt["coverages"][0]["slug"]}/{nxt["coverages"][0]["stills"][0]}.webp" alt="" width="1600" height="900">
-  <div class="wrap"><div><p>{p["next"]}</p><h2 id="nx-t"><a href="{pre}/projects/{nxt["slug"]}.html">{nxt[l]["title"]}<span class="nx-dot" aria-hidden="true"></span></a></h2><p>{cov_count(len(nxt["coverages"]), l)}</p></div>
-  <a class="btn" href="{pre}/quote.html">{c["b1h"]}</a></div>
- </section>
+ {next_block(l, f'{pre}/projects/{nxt["slug"]}.html', nxt[l]["title"], (p["next"], cov_count(len(nxt["coverages"]), l)), f'/assets/work/{nxt["coverages"][0]["slug"]}/{nxt["coverages"][0]["stills"][0]}.webp', c)}
  <script type="application/json" id="projects-data">{data}</script>
 </main>
 <script src="{ver("main.js")}" defer></script>
@@ -913,11 +919,11 @@ SVC = [
   ar=dict(title="الاستشارات وإدارة المشاريع الإبداعية", seo="الاستشارات الإبداعية وإدارة المشاريع في دمشق | آسكون كرييتف",
           desc="استشارات إبداعية وإدارة مشاريع للشركات والمؤسسات في سوريا: نشخّص الاحتياج، ونصمّم الحل، ونقدّم عرضاً واحداً بسعر واحد وجدولاً زمنياً واضحاً.",
           intro="قد تعرف إلى أين تريد الوصول، ولا تعرف بعد كيف. نجلس معك، ونحدّد المشكلة، ثم نقترح حلاً كاملاً بعرض واحد وجدول واضح، ونديره حتى التسليم.",
-          inc=["اجتماع لتشخيص الاحتياج والنتيجة المطلوبة", "تصميم الحل والفريق المناسب", "عرض فني ومالي واحد بسعر واحد", "جدول زمني ونطاق عمل واضحان", "إدارة المشروع حتى التسليم وقياس الأثر"]),
+          inc=["اجتماع لتشخيص الاحتياج والنتيجة المطلوبة", "تصميم الحل والفريق المناسب", "عرض فني ومالي واحد بسعر واحد", "جدول زمني ونطاق عمل واضحان", "إدارة المشروع حتى التسليم"]),
   en=dict(title="Creative consulting and project management", seo="Creative consulting and project management in Damascus | Askon Creative",
           desc="Creative consulting and project management for companies and organisations in Syria: we diagnose the need, design the solution, and give one proposal at one price with a clear timeline.",
           intro="You may know where you want to get to, and not yet how. We sit with you, define the problem, then propose a complete solution with one proposal and a clear timeline, and run it through to delivery.",
-          inc=["A meeting to diagnose the need and the result you want", "Designing the solution and the right team", "One creative and financial proposal at one price", "A clear timeline and scope of work", "Running the project to delivery and measuring impact"])),
+          inc=["A meeting to diagnose the need and the result you want", "Designing the solution and the right team", "One creative and financial proposal at one price", "A clear timeline and scope of work", "Running the project through to delivery"])),
 ]
 SVC_TXT = {
  "ar": dict(home="الرئيسية", all="ما نصنعه", all_t="خدماتنا | آسكون كرييتف",
@@ -939,49 +945,127 @@ def svc_crumbs(l, items):
     return {"@context": "https://schema.org", "@type": "BreadcrumbList",
             "itemListElement": [{"@type": "ListItem", "position": k + 1, "name": n, "item": SITE + u} for k, (n, u) in enumerate(items)]}
 
+# ---------------------------------------------------------------- service pages: every service shows itself (service.js, service.css)
+# One line per step: (title, sentence). The number of steps is the length of the scroll.
+DEMO_TXT = {
+"ar": {
+ "video-production": [("نكتب.", "مشهد واحد على الورق، قبل أن تتحرّك الكاميرا."), ("نرسم.", "نرسم الإطار، فيعرف الفريق ما سيصوّره."), ("نصوّر.", "نلتقط المشهد بأكبر قدر من التفاصيل."), ("نلوّن.", "نمنحه لونه ومزاجه."), ("نسلّم.", "نسخة لكل شاشة.")],
+ "cinematic-production": [("المكان.", "نبدأ من المكان، ونترك له وقته."), ("الاقتراب.", "ندخل إليه مع أهله."), ("الذروة.", "هنا يقع السؤال الذي بُني عليه الفيلم."), ("الصمت.", "لقطة طويلة، بلا كلام."), ("النهاية.", "ونترك للمشاهد ما يحمله معه.")],
+ "documentation": [("نوثّق.", "في الميدان، كما يحدث."), ("نرتّب.", "كل مادة في مكانها."), ("نسمّي.", "المكان، والتاريخ، والرقم."), ("نحفظ.", "ثلاث نسخ، على وسيطين، وواحدة خارج المكتب.")],
+ "photography": [("نركّز.", "التركيز يقول للعين أين تنظر أولاً. اسحب النقطة."), ("ننقل التركيز.", "تتغيّر القصة، والمكان نفسه."), ("نضبط الضوء.", "بلا زيادة ولا نقصان."), ("نسلّم.", "صورة جاهزة للنشر والطباعة.")],
+ "graphic-design": [("نقيس.", "يبدأ الشعار بشبكة، لا بزخرفة."), ("نبني.", "شكل واحد، يُعرف من بعيد."), ("ننظّم.", "ألوان وخطوط وقواعد تجمعها."), ("نطبّق.", "العلامة نفسها، في كل مكان تظهر فيه.")],
+ "social-media": [("نقرأ.", "نقرأ الاتجاهات، ونختار ما يناسبك منها."), ("نخطّط.", "شهر كامل على صفحة واحدة."), ("ننفّذ.", "تصوير، ومونتاج، وتصميم."), ("نكتب.", "كابشن لكل منشور."), ("تستلم.", "كل مادة جاهزة للنشر، وحساباتك بإدارتك.")],
+ "consulting": [("نسأل.", "ما النتيجة التي تريد الوصول إليها؟"), ("نشخّص.", "نستبعد ما لا يخدمها."), ("نختار.", "طريق واحد، وفريق يناسبه."), ("نقدّم.", "عرض واحد، بسعر واحد، وجدول واضح.")],
+},
+"en": {
+ "video-production": [("Write.", "One scene on paper, before the camera moves."), ("Draw.", "We draw the frame, so the crew knows what to shoot."), ("Shoot.", "We capture the scene with as much detail as it holds."), ("Grade.", "We give it its colour and its mood."), ("Deliver.", "A version for every screen.")],
+ "cinematic-production": [("The place.", "We start with the place, and give it time."), ("Closer.", "We enter it with its people."), ("The peak.", "Here is the question the film was built on."), ("Silence.", "One long shot, no words."), ("The end.", "And the viewer keeps something to carry.")],
+ "documentation": [("Document.", "In the field, as it happens."), ("Order.", "Every piece in its place."), ("Name.", "The place, the date, the number."), ("Keep.", "Three copies, on two media, one outside the office.")],
+ "photography": [("Focus.", "Focus tells the eye where to look first. Drag the dot."), ("Shift it.", "The story changes. The place stays the same."), ("Set the light.", "No more than it needs, and no less."), ("Deliver.", "A photograph ready for web and print.")],
+ "graphic-design": [("Measure.", "A mark starts with a grid, not with decoration."), ("Build.", "One shape, known from a distance."), ("Organise.", "Colours, type, and the rules that join them."), ("Apply.", "The same mark, everywhere it appears.")],
+ "social-media": [("Read.", "We read the trends, and choose the ones that suit you."), ("Plan.", "A whole month on one page."), ("Make.", "Filming, editing and design."), ("Write.", "A caption for every post."), ("Yours.", "Every piece ready to publish, and your accounts in your hands.")],
+ "consulting": [("Ask.", "What result do you want to reach?"), ("Diagnose.", "We rule out what doesn't serve it."), ("Choose.", "One road, and the right team for it."), ("Propose.", "One proposal, one price, a clear timeline.")],
+}}
+DEMO_UI = {
+"ar": dict(steps="الخطوات", script="خارجي. نهار. مخيم على سفح جبل.", script2="رجلان يمشيان بين الخيام. الكاميرا خلفهما، على مستوى الكتف.", scene="المشهد 05", copies=["نسخة العمل", "نسخة احتياطية", "خارج المكتب"],
+           type_="أ ب ج", days="خطة الشهر", caption="بصرى الشام من الأعلى. مدرّج من حجر أسود، ومدينة تكبر حوله.", ready="جاهز للنشر", kinds=["ريل", "صورة", "تصميم"], trend="الاتجاه", plan="خطة المشروع", lines=["الاحتياج", "الحل", "الفريق", "الجدول", "السعر"], next="الخدمة التالية"),
+"en": dict(steps="Steps", script="EXT. DAY. A camp on a hillside.", script2="Two men walk between the tents. The camera follows at shoulder height.", scene="Scene 05", copies=["Working copy", "Backup", "Off site"],
+           type_="Aa Bb", days="The month", caption="Bosra al-Sham from above. A theatre of black stone, and a town growing around it.", ready="Ready to publish", kinds=["Reel", "Photo", "Design"], trend="Trend", plan="Project plan", lines=["The need", "The solution", "The team", "The timeline", "The price"], next="Next service"),
+}
+MARK = '<path class="mk-a" d="M161.6 27.2 L177.8 55.5 L140.6 119.8 L215.1 119.8 L231.2 147.9 L92 147.9 Z"/><circle class="mk-o" cx="182.4" cy="98.5" r="16.3"/>'
+W_ = "/assets/work/"
+
+def svc_demo(slug, l):
+    u = DEMO_UI[l]
+    def im(p, cls="", lazy=False): return f'<img{f" class={chr(34)}{cls}{chr(34)}" if cls else ""} src="{p}" alt="" width="1600" height="900"{" loading=" + chr(34) + "lazy" + chr(34) if lazy else ""}>'
+    def mark(cls): return f'<svg class="{cls}" viewBox="88 20 148 132" focusable="false">{MARK}</svg>'
+    if slug == "video-production":
+        g = W_ + "kanaf-idlib/05-camp.webp"
+        return (f'<div class="dv fr"><div class="ly dv-s"><small>{u["scene"]}</small><b>{u["script"]}</b><p>{u["script2"]}</p></div>'
+                f'<div class="ly">{im("/assets/services/frame-sketch.webp")}</div><div class="ly dv-r">{im("/assets/services/frame-flat.webp")}<i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i></div><div class="ly">{im(g)}</div>'
+                f'<div class="ly dv-v"><span class="a169">{im(g)}</span><span class="a11">{im(g)}</span><span class="a916">{im(g)}</span></div>'
+                f'<u data-at="0 2 4"></u><u data-at="1 3"></u></div>')
+    if slug == "cinematic-production":
+        S = ["kiswa-latakia/02-mountain", "kanaf-latakia/05-ruins", "kanaf-sweida/06-ruins", "kanaf-latakia/01-child", "kanaf-idlib/01-flare"]
+        return ('<div class="dc"><div class="dc-f fr">' + "".join(f'<div class="ly">{im(W_ + s + ".webp")}</div>' for s in S) + '</div>'
+                '<svg class="dc-a" viewBox="0 0 1000 170" focusable="false"><path id="dc-p" d="M20 150 C230 150 330 20 500 20 S790 150 980 118"/></svg></div>')
+    if slug == "documentation":
+        F = ["kanaf-busra/01-theatre", "kanaf-idlib/02-aerial", "kanaf-busra/02-ruins-bag", "kanaf-latakia/03-aerial", "kanaf-busra/05-bag", "kanaf-latakia/05-ruins", "kanaf-sweida/02-aerial", "kanaf-idlib/05-camp"]
+        dates = {cv["slug"]: cv["date"] for p in PROJECTS for cv in p["coverages"]}; seen = {}
+        def fig(k, f):
+            d = f.split("/")[0]; seen[d] = seen.get(d, 0) + 1
+            return f'<span class="dd-i">{im(W_ + f + "-t.webp")}<em class="ltr">{d.split("-", 1)[1]}_{dates[d]}_{seen[d]:02d}</em></span>'
+        a = "".join(fig(k, f) for k, f in enumerate(F)); b = "".join(f'<span class="dd-i">{im(W_ + f + "-t.webp", lazy=True)}</span>' for f in F)
+        return (f'<div class="dd"><div class="dd-set s0">{a}<b>{u["copies"][0]}</b><u data-at="3"></u><u class="p2" data-at="2"></u></div><div class="dd-set s1">{b}<b>{u["copies"][1]}</b><i></i></div><div class="dd-set s2">{b}<b>{u["copies"][2]}</b><i></i></div>'
+                '<u class="p0" data-at="0"></u><u class="p1" data-at="1"></u></div>')
+    if slug == "photography":
+        g = W_ + "kanaf-busra/05-bag.webp"
+        return f'<div class="dp"><div class="dp-f">{im(g, "bl")}{im(g, "sh")}<span class="dp-m"></span><u class="p0" data-at="0"></u><u class="p1" data-at="1"></u><u class="p2" data-at="2"></u><u class="p3" data-at="3"></u></div></div>'
+    if slug == "graphic-design":
+        grid = "".join(f'<path d="M{x} 0V180"/>' for x in range(80, 250, 17)) + "".join(f'<path d="M60 {y}H260"/>' for y in range(12, 180, 17))
+        return (f'<div class="dg"><svg class="dg-m" viewBox="60 0 200 180" focusable="false"><g class="gr">{grid}</g><circle class="gl" cx="182.4" cy="98.5" r="26"/><circle class="gl" cx="182.4" cy="98.5" r="70"/>{MARK}<circle class="gp" data-at="0 1" cx="182.4" cy="98.5" r="16.3"/></svg>'
+                f'<div class="dg-s"><span class="w1"></span><span class="w2" data-at="2"></span><span class="w3"></span><span class="w4"></span><b>{u["type_"]}</b></div>'
+                f'<div class="dg-u"><span class="u1">{mark("mk")}</span><span class="u2">{mark("mk")}<i></i><i></i><i></i></span><span class="u3">{mark("mk")}</span><span class="u4"><svg class="mk" viewBox="88 20 148 132" focusable="false">{MARK}<circle class="gp" data-at="3" cx="182.4" cy="98.5" r="16.3"/></svg></span></div></div>')
+    if slug == "social-media":
+        kind = "0.1..2.|.0.2.1.|1..0..2|.2.1.0."
+        cells = ""; n = 0
+        for r, row in enumerate(kind.split("|")):
+            for ch in row:
+                n += 1; at = {9: ' data-at="1"', 13: ""}.get(n, "")
+                cells += f'<span class="{"k" + ch if ch != "." else "e"}"{at}><em>{n}</em>{"<i></i>" if ch != "." else ""}</span>'
+        leg = "".join(f'<span class="k{k}"><i></i>{x}</span>' for k, x in enumerate(u["kinds"]))
+        return (f'<div class="ds"><div class="ds-c"><div class="ds-h"><b>{u["days"]}</b>{leg}</div><div class="ds-g">{cells}<svg class="ds-t" viewBox="0 0 700 240" preserveAspectRatio="none" focusable="false"><path d="M10 206 C80 196 120 214 180 176 S290 190 340 128 S430 150 480 74 S620 60 690 22"/></svg><u class="p0" data-at="0"></u></div></div>'
+                f'<div class="ds-p"><div class="ds-i">{im(W_ + "kanaf-busra/01-theatre.webp")}<u data-at="2"></u><u class="p3" data-at="3"></u></div><p>{u["caption"]}</p><span class="ds-ok"><u data-at="4"></u>{u["ready"]}</span></div></div>')
+    # consulting
+    return (f'<div class="dk"><svg viewBox="0 0 640 400" focusable="false"><g class="no"><path d="M70 200 C170 200 170 60 270 60"/><path d="M270 60 C360 60 360 24 440 24 M270 60 C360 60 360 96 440 96"/><path d="M70 200 C170 200 170 340 270 340"/><path d="M270 340 C360 340 360 304 440 304 M270 340 C360 340 360 376 440 376"/><circle cx="270" cy="60" r="9"/><circle cx="270" cy="340" r="9"/><circle cx="440" cy="24" r="7"/><circle cx="440" cy="96" r="7"/><circle cx="440" cy="304" r="7"/><circle cx="440" cy="376" r="7"/></g>'
+            '<path class="no2" d="M270 200 C360 200 360 160 440 160"/><circle class="no2" cx="440" cy="160" r="7"/><path class="w0" d="M70 200 H270"/><path class="w1" d="M270 200 C360 200 360 240 440 240"/><circle class="st" cx="70" cy="200" r="11"/><circle class="st" cx="270" cy="200" r="9"/><circle class="st" cx="440" cy="240" r="7"/>'
+            '<circle class="gp" data-at="0" cx="70" cy="200" r="22"/><circle class="gp" data-at="1" cx="270" cy="200" r="17"/><circle class="gp" data-at="2" cx="440" cy="240" r="17"/></svg>'
+            f'<div class="dk-p"><b>{u["plan"]}</b><ul>' + "".join(f"<li>{x}</li>" for x in u["lines"]) + '</ul><u data-at="3"></u></div></div>')
+
+def next_block(l, href, title, line, img, c):
+    head_, _, tail = title.rpartition(" "); dot = '<span class="nx-dot" aria-hidden="true"></span>'; title = f'{head_ + " " if head_ else ""}<span class="nw">{tail}{dot}</span>'      # the dot never drops to a line of its own
+    return f'''<section class="nx on-ink" id="nx" aria-labelledby="nx-t">
+  <img data-src="{img}" alt="" width="1600" height="900">
+  <div class="wrap"><div><p>{line[0]}</p><h2 id="nx-t"><a href="{href}">{title}</a></h2>{f"<p>{line[1]}</p>" if line[1] else ""}</div>
+  <a class="btn" href="{"/ar" if l == "ar" else ""}/quote.html">{c["b1h"]}</a></div>
+ </section>'''
+
 def service_page(i, l):
-    sv = SVC[i]; f = sv[l]; t = SVC_TXT[l]; c = C[l]; ar = l == "ar"; pre = "/ar" if ar else ""
+    sv = SVC[i]; f = sv[l]; t = SVC_TXT[l]; c = C[l]; ar = l == "ar"; pre = "/ar" if ar else ""; slug = sv["slug"]; steps = DEMO_TXT[l][slug]; u = DEMO_UI[l]
     en_path, ar_path = svc_path(sv, "en"), svc_path(sv, "ar")
-    arrow = "←" if ar else "→"
     ld = [{"@context": "https://schema.org", "@type": "Service", "name": svc_name(i, l), "serviceType": svc_name(i, "en"),
            "description": f["desc"], "url": SITE + svc_path(sv, l), "areaServed": {"@type": "Country", "name": t["area"]},
            "provider": {"@type": "ProfessionalService", "name": C["en"]["name"], "alternateName": C["ar"]["name"], "url": SITE + "/",
-                        "telephone": "+963959654951", "email": "info@askonltd.com",
+                        "telephone": PHONE, "email": "info@askonltd.com", "sameAs": SOCIAL,
                         "address": {"@type": "PostalAddress", "addressLocality": "Damascus", "addressCountry": "SY"}}},
           svc_crumbs(l, [(t["home"], pre + "/"), (t["all"], pre + "/services.html"), (svc_name(i, l), svc_path(sv, l))])]
-    inc = "".join(f'<li><span class="tc ltr">{k+1:02d}</span><span>{x}</span></li>' for k, x in enumerate(f["inc"]))
-    steps = "".join(f'<li><b>{h}</b><span>{d}</span></li>' for h, d in c["steps"])
+    inc = "".join(f'<li>{x}</li>' for x in f["inc"]); last = len(steps) - 1
+    caps = "".join(f'<li><button type="button" aria-pressed="{"true" if k == last else "false"}"><b>{a}</b></button><p>{b}</p></li>' for k, (a, b) in enumerate(steps))
     projs = [p for s in sv["projects"] for p in PROJECTS if p["slug"] == s]
     work = ""
     if projs:
         cards = "".join(
-            f'<a class="svp-proj" href="{pre}/projects/{p["slug"]}.html"><img src="/assets/work/{p["coverages"][0]["slug"]}/{p["coverages"][0]["stills"][0]}.webp" alt="" width="1600" height="900" loading="lazy">'
+            f'<a class="svp-proj" href="{pre}/projects/{p["slug"]}.html"><img src="{W_}{p["coverages"][0]["slug"]}/{p["coverages"][0]["stills"][0]}.webp" alt="" width="1600" height="900" loading="lazy">'
             f'<span class="svp-proj-t"><b>{p[l]["title"]}</b><small>{cov_count(len(p["coverages"]), l)} · {CLIENTS[p["client"]][l]}</small></span></a>' for p in projs)
-        work = f'<section class="svp-sec"><div class="wrap"><h2>{t["work"]}</h2><div class="svp-projs">{cards}</div></div></section>'
-    others = "".join(f'<li><a href="{svc_path(o, l)}"><span class="tc ltr">{k+1:02d}</span>{svc_name(k, l)}</a></li>' for k, o in enumerate(SVC) if k != i)
-    img = CURVE_PHOTOS[sv["img"]]
-    return head(l, f["seo"], f["desc"], en_path, ar_path, jsonld=ld, og=None, og_alt=f["title"]) + f'''<body class="page-svc">
+        work = f'<section class="sx-w on-ink"><div class="wrap"><h2>{t["work"]}</h2><div class="svp-projs">{cards}</div></div></section>'
+    j = (i + 1) % len(SVC); nx = SVC[j]
+    return head(l, f["seo"], f["desc"], en_path, ar_path, jsonld=ld, og=None, og_alt=f["title"]).replace("</head>", f'<link rel="stylesheet" href="{ver("service.css")}">\n<script src="{ver("enter.js")}"></script>\n</head>', 1) + f'''<body class="page-svx">
 <a class="skip" href="#main">{c["skip"]}</a>
 {header(l, en_path, ar_path)}
-<main id="main" class="svp">
- <section class="svp-hero on-ink"><div class="wrap">
-  <nav class="svp-crumbs" aria-label="{"مسار الصفحة" if ar else "Breadcrumb"}"><a href="{pre}/">{t["home"]}</a><span aria-hidden="true">/</span><a href="{pre}/services.html">{t["all"]}</a><span aria-hidden="true">/</span><span aria-current="page">{svc_name(i, l)}</span></nav>
-  <div class="svp-grid">
-   <div class="svp-copy"><span class="svp-tc ltr">SVC {i+1:02d} / {len(SVC):02d}</span><h1>{f["title"]}</h1><p class="svp-intro">{f["intro"]}</p>
-    <div class="svp-cta"><a class="btn" href="{pre}/quote.html">{t["start"]}</a><a class="btn ghost" href="{pre}/projects.html">{t["see"]}</a></div></div>
-   <figure class="svp-frame"><img src="{img}" alt="{f["title"]}" width="1600" height="900"><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i><span class="rec"><span class="dot"></span>REC</span></figure>
-  </div>
- </div></section>
- <section class="svp-sec"><div class="wrap svp-two">
-  <div><h2>{t["inc"]}</h2><ol class="svp-inc">{inc}</ol></div>
-  <div><h2>{t["how"]}</h2><ol class="svp-steps">{steps}</ol></div>
- </div></section>
+<main id="main">
+ <section class="sx on-ink" id="sx" data-svc="{slug}"><div class="pn"><div class="stg"><i class="sx-gl" aria-hidden="true"></i><div class="wrap">
+  <div class="sx-t"><nav class="sx-cr" aria-label="{"مسار الصفحة" if ar else "Breadcrumb"}"><a href="{pre}/services.html">{t["all"]}</a><span aria-hidden="true">/</span><span aria-current="page">{svc_name(i, l)}</span></nav>
+   <h1>{f["title"]}</h1><p class="sx-in">{f["intro"]}</p><a class="btn" href="{pre}/quote.html">{t["start"]}</a></div>
+  <div class="sx-d d-{slug}" id="sx-d" data-k="{last}" aria-hidden="true">{svc_demo(slug, l)}<button type="button" class="sx-dot" id="sx-dot" tabindex="-1"><i></i></button></div>
+  <ol class="sx-k n{len(steps)}" id="sx-k" aria-label="{u["steps"]}">{caps}</ol>
+ </div></div></div></section>
+ <section class="sx-i"><div class="wrap"><h2>{t["inc"]}</h2><ul id="sx-i">{inc}</ul></div></section>
  {work}
- <section class="svp-sec svp-others"><div class="wrap"><h2>{t["other"]}</h2><ul>{others}</ul></div></section>
- <section class="svp-end on-ink"><div class="wrap"><h2>{t["cta_h"]}</h2><p>{t["cta_p"]}</p><a class="btn" href="{pre}/quote.html">{c["b1"]} <span aria-hidden="true">{arrow}</span></a></div></section>
+ {next_block(l, svc_path(nx, l), svc_name(j, l), (u["next"], ""), CURVE_PHOTOS[nx["img"]], c)}
 </main>
 {footer(l)}
 <script src="{ver("main.js")}" defer></script>
+<script src="{ver("service.js")}" defer></script>
 </body>
 </html>
 '''
@@ -991,18 +1075,49 @@ def services_index(l):
     ld = [{"@context": "https://schema.org", "@type": "ItemList", "itemListElement": [
               {"@type": "ListItem", "position": k + 1, "name": svc_name(k, l), "url": SITE + svc_path(sv, l)} for k, sv in enumerate(SVC)]},
           svc_crumbs(l, [(t["home"], pre + "/"), (t["all"], pre + "/services.html")])]
-    rows = "".join(f'<li><a href="{svc_path(sv, l)}"><span class="tc ltr">{k+1:02d}</span><span class="svi-n">{svc_name(k, l)}</span>'
-                   f'<span class="svi-d">{c["makes"][k][1]}</span><span class="svi-a" aria-hidden="true">{"←" if ar else "→"}</span></a></li>' for k, sv in enumerate(SVC))
-    return head(l, t["all_t"], t["all_d"], "/services.html", "/ar/services.html", jsonld=ld) + f'''<body class="page-svc">
+    ph = "".join(f'<img{ON if k == 0 else ""} {"src" if k == 0 else "data-src"}="{CURVE_PHOTOS[sv["img"]]}" alt="" width="1600" height="900">' for k, sv in enumerate(SVC))
+    rows = "".join(f'<li{ON if k == 0 else ""}><a href="{svc_path(sv, l)}"><b>{svc_name(k, l)}</b><span>{c["makes"][k][1]}</span></a></li>' for k, sv in enumerate(SVC))
+    return head(l, t["all_t"], t["all_d"], "/services.html", "/ar/services.html", jsonld=ld).replace("</head>", f'<link rel="stylesheet" href="{ver("service.css")}">\n<script src="{ver("enter.js")}"></script>\n</head>', 1) + f'''<body class="page-svx">
 <a class="skip" href="#main">{c["skip"]}</a>
 {header(l, "/services.html", "/ar/services.html")}
-<main id="main" class="svp">
- <section class="svp-hero on-ink"><div class="wrap">
-  <nav class="svp-crumbs" aria-label="{"مسار الصفحة" if ar else "Breadcrumb"}"><a href="{pre}/">{t["home"]}</a><span aria-hidden="true">/</span><span aria-current="page">{t["all"]}</span></nav>
-  <h1>{t["all"]}</h1><p class="svp-intro">{t["all_intro"]}</p>
- </div></section>
- <section class="svp-sec"><div class="wrap"><ul class="svi">{rows}</ul></div></section>
- <section class="svp-end on-ink"><div class="wrap"><h2>{t["cta_h"]}</h2><p>{t["cta_p"]}</p><a class="btn" href="{pre}/quote.html">{c["b1"]} <span aria-hidden="true">{"←" if ar else "→"}</span></a></div></section>
+<main id="main">
+ <section class="si on-ink" id="si"><div class="pn"><div class="stg"><div class="si-ph" id="si-ph" aria-hidden="true">{ph}<div class="si-iris" id="si-iris"><img alt=""></div></div><div class="wrap">
+  <h1>{t["all"]}</h1><p class="si-in">{t["all_intro"]}</p><ul id="si-l">{rows}</ul><i class="si-dot" id="si-dot" aria-hidden="true"></i>
+ </div></div></div></section>
+ <section class="sx-e on-ink"><div class="wrap"><h2>{t["cta_h"]}</h2><p>{t["cta_p"]}</p><a class="btn" href="{pre}/quote.html">{c["b1h"]}</a></div></section>
+</main>
+{footer(l)}
+<script src="{ver("main.js")}" defer></script>
+<script src="{ver("service.js")}" defer></script>
+</body>
+</html>
+'''
+
+PRIV = {
+"ar": dict(t="الخصوصية | آسكون كرييتف", d="ما الذي نجمعه عندما تراسلنا من الموقع، ولماذا، وكيف تطلب حذفه.", h="الخصوصية.", link="الخصوصية", note="ببيانات قليلة، ولغرض واحد: أن نردّ عليك.", upd="آخر تحديث: 27 كانون الأول 2026",
+ s=[("ما نجمعه", "ما تكتبه أنت في نموذج التواصل أو نموذج المشروع فقط: الاسم، والبريد الإلكتروني أو الهاتف، والجهة إن ذكرتها، وتفاصيل مشروعك."),
+    ("لماذا نجمعه", "لنردّ على سؤالك ونحضّر لك عرضاً. لا نبيعه، ولا نستخدمه في إعلانات."),
+    ("كيف يصلنا", "تصل الرسالة إلى بريدنا عبر خدمة EmailJS. وتتحقّق خدمة Cloudflare Turnstile من أن المرسل إنسان، وقد تعالج لذلك بيانات تقنية مثل عنوان الإنترنت ونوع المتصفّح. لا تُحمَّل الخدمتان إلا عند الاقتراب من النموذج."),
+    ("الموقع نفسه", "لا نستخدم أدوات إحصاء ولا إعلانات ولا ملفات تعريف ارتباط للتتبّع. يحفظ متصفّحك اختيارك إيقاف الحركة فقط، على جهازك. الموقع مستضاف على GitHub Pages، وقد تسجّل خوادمها عنوان الإنترنت لأسباب أمنية."),
+    ("روابط خارجية", "عندما تفتح واتساب أو إنستغرام أو يوتيوب من موقعنا، تسري سياسة تلك المنصّة."),
+    ("حقّك", "اكتب إلينا لتعرف ما لدينا من بياناتك، أو لنصحّحها، أو لنحذفها.")]),
+"en": dict(t="Privacy | Askon Creative Agency", d="What we collect when you write to us from this site, why, and how to ask us to delete it.", h="Privacy.", link="Privacy", note="Little data, and one purpose: to reply to you.", upd="Last updated: 27 December 2026",
+ s=[("What we collect", "Only what you write in the contact form or the project form: your name, your email or phone, your organisation if you mention it, and the details of your project."),
+    ("Why", "To answer your question and prepare a proposal. We don't sell it, and we don't use it for advertising."),
+    ("How it reaches us", "Your message reaches our inbox through EmailJS. Cloudflare Turnstile checks that the sender is a person, and may process technical data for that, such as your IP address and browser type. Neither service loads until you come near a form."),
+    ("The site itself", "We use no analytics, no ads and no tracking cookies. Your browser only remembers, on your own device, if you chose to stop the motion. The site is hosted on GitHub Pages, whose servers may log IP addresses for security."),
+    ("Links to other platforms", "When you open WhatsApp, Instagram or YouTube from our site, that platform's own policy applies."),
+    ("Your right", "Write to us to know what we hold about you, to correct it, or to have it deleted.")]),
+}
+def privacy_page(l):
+    c = C[l]; p = PRIV[l]
+    body = "".join(f'<section><h2>{a}</h2><p>{b}</p></section>' for a, b in p["s"])
+    return head(l, p["t"], p["d"], "/privacy.html", "/ar/privacy.html").replace("</head>", f'<link rel="stylesheet" href="{ver("service.css")}">\n</head>', 1) + f'''<body class="page-svx">
+<a class="skip" href="#main">{c["skip"]}</a>
+{header(l, "/privacy.html", "/ar/privacy.html")}
+<main id="main" class="pv">
+ <section class="pv-h on-ink"><div class="wrap"><h1>{p["h"]}</h1><p>{p["note"]}</p></div></section>
+ <section class="pv-b"><div class="wrap">{body}<p class="pv-c"><a class="ltr" href="mailto:info@askonltd.com">info@askonltd.com</a></p><p class="pv-u">{p["upd"]}</p></div></section>
 </main>
 {footer(l)}
 <script src="{ver("main.js")}" defer></script>
@@ -1034,7 +1149,7 @@ def sitemap():
         return "".join(f'<url><loc>{SITE+p}</loc><lastmod>{today}</lastmod>{alt}</url>\n' for p in (en, ar))
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
             'xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + url("/", "/ar/") + url("/quote.html", "/ar/quote.html") + url("/projects.html", "/ar/projects.html") + "".join(url(f"/projects/{p['slug']}.html", f"/ar/projects/{p['slug']}.html") for p in PROJECTS)
-            + url("/services.html", "/ar/services.html") + "".join(url(svc_path(sv, "en"), svc_path(sv, "ar")) for sv in SVC) + '</urlset>\n')
+            + url("/services.html", "/ar/services.html") + url("/privacy.html", "/ar/privacy.html") + "".join(url(svc_path(sv, "en"), svc_path(sv, "ar")) for sv in SVC) + '</urlset>\n')
 
 def write(rel, text):
     p = os.path.join(HERE, rel); os.makedirs(os.path.dirname(p), exist_ok=True)
@@ -1047,6 +1162,7 @@ if __name__ == "__main__":
         write(d + "projects.html", projects_index(l))
         for pr in PROJECTS:
             write(d + f"projects/{pr['slug']}.html", project_page(pr, l))
+        write(d + "privacy.html", privacy_page(l))
         write(d + "services.html", services_index(l))
         for i, sv in enumerate(SVC):
             write(d + f"{sv['slug']}.html", service_page(i, l))

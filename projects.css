@@ -47,13 +47,6 @@ html:not(.js) .pm-map{display:none}
 .pm-dot::before{content:"";position:absolute;inset:0;border-radius:50%;background:var(--fuchsia);transition:transform .4s cubic-bezier(.34,1.9,.64,1);animation:pmpulse 2.2s ease-out infinite}
 .pm-dot:hover::before{transform:scale(1.18)}.pm-dot:active::before{transform:scale(.7);transition-duration:.1s}
 @keyframes pmpulse{0%{box-shadow:0 0 0 0 rgba(173,32,116,.7)}70%,100%{box-shadow:0 0 0 18px rgba(173,32,116,0)}}
-.pm-fill{position:fixed;inset:0;z-index:80;background:var(--fuchsia);animation:fillup .5s cubic-bezier(.6,0,.3,1) both}
-@keyframes fillup{from{clip-path:circle(19px at var(--x) var(--y))}to{clip-path:circle(150vmax at var(--x) var(--y))}}
-
-/* Arriving on a project page under the dot */
-html.enter::after{content:"";position:fixed;inset:0;z-index:90;background:var(--fuchsia);pointer-events:none;animation:fillout .75s cubic-bezier(.3,0,.15,1) .12s both}
-@keyframes fillout{from{clip-path:circle(150vmax at var(--ex,50%) var(--ey,80%))}96%{clip-path:circle(13px at var(--ex,50%) var(--ey,80%))}to{clip-path:circle(0 at var(--ex,50%) var(--ey,80%))}}
-
 @media (max-width:900px){
 .page-map{--hd:65px}
 .pm-ph::after,[dir=ltr] .pm-ph::after{background:linear-gradient(0deg,rgba(33,16,41,.97) 34%,rgba(33,16,41,.62) 60%,rgba(33,16,41,.1) 82%,rgba(33,16,41,.55) 100%)}
@@ -76,5 +69,3 @@ html.enter::after{content:"";position:fixed;inset:0;z-index:90;background:var(--
 .pm-f i{margin:0}
 .pm-dot{left:-24px;top:-24px;width:48px;height:48px}
 }
-@media (prefers-reduced-motion:reduce){html.enter::after{display:none}}
-html.still.enter::after{display:none}

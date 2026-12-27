@@ -596,4 +596,16 @@ var ASKON = (function () {
     /* a flick that comes back up from below the stage lands on its last step, not ten steps earlier */
     A.gentle = function (want) { var i = o.i(); if (performance.now() - Math.max(fromTouch, last) < 1600 && Math.abs(want - i) > 1) { want = i + (want > i ? 1 : -1); scrollTo({ top: o.y(want), behavior: "instant" }); } return want; };
   };
+
+  /* Leaving through the dot: it fills the screen, and the next page opens under it (enter.js) */
+  A.leave = function (e, url, dot) {
+    if (A.reduce || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); var r = dot.getBoundingClientRect(), c = document.createElement("div");
+    c.className = "pm-fill"; c.style.setProperty("--x", r.left + r.width / 2 + "px"); c.style.setProperty("--y", r.top + r.height / 2 + "px"); document.body.appendChild(c); try { sessionStorage.setItem("askon-dot", "1"); } catch (x) {}
+    setTimeout(function () { location.href = url; }, 480);
+  };
+  addEventListener("pageshow", function (e) { if (e.persisted) { A.all(".pm-fill").forEach(function (c) { c.remove(); }); try { sessionStorage.removeItem("askon-dot"); } catch (x) {} } });
+  var nx = document.getElementById("nx"); if (nx) {
+    A.see(nx, function (on) { if (on) { nx.classList.add("in"); A.src(nx.querySelector("img")); } }, { threshold: 0.15 });
+    nx.querySelector("h2 a").addEventListener("click", function (e) { A.leave(e, this.href, nx.querySelector(".nx-dot")); });
+  }
 })();
