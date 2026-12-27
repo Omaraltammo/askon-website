@@ -1,6 +1,52 @@
 "use strict";
-/* Home page scenes. One idea runs through all of them: the fuchsia record dot is the thing you touch.
-   Motion follows the visitor's scroll or finger and never takes the scroll over. main.js is loaded first. */
+/* Home page: a film of nine scenes, and one ball that carries the visitor through them.
+   The page scrolls normally. The scroll position only says WHICH scene we are in; the cut between two scenes then plays by itself,
+   at full speed, however slowly or quickly the visitor scrolls. In every cut the ball does the work: it opens the next scene from
+   where it lands (iris) or drags it across like a slide (curtain), and it always comes to rest on something the visitor can use.
+   Where a scene does not fit the screen, or motion is reduced, the same sections are an ordinary page. main.js is loaded first. */
+
+/* The ball: position, speed, stretch and tail. Scenes own the real controls; the ball replaces them only while it travels */
+(function () {
+  var A = ASKON, de = document.documentElement, ball = A.ball = { x: 0, y: 0, vx: 0, vy: 0, s: 40, on: false }, el = null, tail = [], hist = [], raf = 0, fly = null, glow = null;
+  function make() {
+    if (el) return; el = document.createElement("div"); el.className = "ball"; el.setAttribute("aria-hidden", "true");
+    for (var i = 0; i < 5; i++) { var t = document.createElement("i"); t.className = "bt"; t.setAttribute("aria-hidden", "true"); document.body.appendChild(t); tail.push(t); }
+    document.body.appendChild(el);
+  }
+  ball.light = function (g) { glow = g; if (g) g.style.transform = "translate(" + ball.x.toFixed(0) + "px," + ball.y.toFixed(0) + "px)"; };
+  ball.put = function (x, y, s, squash) {
+    make(); ball.vx = ball.on ? x - ball.x : 0; ball.vy = ball.on ? y - ball.y : 0; ball.x = x; ball.y = y; ball.s = s;
+    var v = Math.sqrt(ball.vx * ball.vx + ball.vy * ball.vy), k = Math.min(0.55, v / 95), t = "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px)";
+    if (squash) t += " scale(" + (1 + squash).toFixed(3) + "," + (1 - squash * 0.75).toFixed(3) + ")"; else if (k > 0.02) t += " rotate(" + Math.atan2(ball.vy, ball.vx).toFixed(3) + "rad) scale(" + (1 + k).toFixed(3) + "," + (1 - k * 0.5).toFixed(3) + ")";
+    el.style.transform = t + " scale(" + (s / 60).toFixed(4) + ")";
+    hist.unshift([x, y, s]); if (hist.length > 12) hist.pop();
+    tail.forEach(function (e, i) { var h = hist[Math.min(hist.length - 1, (i + 1) * 2)]; e.style.transform = "translate(" + h[0].toFixed(1) + "px," + h[1].toFixed(1) + "px) scale(" + (h[2] / 60 * (0.9 - i * 0.13)).toFixed(4) + ")"; e.style.opacity = v > 9 ? (0.34 - i * 0.06).toFixed(2) : 0; });
+    if (!ball.on) { ball.on = true; el.classList.add("on"); }
+    if (glow) glow.style.transform = "translate(" + x.toFixed(0) + "px," + y.toFixed(0) + "px)";
+  };
+  ball.hide = function () { if (!el || !ball.on) return; ball.on = false; ball.vx = ball.vy = 0; hist = []; el.classList.remove("on"); tail.forEach(function (e) { e.style.opacity = 0; }); };
+  /* a flight between two live places (functions that say where they are now) */
+  ball.fly = function (from, to, ms, done, arc) {
+    cancelAnimationFrame(raf); var t0 = performance.now(), f = fly = {}; ball.hide();
+    (function step(now) {
+      if (fly !== f) return; var u = Math.min(1, (now - t0) / ms), e = A.io(u), a = from(), b = to(), lift = (arc || 0) * Math.sin(Math.PI * u);
+      ball.put(a.x + (b.x - a.x) * e, a.y + (b.y - a.y) * e - lift, Math.max(a.s + (b.s - a.s) * e, 0) + Math.sin(Math.PI * u) * 12);
+      if (u < 1) raf = requestAnimationFrame(step); else { fly = null; ball.hide(); if (done) done(); }
+    })(t0);
+  };
+  ball.stop = function () { fly = null; cancelAnimationFrame(raf); };
+  A.io = function (x) { return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };                       // strong in and out
+  A.spot = function (e, size) { var r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, s: size || Math.max(r.width, r.height) }; };
+  A.tween = function (ms, fn, done) { var o = { stop: false }, t0 = performance.now(); (function step(now) { if (o.stop) return; var u = Math.min(1, Math.max(0, (now - t0) / ms)); fn(u); if (u < 1) requestAnimationFrame(step); else if (done) done(); })(t0); return o; };
+  A.scenes = {};
+  /* fn(true/false) when a scene is really on the screen, in both ways of showing the page */
+  A.live = function (id, el, fn, opt) {
+    var was = null; function say(v) { if (v !== was) { was = v; fn(v); } }
+    document.addEventListener("askon-scene", function (e) { say(e.detail.id === id); });
+    A.see(el, function (v) { if (!de.classList.contains("deck")) say(v); }, opt);
+  };
+})();
+
 /* 1. Hero: the dot after the question is the button. It cuts to the next shot, like an edit */
 (function () {
   var A = ASKON, box = document.getElementById("hx"); if (!box) return;
@@ -28,41 +74,38 @@
   document.getElementById("hx-dot").addEventListener("click", function () { A.ring(this); auto = false; go((cur + 1) % shots.length); });
   th.forEach(function (b, k) { b.addEventListener("click", function () { auto = false; go(k); }); });
   A.swipe(box.parentNode, function (d) { auto = false; go((cur + d + shots.length) % shots.length); });
-  A.see(box, function (on) { seen = on; var v = vids[cur]; if (v && !v.ended) { if (on) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } else v.pause(); } });
+  A.scenes.top = { el: document.getElementById("top"), steps: 1, dot: function () { return A.spot(document.getElementById("hx-dot")); }, own: document.getElementById("hx-dot") };
+  A.live("top", box, function (on) { seen = on; var v = vids[cur]; if (v && !v.ended) { if (on) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } else v.pause(); } });
   function rest() { shots.forEach(A.src); play(0); }      // the other shots and the video wait until the page itself is ready
   if (document.readyState === "complete") rest(); else addEventListener("load", rest);
 })();
 
-/* 2. Why we ask: a tangled line straightens, then bends into a question mark, exactly as far as the page is scrolled */
+/* 2. Why we ask: a tangled line, pulled straight, then bent into a question mark. The ball is the end of the line */
 (function () {
-  var A = ASKON, pin = document.getElementById("wy"); if (!pin || A.reduce) return;
-  var path = document.getElementById("wy-p"), dot = document.getElementById("wy-d"), beats = A.all(".wy-b", pin), N = 140, WY = document.documentElement.classList.contains("dotted") ? 0.66 : 1, cur = -1, want = 0, now = -1, raf = 0, lt = 0, near = false;
-  pin.classList.add("live");
-  function ez(x) { x = A.clamp(x, 0, 1); return x * x * (3 - 2 * x); }
+  var A = ASKON, root = document.getElementById("wy"); if (!root) return;
+  var path = document.getElementById("wy-p"), dot = document.getElementById("wy-d"), beats = A.all(".wy-b", root), N = 140, T = 0, Q = 1, tw = null, STEP = [0, 0.48, 1];
   function tangle(u) { return [900 - 520 * u + 170 * Math.sin(u * 15), 400 + 115 * Math.sin(u * 21 + 0.6) * Math.sin(Math.PI * u) + 40 * Math.cos(u * 9)]; }
   function mark(u) {
     if (u < 0.72) { var g = Math.PI * (1 + 1.35 * (u / 0.72)); return [640 + 88 * Math.cos(g), 345 + 88 * Math.sin(g)]; }
     var k = (u - 0.72) / 0.28, x0 = 640 + 88 * Math.cos(Math.PI * 2.35), y0 = 345 + 88 * Math.sin(Math.PI * 2.35);
     return [(1 - k) * (1 - k) * x0 + 2 * k * (1 - k) * 642 + k * k * 640, (1 - k) * (1 - k) * y0 + 2 * k * (1 - k) * 440 + k * k * 492];
   }
-  function draw(t) {
-    var a = ez((t - 0.08) / 0.32), b = ez((t - 0.56) / 0.3), d = "", x = 0, y = 0;
+  function draw(wob) {      // T: tangle 0, line .48, mark 1. Q: how much of the line has come out behind the ball
+    var a = Math.min(1, T / 0.48), b = Math.max(0, (T - 0.48) / 0.52), d = "", x = 0, y = 0;
     for (var i = 0; i <= N; i++) {
-      var u = i / N, p = tangle(u), m = mark(u), x1 = p[0] + (980 - 680 * u - p[0]) * a, y1 = p[1] + (410 - p[1]) * a;
+      var u = 1 - Q + Q * i / N, p = tangle(u), m = mark(u), x1 = p[0] + (980 - 680 * u - p[0]) * a, y1 = p[1] + (410 - p[1]) * a + (wob || 0) * Math.sin(u * Math.PI * 3) * 46;
       x = x1 + (m[0] - x1) * b; y = y1 + (m[1] - y1) * b; d += (i ? "L" : "M") + x.toFixed(1) + " " + y.toFixed(1);
     }
     path.setAttribute("d", d); dot.setAttribute("cx", x.toFixed(1)); dot.setAttribute("cy", (y + 48 * b).toFixed(1));
-    var k = t < 0.26 ? 0 : t < 0.6 ? 1 : 2;
-    if (k !== cur) { cur = k; beats.forEach(function (e, i) { e.classList.toggle("on", i === k); }); }
   }
-  function aim() { var r = pin.getBoundingClientRect(), room = r.height - pin.firstElementChild.offsetHeight; want = A.clamp((73 - r.top) / Math.max(1, room) / WY, 0, 1); if (near && !raf) raf = requestAnimationFrame(step); }
-  function step() {
-    raf = 0; if (now < 0) now = want;
-    var t = performance.now(); now += (want - now) * (1 - Math.exp(-Math.min(400, Math.max(8, t - (lt || t - 16))) / 80)); lt = t; if (Math.abs(want - now) < 0.0015) now = want;
-    draw(now); if (now !== want) raf = requestAnimationFrame(step); else lt = 0;
-  }
-  A.see(pin, function (on) { near = on; aim(); }, { rootMargin: "200px 0px" });
-  addEventListener("scroll", aim, { passive: true }); addEventListener("resize", aim); draw(0);
+  A.scenes.why = { el: document.getElementById("why"), steps: 3, own: dot, dot: function () { return A.spot(dot); },
+    set: function (k, quick) {
+      beats.forEach(function (e, i) { e.classList.toggle("on", i === k); }); if (tw) tw.stop = true; var a = T, b = STEP[k];
+      if (quick) { T = b; Q = 1; draw(); return; }
+      Q = 1; tw = A.tween(k === 1 ? 620 : 900, function (u) { T = a + (b - a) * A.io(u); draw(k === 1 && u > 0.45 ? Math.exp(-(u - 0.45) * 9) * Math.sin((u - 0.45) * 34) : 0); });      // the string is pulled tight and rings
+    },
+    enter: function (k, ms) { if (k) return; if (tw) tw.stop = true; T = 0; Q = 0.001; draw(); tw = A.tween(ms * 0.75, function (u) { Q = Math.max(0.001, A.io(u)); draw(); }); } };
+  root.classList.add("ready");
 })();
 
 /* 3. Projects: move the pointer over a project and scrub through its coverages */
@@ -87,86 +130,119 @@
     p.addEventListener("pointerleave", function () { at((cur + 0.5) / n); });
     th.forEach(function (b, k) { b.addEventListener("click", function () { load(); show(k); }); });
     A.swipe(p, function (d) { load(); show((cur + d + n) % n); });
+    p._open = open; p._load = load;
   });
+  /* Two cards, two stops. The first time, the ball opens a window on the whole screen, and the window lands on the first card */
+  var P = A.all("#wk .wk-p"), full = document.getElementById("wk-full"), fi = full.firstChild, now = 0;
+  function head(p) { if (A.small()) return A.spot(p.querySelector(".wk-th [aria-pressed=true]"), 20); var r = p.querySelector(".wk-head").getBoundingClientRect(); return { x: r.left + 1, y: r.top + 15, s: 30 }; }
+  A.scenes.work = { el: document.getElementById("work"), steps: 2, own: document.getElementById("work"), dot: function () { return head(P[now]); },
+    set: function (k, quick) {
+      var was = P[now]; now = k; P.forEach(function (p, i) { p.classList.toggle("here", i === k); p.classList.toggle("past", i < k); }); P[k]._open(); P[k]._load();
+      if (!quick && was !== P[k]) { A.deck.own(false); A.ball.fly(function () { return head(was); }, function () { return head(P[k]); }, 620, function () { A.deck.own(true); }, A.small() ? 0 : 70); }
+    },
+    window: function (delay, ms) {
+      full.style.display = "block"; var c = P[0], img = c.querySelector(".wk-i.on"), V = full.getBoundingClientRect(), r = c.getBoundingClientRect(), W = V.width, H = V.height, s = Math.max(r.width / 1280, r.height / 720) / Math.max(W / 1280, H / 720);
+      if (!fi.src) fi.src = img.currentSrc || img.src; c.classList.add("wait");
+      var o = { duration: ms, delay: delay, easing: "cubic-bezier(.7,0,.15,1)", fill: "both" };
+      full.animate([{ clipPath: "inset(0 0 0 0 round 0px)" }, { clipPath: "inset(" + (r.top - V.top) + "px " + (V.right - r.right) + "px " + (V.bottom - r.bottom) + "px " + (r.left - V.left) + "px round 14px)" }], o);
+      fi.animate([{ transform: "none" }, { transform: "translate(" + (r.left + r.width / 2 - V.left - W / 2) + "px," + (r.top + r.height / 2 - V.top - H / 2) + "px) scale(" + s + ")" }], o).finished.then(function () {
+        c.classList.remove("wait"); full.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: "both" }).finished.then(function () { full.style.display = "none"; full.getAnimations().concat(fi.getAnimations()).forEach(function (a) { a.cancel(); }); });
+      }, function () {});
+    } };
+  A.scenes.work.set(0, true);
 })();
 
-/* 4. What we make: one curve, seven stops, one dot. The scroll carries it from stop to stop; a hand can take it over */
+/* 4. What we make: the ball runs along the curve, and at every stop the picture behind it opens from the ball */
 (function () {
   var A = ASKON, box = document.getElementById("sv-c"); if (!box) return;
-  var sec = document.getElementById("services"), st = A.all("button", box), arts = A.all("#sv-l .sv-a"), ph = A.all("#sv-ph img"), dot = box.querySelector(".sv-d"), n = st.length, cur = 0, drag = false, d = "", pin;
-  function X(u) { return A.rtl ? 94 - 88 * u : 6 + 88 * u; }
+  var sec = document.getElementById("services"), st = A.all("button", box), arts = A.all("#sv-l .sv-a"), ph = A.all("#sv-ph>img"), iris = document.getElementById("sv-iris"), top = iris.firstChild, dot = box.querySelector(".sv-d"), n = st.length, cur = 0, U = 0, drag = false, d = "", run = null;
+  function X(u) { return A.rtl ? 92.5 - 85 * u : 7.5 + 85 * u; }
   function Y(u) { return 88 - 76 * (u - 0.1 * Math.sin(2 * Math.PI * u)) * u; }
   function put(el, u) { el.style.left = X(u) + "%"; el.style.top = Y(u) + "%"; }
-  function light(u) { ph[cur].style.filter = "brightness(" + (0.86 + 0.24 * u).toFixed(2) + ") contrast(" + (1.12 - 0.1 * u).toFixed(2) + ")"; }
-  function show(k) {
-    if (k === cur) return; cur = k; A.src(ph[k]); A.src(ph[k + 1]); A.src(ph[k - 1]);
-    ph.forEach(function (e, i) { e.classList.toggle("on", i === k); }); arts.forEach(function (e, i) { e.classList.toggle("on", i === k); }); A.press(st, k);
+  function at(u, v) { var b = box.getBoundingClientRect(), a = Math.atan2((Y(u + 0.01) - Y(u)) * b.height, (X(u + 0.01) - X(u)) * b.width); U = u; put(dot, u); dot.style.transform = v > 0.02 ? "rotate(" + a.toFixed(3) + "rad) scale(" + (1 + v).toFixed(3) + "," + (1 - v * 0.5).toFixed(3) + ")" : ""; }
+  function near(k) { [k, k + 1, k - 1].forEach(function (i) { A.src(ph[i]); }); }
+  function text(k) { arts.forEach(function (e, i) { e.classList.toggle("on", i === k); }); A.press(st, k); }
+  function photo(k) { ph.forEach(function (e, i) { e.classList.toggle("on", i === k); }); iris.style.clipPath = "circle(0 at 0 0)"; iris._k = null; }
+  function open(k) {      // the picture opens out of the ball
+    if (iris._k != null) photo(iris._k); var P = iris.getBoundingClientRect(), s = A.spot(dot), cx = s.x - P.left, cy = s.y - P.top, M = Math.sqrt(Math.pow(Math.max(cx, P.width - cx), 2) + Math.pow(Math.max(cy, P.height - cy), 2));
+    top.src = ph[k].getAttribute("src"); iris._k = k; A.ring(dot);
+    A.tween(720, function (u) { if (iris._k !== k) return; var e = A.io(u); iris.style.clipPath = "circle(" + (M * e).toFixed(1) + "px at " + cx.toFixed(1) + "px " + cy.toFixed(1) + "px)"; top.style.transform = "scale(" + (1.22 - 0.22 * e).toFixed(4) + ")"; }, function () { if (iris._k === k) photo(k); });
   }
-  function at(u) { put(dot, u); show(Math.round(u * (n - 1))); light(u); }
-  function go(k) { k = A.clamp(k, 0, n - 1); if (pin.on) pin.to(k / (n - 1)); else at(k / (n - 1)); }
+  function show(k, quick) {
+    k = A.clamp(k, 0, n - 1); near(k); if (run) run.stop = true; var a = U, b = k / (n - 1), far = Math.abs(b - a) * (n - 1), same = k === cur; cur = k;
+    if (quick || A.reduce) { at(b, 0); text(k); photo(k); return; }
+    text(k); if (far < 0.01) { if (!same) open(k); return; }
+    var opened = same; run = A.tween(Math.min(760, 330 + 90 * far), function (u) { at(a + (b - a) * A.io(u), Math.sin(Math.PI * u) * Math.min(0.5, 0.18 + far * 0.12)); if (u > 0.72 && !opened) { opened = true; open(k); } });
+  }
+  function go(k) { k = A.clamp(k, 0, n - 1); if (A.deck.on) A.deck.to("services", k); else show(k); }
   for (var i = 0; i <= 60; i++) d += (i ? "L" : "M") + X(i / 60).toFixed(2) + " " + Y(i / 60).toFixed(2);
   box.querySelector("path").setAttribute("d", d);
   st.forEach(function (b, k) { put(b, k / (n - 1)); b.addEventListener("click", function () { go(k); }); });
-  pin = A.pin(sec, 1.5, function (p) {      // it rests a moment at every stop
-    if (drag) return; var v = p * (n - 1), k = Math.min(n - 2, Math.floor(v)), f = A.ez((v - k - 0.22) / 0.56); at((k + f) / (n - 1));
-  }, function (on) { box.classList.toggle("byscroll", on); });
-  function move(e) { var r = box.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 100; at(A.clamp((A.rtl ? 94 - x : x - 6) / 88, 0, 1)); }
-  dot.addEventListener("pointerdown", function (e) { drag = true; dot.setPointerCapture(e.pointerId); box.classList.add("drag"); e.preventDefault(); });
+  function move(e) { var r = box.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 100, u = A.clamp((A.rtl ? 92.5 - x : x - 7.5) / 85, 0, 1), k = Math.round(u * (n - 1)); at(u, 0); if (k !== cur) { cur = k; near(k); text(k); open(k); } }
+  dot.addEventListener("pointerdown", function (e) { if (run) run.stop = true; drag = true; dot.setPointerCapture(e.pointerId); box.classList.add("drag"); e.preventDefault(); });
   dot.addEventListener("pointermove", function (e) { if (drag) move(e); });
-  function up() { if (!drag) return; drag = false; box.classList.remove("drag"); A.ring(dot); at(cur / (n - 1)); if (pin.on) pin.to(cur / (n - 1), true); }
+  function up() { if (!drag) return; drag = false; box.classList.remove("drag"); A.ring(dot); show(cur); if (A.deck.on) A.deck.to("services", cur, true); }
   dot.addEventListener("pointerup", up); dot.addEventListener("pointercancel", up);
   box.addEventListener("keydown", function (e) {
     var s = e.key === "ArrowLeft" ? (A.rtl ? 1 : -1) : e.key === "ArrowRight" ? (A.rtl ? -1 : 1) : 0; if (!s) return;
     e.preventDefault(); var k = A.clamp(cur + s, 0, n - 1); go(k); st[k].focus({ preventScroll: true });
   });
   A.swipe(sec.querySelector(".wrap"), function (s) { go(cur + s); });
-  A.see(sec, function (on) { if (on) A.src(ph[1]); }, { rootMargin: "300px 0px" });
-  at(0);
+  A.scenes.services = { el: sec, steps: n, own: dot, dot: function () { return A.spot(dot, 46); }, set: function (k, quick) { if (!drag) show(k, quick); } };
+  A.live("services", sec, function (on) { if (on) near(cur); }, { rootMargin: "300px 0px" });
+  at(0, 0); photo(0);
 })();
 
-/* 5. Every platform: the dot has become the frame. The scroll changes its shape; a hand moves it over the shot */
+/* 5. Every platform: the ball unfolds into the frame and stays on it as its handle */
 (function () {
   var A = ASKON, root = document.getElementById("pf"); if (!root) return;
-  var W = { "169": 1, "916": 0.3164, "11": 0.5625, tv: 1 }, btn = A.all(".pf-b button", root), rules = A.all(".pf-r p", root), crop = document.getElementById("pf-crop"), img = root.querySelector(".pf-st img");
-  var k = 0, c = 0.45, drag = null, vid = null, pin;
+  var W = { "169": 1, "916": 0.3164, "11": 0.5625, tv: 1 }, btn = A.all(".pf-b button", root), rules = A.all(".pf-r p", root), crop = document.getElementById("pf-crop"), img = root.querySelector(".pf-st img"), knob = crop.querySelector(".pf-dot");
+  var k = 0, c = 0.45, drag = null, vid = null;
   function w() { return W[btn[k].getAttribute("data-f")]; }
   function draw() {
     var ww = w(), l = A.clamp(c - ww / 2, 0, 1 - ww);
     crop.style.width = ww * 100 + "%"; crop.style.left = l * 100 + "%"; crop.setAttribute("aria-valuenow", ww === 1 ? 50 : Math.round(l / (1 - ww) * 100));
   }
-  function set(i) { if (i === k) return; k = i; root.setAttribute("data-f", btn[i].getAttribute("data-f")); A.press(btn, i); rules.forEach(function (r, j) { r.classList.toggle("on", j === i); }); draw(); }
-  btn.forEach(function (b, i) { b.addEventListener("click", function () { if (pin.on) pin.to((i + 0.5) / btn.length); else set(i); }); });
-  pin = A.pin(document.getElementById("formats"), 1, function (p) { set(Math.min(btn.length - 1, Math.floor(p * btn.length))); });
+  function set(i) { if (i === k) return; k = i; root.setAttribute("data-f", btn[i].getAttribute("data-f")); A.press(btn, i); rules.forEach(function (r, j) { r.classList.toggle("on", j === i); }); knob.classList.remove("hit"); void knob.offsetWidth; knob.classList.add("hit"); draw(); }
+  btn.forEach(function (b, i) { b.addEventListener("click", function () { if (A.deck.on) A.deck.to("formats", i); else set(i); }); });
   crop.addEventListener("pointerdown", function (e) { if (w() === 1) return; crop.setPointerCapture(e.pointerId); var ww = w(); c = A.clamp(c, ww / 2, 1 - ww / 2); drag = { x: e.clientX, c: c, r: crop.parentNode.clientWidth }; root.classList.add("drag", "used"); });
   crop.addEventListener("pointermove", function (e) { if (!drag) return; var ww = w(); c = A.clamp(drag.c + (e.clientX - drag.x) / drag.r, ww / 2, 1 - ww / 2); draw(); });
   function up() { drag = null; root.classList.remove("drag"); }
   crop.addEventListener("pointerup", up); crop.addEventListener("pointercancel", up);
   crop.addEventListener("keydown", function (e) { var s = e.key === "ArrowLeft" ? -1 : e.key === "ArrowRight" ? 1 : 0; if (!s) return; e.preventDefault(); var ww = w(); c = A.clamp(c + s * 0.04, ww / 2, 1 - ww / 2); draw(); root.classList.add("used"); });
-  if (A.video) A.see(root, function (on) {
+  if (A.video) A.live("formats", root, function (on) {
     if (on && !vid) { vid = document.createElement("video"); vid.muted = vid.loop = vid.playsInline = true; vid.setAttribute("aria-hidden", "true"); vid.src = img.getAttribute("data-v"); img.parentNode.insertBefore(vid, crop); }
     if (vid) { if (on) { var p = vid.play(); if (p && p.catch) p.catch(function () {}); } else vid.pause(); }
   }, { threshold: 0.3 });
+  A.scenes.formats = { el: document.getElementById("formats"), steps: btn.length, own: knob, dot: function () { return A.spot(knob, 34); }, set: set,
+    enter: function (i, ms) { crop.style.animationDelay = Math.round(ms * 0.62) + "ms"; crop.classList.remove("born"); void crop.offsetWidth; crop.classList.add("born"); } };
   draw();
 })();
 
-/* 6. How we work: five clips on a ruler. The dot is the playhead */
+/* 6. How we work: five clips on a ruler. The ball is the playhead */
 (function () {
   var A = ASKON, list = document.getElementById("pr"); if (!list) return;
-  var li = [].slice.call(list.children), rul = document.getElementById("pr-r"), head = rul.querySelector("i"), side = A.rtl ? "right" : "left", n = li.length, G = 2.9, drag = false, cur = 0, pin;
+  var li = [].slice.call(list.children), rul = document.getElementById("pr-r"), head = rul.querySelector("i"), side = A.rtl ? "right" : "left", n = li.length, G = 2.9, drag = false, cur = 0;
   function at(u) { head.style[side] = (u * 100).toFixed(2) + "%"; }
   function show(k) { if (k === cur) return; cur = k; li.forEach(function (e, i) { e.classList.toggle("on", i === k); e.querySelector("button").setAttribute("aria-expanded", i === k ? "true" : "false"); }); }
-  function rest() { at((cur + G / 2) / (n - 1 + G)); }
-  li.forEach(function (e, k) { e.addEventListener("click", function () { if (pin.on) pin.to((k + 0.5) / n); else { show(k); rest(); } }); });
-  pin = A.pin(document.getElementById("process"), 1.2, function (p) {      // the head glides over the open clip while the scroll moves on
-    if (drag) return; var v = Math.min(n - 0.001, p * n), k = Math.floor(v), tot = n - 1 + G; show(k); at(A.small() ? (0.03 + 0.94 * v / n) : (k + G * (0.12 + 0.76 * (v - k))) / tot);
-  }, function (on) { rul.classList.toggle("byscroll", on); if (!on) rest(); });
+  function rest() { at(A.small() ? (cur + 0.5) / n : (cur + G / 2) / (n - 1 + G)); }
+  function set(k) { if (drag) return; var was = cur; show(k); rest(); if (was !== k) { head.classList.remove("go"); void head.offsetWidth; head.classList.add("go"); } }
+  li.forEach(function (e, k) { e.addEventListener("click", function () { if (A.deck.on) A.deck.to("process", k); else set(k); }); });
   function where(e) { var r = rul.getBoundingClientRect(); return A.clamp((A.rtl ? r.right - e.clientX : e.clientX - r.left) / r.width, 0, 0.9999); }
   function move(e) { var u = where(e); at(u); show(Math.floor(u * n)); }
   rul.addEventListener("pointerdown", function (e) { drag = true; rul.setPointerCapture(e.pointerId); rul.classList.add("drag"); move(e); e.preventDefault(); });
   rul.addEventListener("pointermove", function (e) { if (drag) move(e); });
-  function up() { if (!drag) return; drag = false; rul.classList.remove("drag"); A.ring(head); if (pin.on) pin.to((cur + 0.5) / n, true); else rest(); }
+  function up() { if (!drag) return; drag = false; rul.classList.remove("drag"); A.ring(head); rest(); if (A.deck.on) A.deck.to("process", cur, true); }
   rul.addEventListener("pointerup", up); rul.addEventListener("pointercancel", up);
-  if (!pin.on) rest();
+  A.scenes.process = { el: document.getElementById("process"), steps: n, own: head, dot: function () { var r = head.getBoundingClientRect(); return { x: r.left + 1.5, y: r.top + 1.5, s: 32 }; }, set: set };
+  rest();
+})();
+
+/* What we commit to: here the ball is the whole room. It fills the screen, and leaves by shrinking into the O of the logo */
+(function () {
+  var A = ASKON, sec = document.getElementById("nums"); if (!sec) return; var nn = A.all(".nn", sec).map(function (e) { return { e: e, v: +e.textContent }; });
+  A.scenes.nums = { el: sec, steps: 1, own: null, dot: function () { return { x: innerWidth / 2, y: innerHeight / 2, s: 60 }; },
+    enter: function (k, ms) { nn.forEach(function (o, i) { o.e.textContent = 0; setTimeout(function () { A.tween(650, function (u) { o.e.textContent = Math.round(o.v * (1 - Math.pow(1 - u, 3))); }); }, ms * 0.5 + i * 110); }); } };
 })();
 
 /* 7. Contact: the question becomes the subtitle of the scene, and the dot becomes the send button.
@@ -195,6 +271,7 @@
   };
   $("ct-again").addEventListener("click", function () { state("stby"); upd(); E.namedItem("message").focus(); });
   state("stby"); upd();
+  A.scenes.contact = { el: document.getElementById("contact"), steps: 1, own: document.querySelector(".ct-b i"), dot: function () { return A.spot(document.querySelector(".ct-b i"), 66); } };
 })();
 
 /* About: the whole card is a live canvas. The title is typed, then the storyboard is drawn frame by frame;
@@ -463,8 +540,13 @@
 
   /* ---- clock: plays when on screen, pauses on hover or when zoomed into a frame ---- */
   var t = 0, playing = false, lastNow = 0, visible = false, hover = false, raf = 0;
-  root._hold = ASKON.dotted;      // wait for the dot to land in the logo (last frame), then begin
-  root._go = function () { root._hold = false; kick(); };
+  root._hold = false;
+  /* as a scene: it waits on its last frame, the logo, until the ball has landed there as the O. Then the ball becomes the REC light and the board begins */
+  var lo = root.querySelector(".cv-last .lg-o"), rec = root.querySelector(".cv-rec .dot"), wait = 0;
+  ASKON.scenes.about = { el: document.getElementById("about"), steps: 1, own: root, dot: function () { return root._hold ? ASKON.spot(lo) : ASKON.spot(rec, 16); },
+    before: function () { clearTimeout(wait); root._hold = true; root.classList.add("hold"); t = OVER - 1.65; focus = null; root.classList.remove("focus"); layout(); render(t); },
+    landed: function () { clearTimeout(wait); wait = setTimeout(function () { ASKON.deck.own(false); ASKON.ball.fly(function () { return ASKON.spot(lo); }, function () { return ASKON.spot(rec, 16); }, 700, function () { root._hold = false; root.classList.remove("hold"); ASKON.deck.own(true); kick(); }); }, 1100); },
+    leave: function () { clearTimeout(wait); root._hold = true; } };
   function want() { return visible && !hover && !focus && !reduce && !root._hold; }
   function tick(now) {
     raf = 0;
@@ -511,96 +593,121 @@
     render(t);
   }, 150); });
   if (reduce) { t = OVER + 0.5; render(t); return; }
-  t = root._hold ? OVER - 1.65 : L.cols > 1 ? OVER + 0.3 : FRAME_AT[1] - 2; render(t);            // the board (on a phone, its first frame) is already drawn when the visitor arrives; after a moment the session starts again
+  t = L.cols > 1 ? OVER + 0.3 : FRAME_AT[1] - 2; render(t);            // the board (on a phone, its first frame) is already drawn when the visitor arrives; after a moment the session starts again
   if ("IntersectionObserver" in window) {
     new IntersectionObserver(function (es) { visible = es[0].isIntersecting; kick(); }, { threshold: 0.35 }).observe(view);
   } else { visible = true; kick(); }
 })();
 
-/* The travelling dot. Every scene has its own dot (a button, a handle, a playhead, a frame): that is the one a visitor touches.
-   Between two scenes the scene's dot is hidden and this one flies from where it was to where the next one is, exactly as far as the
-   page is scrolled. The question mark's dot grows into a window on our footage, and the window lands on the first project card. */
+/* The film itself: which scene the scroll is in, and the cuts between scenes */
 (function () {
-  var A = ASKON, de = document.documentElement; if (!A.dotted) return;
-  function $(s) { return document.querySelector(s); }
-  var IRIS = "/assets/home/kanaf-busra.webp";
-  var el = document.createElement("div"), win = document.createElement("img"), body = document.createElement("i");
-  el.className = "tdot"; el.setAttribute("aria-hidden", "true"); win.alt = ""; el.appendChild(body); el.appendChild(win); document.body.appendChild(el);
-  var hero = $("#hx-dot"), wy = $("#wy"), wd = $("#wy-d"), work = $("#work"), card = $(".wk-p"), sv = $("#services"), sd = $(".sv-d"), pf = $("#formats"), crop = $("#pf-crop"),
-    pr = $("#process"), ph = $("#pr-r i"), ab = $("#about"), board = $("#cv"), lo = $(".cv-last .lg-o"), rec = $(".cv-rec .dot"), ct = $("#contact"), cb = $(".ct-b i");
-  function box(e, size) { var r = e.getBoundingClientRect(), s = size || Math.max(r.width, r.height); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: s, h: s, r: s / 2 }; }
-  function panel() {      // the project card the visitor is looking at
-    var P = A.all(".wk-p"), b = P[0], m = 1e9; if (!A.small()) return $(".wk-p.on") || b;
-    P.forEach(function (p) { var r = p.getBoundingClientRect(), d = Math.abs(r.top + r.height / 2 - innerHeight / 2); if (d < m) { m = d; b = p; } }); return b;
+  var A = ASKON, de = document.documentElement, main = document.getElementById("main"), track = document.getElementById("track"), vp = document.getElementById("vp"), D = A.deck = { on: false, flow: 0, tone: "dk", wind: { x: 0, y: 0 }, own: own, to: to };
+  var ORDER = ["top", "why", "work", "services", "formats", "process", "nums", "about", "contact"], S = ORDER.map(function (id) { var s = A.scenes[id]; s.id = id; return s; }), contact = S[8];
+  /* how each scene gives way to the next. iris: the ball opens it from where it hits. curtain: the ball drags it across. shrink: the room closes into the ball */
+  var CUT = [{ t: "iris", drop: true, ms: 1150 }, { t: "iris", window: true, ms: 1750 }, { t: "curtain", ax: "x", ms: 1050 }, { t: "curtain", ax: "y", ms: 1100 }, { t: "curtain", ax: "x", ms: 1050 }, { t: "iris", ms: 1000 }, { t: "shrink", ms: 1100 }, { t: "curtain", ax: "x", ms: 1050 }];
+  var LIGHT = { work: 1, process: 1 }, FLAT = { why: 1, work: 1, formats: 1, process: 1, nums: 1, about: 1 };
+  var steps = [], cur = null, aim = 0, busy = null, rim = document.createElement("div"), bg = document.createElement("div"), glow = document.createElement("i"), tick = 0;
+  rim.className = "rim"; rim.setAttribute("aria-hidden", "true"); bg.className = "bgl"; bg.setAttribute("aria-hidden", "true"); glow.className = "glow"; bg.appendChild(glow);
+  function inner(s) { return s.el.firstElementChild; }
+  function own(v) { S.forEach(function (s) { if (s.own) s.own.classList.toggle("dot-on", v && cur && s === cur.s); }); }
+
+  /* ---- does every scene fit? then the film can play ---- */
+  function tall(s) { var h = 0; [].forEach.call(inner(s).children, function (c) { if (getComputedStyle(c).position !== "absolute") h += c.offsetHeight; }); return h - (s.id === "top" ? A.hd() : 0); }      // the hero also runs under the header
+  function fits(s) { return tall(s) <= A.stage() + 2; }
+  function measure() {
+    var was = D.on, at = cur; if (A.reduce || !A.dotted || !Element.prototype.animate) return;
+    de.classList.add("deck", "measuring"); if (contact.el.parentNode !== vp) vp.appendChild(contact.el);
+    if (!fits(contact)) { main.appendChild(contact.el); }
+    S.forEach(function (s) { s.in = s.el.parentNode === vp; }); D.long = S.filter(function (s) { return s.in && !fits(s); }).map(function (s) { return [s.id, tall(s), A.stage()]; }); D.on = !D.long.length; de.classList.remove("measuring");
+    if (!D.on) { de.classList.remove("deck"); main.appendChild(contact.el); track.style.height = ""; S.forEach(clear); if (was) { cur = null; A.ball.hide(); var c = document.getElementById("bgfx"); if (c) document.body.insertBefore(c, document.body.firstChild); } return; }
+    var H = innerHeight, y = 0; steps = [];
+    S.forEach(function (s, i) { if (!s.in) return; for (var k = 0; k < s.steps; k++) { if (steps.length) y += k ? H * (s.id === "why" ? 0.5 : s.id === "work" ? 0.55 : 0.3) : H * 0.78; steps.push({ s: s, i: i, k: k, y: Math.round(y) }); } });
+    track.style.height = y + vp.offsetHeight + Math.round(H * 0.3) + "px";
+    if (!was) start(); else if (at) { var j = find(at.s.id, at.k); if (Math.abs(scrollY - steps[j].y) > 60 && !busy) scrollTo({ top: steps[j].y, behavior: "instant" }); }
   }
-  function here() { var p = panel(); if (!p.classList.contains("here")) A.all(".wk-p").forEach(function (q) { q.classList.toggle("here", q === p); }); return p; }
-  var N = [
-    { on: hero, at: function () { return box(hero); } },
-    { on: wd, at: function () { return box(wd); } },
-    { at: function () { var h = A.stage(); return { x: innerWidth / 2, y: A.hd() + h / 2, w: innerWidth, h: h, r: 0 }; } },
-    { on: work, at: function () { var p = here(), s = A.small() ? p.querySelector(".wk-th [aria-pressed=true]") : null;
-      if (s) return box(s, 18); var r = p.querySelector(".wk-head").getBoundingClientRect(); return { x: r.left + 1, y: r.top + 13, w: 26, h: 26, r: 13 }; } },
-    { on: sd, at: function () { return box(sd, 40); } },
-    { on: crop, frame: true, at: function () { var r = crop.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height, r: 14 }; } },
-    { on: ph, at: function () { var r = ph.getBoundingClientRect(); return { x: r.left + 1.5, y: r.top + 1.5, w: 27, h: 27, r: 13.5 }; } },
-    { on: board, at: function () { return box(board._hold && lo ? lo : rec); } },
-    { on: cb, at: function () { return box(cb, 66); } }];
-  function land() { var r = card.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height, r: 14 }; }
-  var L = [], q = 0, d = -1, raf = 0, until = 0, last = 0, px = 0, py = 0, holder = -9;
-  function measure() {      // where, in page pixels, each flight begins and ends
-    var hd = A.hd(), H = innerHeight, t = function (e) { return A.top(e) - hd; }, w0 = t(wy), room = wy.offsetHeight - wy.firstElementChild.offsetHeight, end = function (s, p) { return p && p.on ? t(p.box) + p.px : t(s) + 0.12 * H; };
-    var P = A.pins, max = de.scrollHeight - innerHeight;
-    L = [[0.03 * H, w0], [w0 + room * 0.7, w0 + room * 0.95], [w0 + room, t(work)], [Math.max(t(work) + 60, t(sv) - 0.72 * H), t(sv)], [end(pf, P[0]), t(pf)], [end(pf, P[1]), t(pr)], [end(pr, P[2]) + 0.05 * H, t(ab)], [t(ct) - 0.72 * H, Math.min(Math.max(t(ct), A.top(cb) + 44 - 0.72 * H), max)]];
-    L.forEach(function (l, i) { l[1] -= 6; if (i && l[0] < L[i - 1][1]) l[0] = L[i - 1][1]; if (l[1] < l[0] + 40) l[1] = l[0] + 40; });
+  function find(id, k) { for (var j = 0; j < steps.length; j++) if (steps[j].s.id === id && steps[j].k === (k || 0)) return j; return -1; }
+  function clear(s) { var n = inner(s); s.el.classList.remove("cur"); s.el.style.clipPath = s.el.style.zIndex = ""; n.style.transform = n.style.filter = n.style.transformOrigin = ""; }
+  var below = false;
+  function say() { D.flow = cur.i * 400; if (below && contact.el.parentNode !== vp) { document.dispatchEvent(new CustomEvent("askon-scene", { detail: { id: "contact", f: 0, light: false } })); return; } document.dispatchEvent(new CustomEvent("askon-scene", { detail: { id: cur.s.id, f: cur.s.id === "nums" ? 0.95 : cur.k / cur.s.steps, light: !!LIGHT[cur.s.id] } })); }
+  function light(s) { if (!FLAT[s.id]) { if (bg.parentNode) bg.remove(); A.ball.light(null); return; } var c = document.getElementById("bgfx"); if (c && c.parentNode !== bg) bg.appendChild(c); inner(s).insertBefore(bg, inner(s).firstChild); bg.classList.toggle("lt", !!LIGHT[s.id]); D.tone = LIGHT[s.id] ? "lt" : "dk"; A.ball.light(glow); }
+  function start() { S.forEach(clear); vp.appendChild(rim); var cv = document.getElementById("bgfx"); if (cv) bg.appendChild(cv); var j = want(); cur = steps[j]; aim = j; if (cur.s.before) cur.s.before(); if (cur.s.set) cur.s.set(cur.k, true); cur.s.el.classList.add("cur"); light(cur.s); own(true); say(); if (cur.s.landed) cur.s.landed(); var d = cur.s.dot(); A.ball.x = d.x; A.ball.y = d.y; A.ball.light(FLAT[cur.s.id] ? glow : null); }
+
+  /* ---- the scroll says where, never how fast ---- */
+  function want() { var y = scrollY, b = 0; for (var j = 1; j < steps.length; j++) if (y >= (steps[j].y + steps[j - 1].y) / 2) b = j; return b; }
+  function onScroll() { if (tick) return; tick = requestAnimationFrame(function () { tick = 0; if (!D.on) return; aim = want(); pump(); }); }
+  function pump() {
+    var n = steps[aim]; if (!cur || !n || n === cur) return;
+    if (busy) { busy.rate = 1.9; return; }                         // a cut is playing: hurry it, then go on to wherever the visitor is by now
+    if (n.s === cur.s) { cur = n; A.ball.stop(); A.ball.hide(); own(true); if (n.s.set) n.s.set(n.k); say(); return; }
+    cut(n);
   }
-  function mix(a, b, p) { return a + (b - a) * p; }
-  function hold(k) {
-    if (k === holder) return; holder = k;
-    N.forEach(function (n, i) { if (n.on) n.on.classList.toggle("dot-on", i === k); });
-    if (k === 7 && board._hold) setTimeout(function () { if (holder === 7) board._go(); }, 450);      // the dot is home in the logo: now the board may start
-  }
-  function draw() {
-    raf = 0; var now = performance.now(), y = scrollY, live = now < until, i, g = 1 - Math.exp(-Math.min(400, Math.max(8, now - (last || now - 16))) / 56);      // by time, not by frame: a slow phone keeps up
-    last = now;
-    A.pins.forEach(function (o) {
-      if (!o.on) return; var w = o.want(); if (o.p === w) return;
-      if (o.p < 0) o.p = w; else { o.p += (w - o.p) * g; if (Math.abs(w - o.p) < 0.0012) o.p = w; else live = true; } o.fn(o.p);
-    });
-    q = 0; for (i = 0; i < L.length; i++) q += A.clamp((y - L[i][0]) / (L[i][1] - L[i][0]), 0, 1);
-    if (d < 0) d = q; if (q - d > 1.3) d = q - 1; if (d - q > 1.3) d = q + 1;
-    d += (q - d) * g; if (Math.abs(q - d) < 0.003) d = q; else live = true;
-    var k = Math.min(N.length - 2, Math.floor(d)), f = d - k; if (f >= 1) { k++; f = 0; }
-    if (q > 0.3 && !win.src) win.src = IRIS;
-    var full = f === 0 && k === 2, rest = f === 0 && !full;
-    hold(rest ? k : -1); if (rest && k === 3) here();
-    card.classList.toggle("wait", d > 1 && d < 2.86);
-    crop.style.opacity = A.clamp(1 - (Math.abs(d - 5) - 0.02) / 0.1, 0, 1).toFixed(2);
-    if (rest) { el.style.visibility = "hidden"; px = 0; }
-    else {
-      var a = N[k].at(), b = full ? a : k === 2 ? land() : N[k + 1].at(), e = A.ez(f), x = mix(a.x, b.x, e), Y = mix(a.y, b.y, e), w = mix(a.w, b.w, e), h = mix(a.h, b.h, e), r = mix(a.r, b.r, e), pic = 0, fill = 1, op = 1, s;
-      if (k === 1) {                                   // a circle first, then it meets the edges of the screen
-        var D = a.w * Math.pow(Math.max(b.w, b.h) / a.w, Math.pow(f, 0.85)), c = A.ez((f - 0.3) / 0.65); w = Math.min(D, b.w); h = Math.min(D, b.h); r = Math.min(w, h) / 2 * (1 - A.clamp((f - 0.8) / 0.2, 0, 1)); x = mix(a.x, b.x, c); Y = mix(a.y, b.y, c); pic = A.clamp((f - 0.3) / 0.25, 0, 1);
-      } else if (k === 2) { pic = 1; op = A.clamp((1 - f) / 0.1, 0, 1); }
-      else if (k === 4) { s = A.ez((f - 0.3) / 0.7); w = mix(a.w, b.w, s); h = mix(a.h, b.h, s); r = mix(a.r, b.r, s); fill = 1 - A.clamp((f - 0.82) / 0.16, 0, 1); }
-      else if (k === 5) { s = A.ez(f / 0.4); w = mix(a.w, b.w, s); h = mix(a.h, b.h, s); r = Math.min(mix(a.r, Math.min(w, h) / 2, s), Math.min(w, h) / 2); fill = A.clamp(f / 0.22, 0, 1); }
-      var vx = px ? x - px : 0, vy = px ? Y - py : 0, v = Math.sqrt(vx * vx + vy * vy), st = Math.max(w, h) < 110 ? Math.min(0.42, v / 80) : 0; px = x; py = Y;
-      el.style.visibility = "visible"; el.style.opacity = op; el.style.zIndex = k === 6 && f > 0.1 && f < 0.72 ? 2 : 40;      // on the way down it passes behind the numbers
-      el.style.width = w.toFixed(1) + "px"; el.style.height = h.toFixed(1) + "px"; el.style.borderRadius = r.toFixed(1) + "px";
-      el.style.transform = "translate(" + (x - w / 2).toFixed(1) + "px," + (Y - h / 2).toFixed(1) + "px)" + (st > 0.01 ? " rotate(" + Math.atan2(vy, vx).toFixed(3) + "rad) scale(" + (1 + st).toFixed(3) + "," + (1 - st * 0.55).toFixed(3) + ")" : "");
-      win.style.opacity = pic; body.style.opacity = fill; el.classList.toggle("edge", fill < 1); live = live || st > 0.01;
+  function to(id, k, silent) { var j = find(id, k); if (j < 0) { var e = document.getElementById(id); if (e) e.scrollIntoView({ behavior: "smooth" }); return; } if (silent && cur && cur.s.id === id) cur = steps[j]; aim = j; scrollTo({ top: steps[j].y, behavior: "instant" }); if (!silent) pump(); else say(); }
+
+  /* ---- one cut ---- */
+  function cut(n) {
+    var f = cur, fwd = n.i > f.i, c = CUT[fwd ? n.i - 1 : f.i - 1], later = fwd ? n : f, W = vp.clientWidth, H = vp.clientHeight, dir = A.rtl ? 1 : -1, big = Math.max(W, H);
+    A.ball.stop(); var a = f.s.dot(); own(false); if (f.s.leave) f.s.leave(); if (n.s.before) n.s.before(); if (n.s.set) n.s.set(n.k, true);
+    var top = c.t === "shrink" ? (fwd ? f : n) : later, under = top === n ? f : n, grows = top === n, ms = c.window && fwd ? c.ms : Math.min(c.ms, 1100), IRIS = c.window && fwd ? 0.58 : 1;
+    n.s.el.classList.add("cur"); f.s.el.classList.add("cur"); under.s.el.style.zIndex = 2; rim.style.zIndex = 3; top.s.el.style.zIndex = 4; rim.style.display = c.t === "shrink" ? "none" : "block";
+    if (n.s.enter) n.s.enter(n.k, ms, fwd); light(FLAT[n.s.id] ? n.s : f.s); var b = n.s.dot(), win = c.window && fwd; if (win) n.s.window(ms * 0.5, ms * 0.38);
+    var hub = c.t === "curtain" ? null : c.t === "shrink" ? (fwd ? b : a) : fwd ? (c.drop ? { x: W / 2, y: H * 0.7, s: 60 } : a) : b, far = hub ? Math.sqrt(Math.pow(Math.max(hub.x, W - hub.x), 2) + Math.pow(Math.max(hub.y, H - hub.y), 2)) + 8 : 0;
+    var R = big * 1.35, half = (c.ax === "x" ? H : W) / 2, sag = R - Math.sqrt(R * R - Math.pow(half + 60, 2)), sgn = c.ax === "x" ? dir : -1, span = c.ax === "x" ? W : H, sx = c.ax === "x" ? dir : 0, sy = c.ax === "y" ? -1 : 0, mv = fwd ? 1 : -1;
+    A.all(".arrive").forEach(function (e) { e.classList.remove("arrive"); }); n.s.el.style.setProperty("--ax", (c.t === "curtain" ? -sx * mv * 90 : 0) + "px"); n.s.el.style.setProperty("--ay", (c.t === "curtain" ? -sy * mv * 90 : 70) + "px"); n.s.el.style.setProperty("--ad", Math.round(ms * (win ? 0.62 : 0.42)) + "ms"); n.s.el.classList.add("arrive");
+    var ia = inner(under.s), ib = inner(top.s), bb = null, t = 0, last = performance.now(), me = busy = { rate: 1 };
+    if (hub) { ia.style.transformOrigin = ib.style.transformOrigin = hub.x + "px " + hub.y + "px"; }
+    function edge(g) { var e = -70 + (span + sag + 160) * g; return sgn > 0 ? e : span - e; }
+    function shape(el, g, extra) {
+      if (hub) { el.style.clipPath = "circle(" + Math.max(0, hub.s / 2 + (far - hub.s / 2) * g + extra).toFixed(1) + "px at " + hub.x.toFixed(1) + "px " + hub.y.toFixed(1) + "px)"; return; }
+      var e = edge(g) + sgn * extra, y = me.y; el.style.clipPath = "circle(" + R.toFixed(0) + "px at " + (c.ax === "x" ? (e - sgn * R).toFixed(1) + "px " + y.toFixed(1) + "px" : y.toFixed(1) + "px " + (e - sgn * R).toFixed(1) + "px") + ")";
     }
-    if (live) kick(); else last = 0;
+    me.y = c.ax === "x" ? a.y : a.x;
+    (function step(now) {
+      if (busy !== me) return; var dt = Math.min(48, Math.max(0, now - last)); last = now; t += dt * me.rate / ms; var u = Math.min(1, t), q = Math.min(1, u / IRIS), pre = c.drop && fwd ? 0.24 : 0.06, g = A.io(A.clamp((q - pre) / (0.86 - pre), 0, 1)), p = grows ? g : 1 - g, w = Math.sin(Math.PI * g);
+      bb = n.s.dot();
+      if (hub && !(c.t === "iris" && fwd)) { var h2 = c.t === "shrink" ? (fwd ? bb : a) : bb; hub.x = h2.x; hub.y = h2.y; hub.s = h2.s; }
+      if (!hub) { var y0 = c.ax === "x" ? a.y : a.x, y1 = c.ax === "x" ? bb.y : bb.x; me.y = y0 + (y1 - y0) * A.ez(u); }
+      shape(top.s.el, p, 0); shape(rim, p, c.t === "shrink" ? 0 : 26 + 150 * w);
+      // the scene that leaves is pushed; the one that comes slides in under its own weight
+      if (hub) { ia.style.transform = "scale(" + (c.t === "shrink" ? 1 + 0.16 * p : 1 + 0.14 * p).toFixed(4) + ")"; ib.style.transform = c.t === "shrink" ? "scale(" + (0.55 + 0.45 * p).toFixed(4) + ")" : "scale(" + (1.2 - 0.2 * p).toFixed(4) + ")"; }
+      else { ia.style.transform = "translate(" + (sx * 26 * p).toFixed(2) + "%," + (sy * 26 * p).toFixed(2) + "%)"; ib.style.transform = "translate(" + (-sx * 38 * (1 - p)).toFixed(2) + "%," + (-sy * 38 * (1 - p)).toFixed(2) + "%)"; D.wind.x = sx * mv * w * 5; D.wind.y = sy * mv * w * 5; }
+      // the ball
+      var x, y, s, sq = 0, z;
+      if (hub && c.t === "iris" && fwd) {
+        if (q < pre) { z = q / pre; x = a.x + (hub.x - a.x) * z; y = c.drop ? a.y + (hub.y - a.y) * z * z : a.y; s = a.s + (62 - a.s) * z; if (!c.drop) sq = 0.3 * z; }
+        else { z = A.io(A.clamp((u - (win ? 0.7 : 0.52)) / (win ? 0.3 : 0.46), 0, 1)); x = hub.x + (bb.x - hub.x) * z; y = hub.y + (bb.y - hub.y) * z - Math.sin(Math.PI * z) * 60; s = 62 + (bb.s - 62) * z; var hit = (q - pre) / 0.12; if (hit < 1) sq = 0.45 * (1 - hit); }
+        if (n.s.id === "nums" && q > 0.5) s = 0;
+      } else if (hub) { z = A.io(A.clamp(u / 0.7, 0, 1)); if (c.t === "shrink") { x = hub.x; y = hub.y; s = fwd ? (u > 0.9 ? bb.s : 0) : (u < 0.1 ? a.s : 0); } else { x = a.x + (bb.x - a.x) * z; y = a.y + (bb.y - a.y) * z; s = Math.max(a.s, 46) + (bb.s - Math.max(a.s, 46)) * A.ez((u - 0.6) / 0.4); } }
+      else {
+        var E = A.clamp(edge(p) + sgn * (40 + 150 * w), 40, span - 40), along = me.y, ex = c.ax === "x" ? E : along, ey = c.ax === "x" ? along : E, i0 = A.io(A.clamp(u / 0.24, 0, 1)), i1 = A.io(A.clamp((u - 0.7) / 0.3, 0, 1));
+        x = a.x + (ex - a.x) * i0; y = a.y + (ey - a.y) * i0; x += (bb.x - x) * i1; y += (bb.y - y) * i1; s = a.s + (64 - a.s) * i0; s += (bb.s - s) * i1;
+      }
+      if (s > 0) A.ball.put(x, y, s, sq); else A.ball.hide();
+      if (u < 1) { requestAnimationFrame(step); return; }
+      busy = null; D.wind.x = D.wind.y = 0; clear(f.s); clear(n.s); n.s.el.classList.add("cur"); rim.style.display = "none"; cur = n; light(n.s); A.ball.hide(); own(true); say(); if (n.s.landed) n.s.landed(); aim = want(); pump();
+    })(last);
+    var next = { detail: { id: n.s.id, f: 0, light: !!LIGHT[n.s.id] } }; setTimeout(function () { if (busy === me) document.dispatchEvent(new CustomEvent("askon-scene", next)); }, ms * 0.45);
   }
-  function kick() { if (!raf) raf = requestAnimationFrame(draw); }
-  function more() { until = performance.now() + 700; kick(); }
+
+  /* ---- links, keys, focus ---- */
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest('a[href*="#"]'); if (!a || !D.on || e.metaKey || e.ctrlKey || e.shiftKey) return; if (a.pathname !== location.pathname) return;
+    var id = a.hash.slice(1); if (id === "main") { return; } if (ORDER.indexOf(id) < 0) return; if (find(id) < 0) return; e.preventDefault(); to(id); try { history.replaceState(null, "", "#" + id); } catch (x) {}
+  });
+  document.addEventListener("focusin", function (e) { if (!D.on || busy) return; S.forEach(function (s) { if (s.in && s !== cur.s && s.el.contains(e.target)) to(s.id); }); });
+  document.addEventListener("keydown", function (e) {
+    if (!D.on || e.metaKey || e.ctrlKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.defaultPrevented) return; var d = { ArrowDown: 1, PageDown: 2, ArrowUp: -1, PageUp: -2 }[e.key]; if (e.key === " " && !/BUTTON|A/.test(e.target.tagName)) d = e.shiftKey ? -1 : 1;
+    if (!d || !cur) return; var j = aim, end = steps.length - 1; if (scrollY > steps[end].y + innerHeight * 0.4) return;
+    if (Math.abs(d) === 1) j += d; else { var i = steps[aim].i; while (j >= 0 && j <= end && steps[j].i === i) j += d / 2; if (d < 0) while (j > 0 && steps[j - 1].i === steps[j].i) j--; }
+    if (j < 0 || j > end) return; e.preventDefault(); aim = j; scrollTo({ top: steps[j].y, behavior: "instant" }); pump();
+  });
+  A.see(contact.el, function (on) {      // a contact form taller than the screen follows the scenes as an ordinary section
+    below = on; if (D.on && cur) say();
+  }, { rootMargin: "-45% 0px -50% 0px" });
+  addEventListener("scroll", onScroll, { passive: true });
   var vw = innerWidth, vh = innerHeight;
-  function resize(e) { if (e && e.type === "resize" && innerWidth === vw && Math.abs(innerHeight - vh) < 130 && A.small()) return; vw = innerWidth; vh = innerHeight; A.pins.forEach(function (o) { o.size(); }); measure(); more(); }
-  addEventListener("scroll", kick, { passive: true }); addEventListener("resize", resize); addEventListener("load", resize);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(resize);
-  if ("ResizeObserver" in window) new ResizeObserver(function () {      // a scene measured before its fonts or styles were ready gets another chance, while it is still below the visitor
-    if (A.pins.some(function (o) { return !o.on && o.box.firstElementChild.offsetHeight <= A.stage() + 2 && o.box.getBoundingClientRect().top > innerHeight; })) resize(); else { measure(); more(); }
-  }).observe($("main"));
-  ["pointermove", "click", "keyup"].forEach(function (n) { addEventListener(n, function () { if (holder < 0) more(); }, { passive: true }); });
-  A.dot = function () { return { q: q, d: d, holder: holder, ranges: L }; };      // used by tests
-  measure(); draw();
+  function resize(e) { if (e && e.type === "resize" && innerWidth === vw && Math.abs(innerHeight - vh) < 130 && A.small()) return; vw = innerWidth; vh = innerHeight; if (!busy) measure(); }
+  addEventListener("resize", resize); addEventListener("load", resize); if (document.fonts && document.fonts.ready) document.fonts.ready.then(resize);
+  D.state = function () { return { id: cur && cur.s.id, k: cur && cur.k, busy: !!busy, steps: steps.map(function (s) { return [s.s.id, s.k, s.y]; }) }; };      // used by tests
+  measure();
+  if (D.on && location.hash && find(location.hash.slice(1)) >= 0) { var go = function () { to(location.hash.slice(1)); }; if (document.readyState === "complete") go(); else addEventListener("load", function () { setTimeout(go, 60); }); }
 })();

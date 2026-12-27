@@ -27,7 +27,7 @@ C = {
  nav_work="Projects", nav_services="What we make", nav_about="About", nav_contact="Contact", other="AR", other_label="العربية",
  tag="Keep on asking.", city="Damascus", copy="&copy; 2026 Askon Creative Agency",
  t="Askon Creative Agency | Creative agency in Damascus",
- d="Askon Creative: creative ideas, disciplined delivery. Video production, photography, design and social media management in Damascus.",
+ d="Askon Creative: creative ideas, disciplined delivery. Video production, photography, design and social media content in Damascus.",
  h1a="Keep on", h1b="asking", tl="Intro",
  lead="We start with a question and end with an impact you can see.<br>Askon is a creative agency in Damascus that turns the question into an idea, and the idea into finished work.",
  b1="New project", b1h="Start your project", b2="See our work", next_shot="Next shot", shots="Shots from our work", rec="REC",
@@ -42,7 +42,7 @@ C = {
         ("Documentation","Projects, heritage sites and official occasions, as they happened and in good order."),
         ("Photography","One picture that saves the explanation."),
         ("Design","An identity that is easy to recognise, and rules that protect it."),
-        ("Social media management","A steady presence, with content worth following."),
+        ("Social media content management","A steady presence, with content worth following."),
         ("Consulting and project management","When the picture isn't clear: we understand the need, propose the solution, and run it.")],
  pr="How we work", pr_h="From your question to the final file.", pr_p="Every step ends with something you can hold.",
  gets_label="What you get",
@@ -72,7 +72,7 @@ C = {
  nav_work="المشاريع", nav_services="ما نصنعه", nav_about="عنّا", nav_contact="تواصل", other="EN", other_label="English",
  tag="خليك عم تسأل.", city="دمشق", copy="&copy; 2026 آسكون كرييتف",
  t="آسكون كرييتف | وكالة إبداعية في دمشق",
- d="آسكون كرييتف: أفكار إبداعية وتنفيذ منضبط. إنتاج مرئي، وتصوير، وتصميم، وإدارة سوشيال ميديا في دمشق.",
+ d="آسكون كرييتف: أفكار إبداعية وتنفيذ منضبط. إنتاج مرئي، وتصوير، وتصميم، وإدارة محتوى السوشيال ميديا في دمشق.",
  h1a="خليك عم", h1b="تسأل", tl="المقدمة",
  lead="نبدأ بالسؤال، وننتهي بأثر يُرى.<br>آسكون كرييتف وكالة إبداعية في دمشق، تحوّل السؤال إلى فكرة، والفكرة إلى عمل مكتمل.",
  b1="مشروع جديد", b1h="ابدأ مشروعك", b2="شاهد أعمالنا", next_shot="اللقطة التالية", shots="لقطات من أعمالنا", rec="REC",
@@ -87,7 +87,7 @@ C = {
         ("التوثيق","المشاريع والمواقع الأثرية والمناسبات الرسمية، كما حدثت، وفي أرشيف مرتّب."),
         ("التصوير الفوتوغرافي","صورة تختصر الشرح."),
         ("التصميم","هوية تُعرَف بسهولة، وقواعد تحافظ عليها."),
-        ("إدارة السوشيال ميديا","حضور منتظم، بمحتوى يستحق المتابعة."),
+        ("إدارة محتوى السوشيال ميديا","حضور منتظم، بمحتوى يستحق المتابعة."),
         ("الاستشارات وإدارة المشاريع","حين لا تكون الصورة واضحة: نفهم الاحتياج، ونقترح الحل، ونديره.")],
  pr="الطريقة", pr_h="من سؤالك إلى الملف الأخير.", pr_p="كل خطوة تنتهي بشيء ملموس بين يديك.",
  gets_label="ما تحصل عليه",
@@ -376,7 +376,7 @@ def hero_block(l):
                    f'{"fetchpriority=high " if k == 0 else ""}data-v="/assets/home/hero-{k+1}.mp4">' for k in range(len(places)))
     th = "".join(f'<button type="button" aria-label="{p}" aria-pressed="{"true" if k == 0 else "false"}"><img src="/assets/home/hero-{k+1}-t.webp" alt="" width="184" height="104"></button>'
                  for k, p in enumerate(places))
-    return f'''<section id="top" data-clip="{c["tl"]}" class="hx on-ink">
+    return f'''<section id="top" data-clip="{c["tl"]}" class="hx on-ink"><div class="in">
  <div class="hx-ph" id="hx" aria-hidden="true">{imgs}</div>
  <div class="wrap">
   <div class="hx-t">
@@ -386,7 +386,7 @@ def hero_block(l):
   </div>
   <div class="hx-s"><span id="hx-place" aria-live="polite">{places[0]}</span><div class="hx-th" id="hx-th" role="group" aria-label="{c["shots"]}">{th}</div></div>
  </div>
-</section>'''
+</div></section>'''
 
 def _mark_path():   # the question mark the line ends as; also what visitors without JavaScript see. Same maths as home.js
     from math import cos, sin, pi
@@ -403,12 +403,12 @@ def _mark_path():   # the question mark the line ends as; also what visitors wit
 def why_block(l):
     c = C[l]; w = c["why"]
     return f'''<section id="why" data-clip="{c["mc"]}" class="wy on-ink">
- <div class="wy-pin" id="wy"><div class="wy-stage">
+ <div class="in wy-stage" id="wy">
   <svg class="wy-svg" viewBox="240 215 800 345" aria-hidden="true" focusable="false"><path id="wy-p" d="{_mark_path()}"/><circle id="wy-d" cx="640" cy="540" r="18"/></svg>
   <div class="wrap"><h2 class="sr-only">{c["mc"]}</h2>
    <p class="wy-b" data-b="0">{w[0]}</p><p class="wy-b" data-b="1">{w[1]}</p>
    <div class="wy-b" data-b="2"><p>{w[2]}</p><p class="wy-s">{c["mk"]}</p></div></div>
- </div></div>
+ </div>
 </section>'''
 
 def work_block(l):
@@ -421,10 +421,10 @@ def work_block(l):
         out += (f'<article class="wk-p{" on" if i == 0 else ""}"><div class="wk-ph" aria-hidden="true">{ph}</div><i class="wk-head" aria-hidden="true"></i>'
                 f'<div class="wk-t"><h3><a href="{url}">{p[l]["title"]}</a></h3><p class="wk-place">{place_line(cov[s0], l)}</p>'
                 f'<p class="wk-c">{cov_count(len(cov), l)} <span aria-hidden="true">·</span> {CLIENTS[p["client"]][l]}</p><div class="wk-th">{th}</div></div></article>')
-    return f'''<section id="work" data-clip="{c["wh"]}" class="wk"><div class="wrap">
+    return f'''<section id="work" data-clip="{c["wh"]}" class="wk"><div class="in"><div class="wrap">
  <div class="hd"><h2>{c["wk_h"]}</h2><a class="more" href="{pre}/projects.html">{c["wk_all"]}</a></div>
  <div class="wk-g" id="wk">{out}</div>
-</div></section>'''
+</div><div class="wk-full" id="wk-full" aria-hidden="true"><img alt="" width="1280" height="720"></div></div></section>'''
 
 def services_block(l):
     c = C[l]; t = CURVE_TXT[l]; ar = l == "ar"
@@ -436,40 +436,39 @@ def services_block(l):
         art += (f'<article class="sv-a{on}"><h3>{n}</h3><p>{d}</p><p class="sv-io"><span>{a}</span>{arrow}<span>{b}</span></p>'
                 f'<a class="btn" href="{svc_path(SVC[i], l)}">{t["btn"]}<span class="sr-only">: {n}</span></a></article>')
         st += f'<button type="button" aria-label="{n}" aria-pressed="{"true" if k == 0 else "false"}"><i></i></button>'
-    return f'''<section id="services" data-clip="{c["sh"]}" class="sv on-ink"><div class="pn"><div class="stg"><div class="sv-ph" id="sv-ph" aria-hidden="true">{ph}</div>
+    return f'''<section id="services" data-clip="{c["sh"]}" class="sv on-ink"><div class="in"><div class="sv-ph" id="sv-ph" aria-hidden="true">{ph}<div class="sv-iris" id="sv-iris"><img alt=""></div></div>
  <div class="wrap"><div class="sv-h"><h2>{c["sh"]}</h2><p>{t["hint"]}</p></div>
   <div class="sv-l" id="sv-l">{art}</div></div>
  <div class="sv-c" id="sv-c"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d=""/></svg>
   <div role="group" aria-label="{t["list"]}">{st}</div><span class="sv-d" aria-hidden="true"></span></div>
-</div></div></section>'''
+</div></section>'''
 
 def formats_block(l):
     c = C[l]; t = RF[l]
     b = "".join(f'<button type="button" data-f="{k}" aria-pressed="{"true" if k == "916" else "false"}"><span class="pf-ic" aria-hidden="true"><i class="i{k}"></i></span><b class="ltr">{a}</b><span>{w}</span></button>' for k, a, w, r in t["formats"])
     r = "".join(f'<p data-f="{k}"{" class=on" if k == "916" else ""}>{x}</p>' for k, a, w, x in t["formats"])
-    return f'''<section id="formats" data-clip="{c["fclip"]}" class="pf on-ink"><div class="pn"><div class="stg"><div class="wrap pf-g" id="pf" data-f="916">
+    return f'''<section id="formats" data-clip="{c["fclip"]}" class="pf on-ink"><div class="in"><div class="wrap pf-g" id="pf" data-f="916">
  <div class="pf-t"><h2>{t["fh"]}</h2><p>{t["fp"]}</p><div class="pf-b" role="group" aria-label="{t["group"]}">{b}</div></div>
  <div class="pf-v"><div class="pf-st"><img src="/assets/home/hero-1.webp" alt="{t["alt"]}" width="1280" height="720" loading="lazy" data-v="/assets/home/hero-1.mp4">
-   <div class="pf-crop" id="pf-crop" role="slider" tabindex="0" aria-label="{t["pos"]}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="45"><i class="pf-safe"></i><span class="pf-drag" aria-hidden="true">{t["drag"]}</span></div></div>
+   <div class="pf-crop" id="pf-crop" role="slider" tabindex="0" aria-label="{t["pos"]}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="45"><i class="pf-safe"></i><i class="pf-dot" aria-hidden="true"></i><span class="pf-drag" aria-hidden="true">{t["drag"]}</span></div></div>
   <div class="pf-r" aria-live="polite">{r}</div></div>
-</div></div></div></section>'''
+</div></div></section>'''
 
 def process_block(l):
     c = C[l]; unit = {"ar": "ساعة", "en": "hours"}[l]
-    stats = "".join(f'<li class="reveal"><b>{n[:-1] + f"<small>{unit}</small>" if n.endswith("h") else n}</b><span>{t}</span></li>' for n, t in c["stats"])
+    stats = "".join(f'<li><b><span class="nn">{n.rstrip("h")}</span>{f"<small>{unit}</small>" if n.endswith("h") else ""}</b><span>{t}</span></li>' for n, t in c["stats"])
     li = "".join(f'<li{" class=on" if k == 0 else ""}><h3><button type="button" aria-expanded="{"true" if k == 0 else "false"}" aria-controls="pr-{k}">{a}</button></h3>'
                  f'<div class="pr-b" id="pr-{k}"><div><p>{b}</p><p class="pr-g"><b>{c["gets_label"]}</b>{g}</p></div></div></li>' for k, ((a, b), g) in enumerate(zip(c["steps"], c["gets"])))
-    return f'''<section id="process" data-clip="{c["pr"]}" class="pr"><div class="pn"><div class="stg"><div class="wrap">
+    return f'''<section id="process" data-clip="{c["pr"]}" class="pr"><div class="in"><div class="wrap">
  <div class="hd"><div><h2>{c["pr_h"]}</h2><p>{c["pr_p"]}</p></div></div>
  <div class="pr-r" id="pr-r" aria-hidden="true"><i></i></div>
  <ol class="pr-l" id="pr">{li}</ol>
-</div></div></div>
- <div class="wrap wy-n"><h2>{c["nums"]}</h2><ul>{stats}</ul></div>
-</section>'''
+</div></div></section>
+<section id="nums" class="nm on-ink"><div class="in"><div class="wrap wy-n"><h2>{c["nums"]}</h2><ul>{stats}</ul></div></div></section>'''
 
 def contact_block(l):
     c = C[l]; v = c["vf"]
-    return f'''<section id="contact" data-clip="{c["nav_contact"]}" class="ct on-ink">
+    return f'''<section id="contact" data-clip="{c["nav_contact"]}" class="ct on-ink"><div class="in">
  <img class="ct-ph" src="/assets/home/kiswa-latakia.webp" alt="" width="1280" height="720" loading="lazy">
  <form id="contact-form" class="wrap" novalidate data-sending="{v["sending"]}">
   <div class="ct-top"><p class="ct-st" id="ct-st" data-stby="{v["ready"]}" data-count="{v["ready"]}" data-rec="{v["recording"]}" data-done="{v["saved"]}"><i></i><span>{v["ready"]}</span></p>
@@ -488,7 +487,7 @@ def contact_block(l):
   <div class="ct-e"><p>{v["hint"]}</p><p>{c["address"]}</p>{TS}</div>
   <p class="status" role="status" aria-live="polite"></p>
  </form>
-</section>'''
+</div></section>'''
 
 def home(l):
     c = C[l]
@@ -498,17 +497,18 @@ def home(l):
     return h + f'''<body class="page-home">
 <a class="skip" href="#main">{c["skip"]}</a>
 {header(l, "/", "/ar/")}
-<main id="main">
+<main id="main"><div class="scenes" id="track"><div class="vp" id="vp">
 {hero_block(l)}
 {why_block(l)}
 {work_block(l)}
 {services_block(l)}
 {formats_block(l)}
 {process_block(l)}
-<section id="about" data-clip="{c["nav_about"]}" class="on-ink cv-sec"><div class="wrap">
+<section id="about" data-clip="{c["nav_about"]}" class="on-ink cv-sec"><div class="in"><div class="wrap">
  <h2 class="sr-only">{c["ah"]}</h2>
   {storyboard_block(l, c["ah"])}
-</div></section>
+</div></div></section>
+</div></div>
 {contact_block(l)}
 </main>
 {footer(l)}
@@ -528,7 +528,7 @@ BRIEF = {
  sent="وصل طلبك. سنعود إليك بفكرة أولى وعرض.",
  steps=[
   dict(id="format", type="check", label="ما تحتاجه", q="ما الذي تحتاجه؟", hint="يمكنك اختيار أكثر من خيار.",
-       opts=["الإنتاج المرئي","الإنتاج السينمائي","التوثيق","التصوير الفوتوغرافي","التصميم","إدارة السوشيال ميديا","استشارة وإدارة مشروع","لم أحسم بعد"]),
+       opts=["الإنتاج المرئي","الإنتاج السينمائي","التوثيق","التصوير الفوتوغرافي","التصميم","إدارة محتوى السوشيال ميديا","استشارة وإدارة مشروع","لم أحسم بعد"]),
   dict(id="timing", type="date", label="الموعد", q="متى تحتاجه؟", hint="تاريخ تقريبي يكفي.", optional_step=True, field="التاريخ"),
   dict(id="location", type="line", label="المكان", q="أين سيكون المشروع؟", hint="المدينة أو الموقع.", field="المدينة أو الموقع"),
   dict(id="idea", type="text", label="الفكرة", q="حدّثنا عن الفكرة.", hint="بكلماتك، وبما تعرفه الآن."),
@@ -548,7 +548,7 @@ BRIEF = {
  sent="Request received. We'll come back with a first idea and a proposal.",
  steps=[
   dict(id="format", type="check", label="What you need", q="What do you need?", hint="You can choose more than one.",
-       opts=["Video production","Cinematic production","Documentation","Photography","Design","Social media management","Consulting and project management","Not decided yet"]),
+       opts=["Video production","Cinematic production","Documentation","Photography","Design","Social media content management","Consulting and project management","Not decided yet"]),
   dict(id="timing", type="date", label="Date", q="When do you need it?", hint="A rough date is enough.", optional_step=True, field="Date"),
   dict(id="location", type="line", label="Location", q="Where will the project take place?", hint="City or location.", field="City or location"),
   dict(id="idea", type="text", label="The idea", q="Tell us about the idea.", hint="In your own words, with what you know today."),
@@ -728,7 +728,7 @@ PJ = {
            # detail page
            index="المشاريع", scene="مشهد", project="المشروع", place="المكان", client="الجهة", date="التاريخ",
            note="ملاحظة المخرج", yours="مشروعك", stills="لقطات من التغطية", tracks="التغطيات",
-           keys="بين التغطيات", keys2="بين لقطات التغطية", keys3="أو كالمونتير:", jkl="رجوع · إيقاف · تقديم", shot="لقطة", yt="شاهد الفيلم كاملاً على يوتيوب", yt_new="(يفتح في نافذة جديدة)"),
+           next="المشروع التالي", shot="لقطة", yt="شاهد الفيلم كاملاً على يوتيوب", yt_new="(يفتح في نافذة جديدة)"),
 "en": dict(t="Projects | Askon Creative Agency", d="Projects by Askon Creative: documentation, video production and photography from the field in Syria, place by place.",
            h="Projects", folder="100ASKON", by_project="By project", by_client="By client", all="All",
            back="Back", soon="Coming soon", disp="DISP", wheel="Control wheel", open="Open", count_cov="{n} coverages", one_cov="1 coverage",
@@ -736,7 +736,7 @@ PJ = {
            hint="Pick with the arrow keys and open with Enter, or click a card.", skip="Skip", projects_of="Work for",
            index="Projects", scene="Scene", project="Project", place="Place", client="Client", date="Date",
            note="Director's note", yours="Your project", stills="Frames from this coverage", tracks="Coverages",
-           keys="between coverages", keys2="between frames of a coverage", keys3="or like an editor:", jkl="back · pause · forward", shot="Frame", yt="Watch the full film on YouTube", yt_new="(opens in a new tab)"),
+           next="Next project", shot="Frame", yt="Watch the full film on YouTube", yt_new="(opens in a new tab)"),
 }
 AR_DIGITS = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
 
@@ -805,7 +805,7 @@ def project_page(pr, l):
     num = sorted_projects().index(pr) + 1
     covs = pr["coverages"]; c0 = covs[0]; f = c0[l]; base = f'/assets/work/{c0["slug"]}/'
     client = CLIENTS[pr["client"]][l]; client_href = f'{pre}/projects.html'
-    strip = "".join(f'<button type="button"{ON if i == 0 else ""} aria-label="{p["shot"]} {i+1}">'
+    strip = "".join(f'<button type="button"{ON if i == 0 else ""} aria-pressed="{"true" if i == 0 else "false"}" aria-label="{p["shot"]} {i+1}">'
                     f'<img src="{base}{s}-t.webp" alt="" width="160" height="90" loading="lazy"></button>' for i, s in enumerate(c0["stills"]))
     lanes = ""
     for i, cv in enumerate(covs):
@@ -813,56 +813,65 @@ def project_page(pr, l):
                 f'<img src="/assets/work/{cv["slug"]}/{cv["stills"][0]}-t.webp" alt="" width="80" height="45">{cv[l]["place"]}</button>')
         end = f'<a class="clip2 end" href="{pre}/quote.html">{p["yours"]} <span aria-hidden="true">{"←" if ar else "→"}</span></a>' if i == 0 else ""
         lanes += (f'<div class="track"><div class="lab"><span>V{i+1} · {cv[l]["region"]}</span><span class="tk ltr">TK {i+1:02d}</span></div>'
-                  f'<div class="lane" data-off="{round(i * 62 / max(len(covs) - 1, 1))}">{clip}{end}</div></div>')
+                  f'<div class="lane">{clip}{end}</div></div>')
     data = json.dumps([dict(slug=cv["slug"], date=cv["date"], tc=cv["tc"], loop=cv.get("loop", ""), stills=cv["stills"],
                             take=f"{i+1:02d}", place=cv[l]["place"], region=cv[l]["region"], line=place_line(cv, l), note=cv[l]["note"], yt=yt_url(cv, pr))
                        for i, cv in enumerate(covs)], ensure_ascii=False)
     video = (f'<video src="{base}{c0["loop"]}" poster="{base}{c0["stills"][0]}.webp" autoplay muted loop playsinline preload="metadata" aria-hidden="true"></video>'
              if c0.get("loop") else "")
-    support = f'<div class="slate-row"><dt>&nbsp;</dt><dd class="support">{pr[l]["support"]}</dd></div>' if pr[l].get("support") else ""
+    allp = sorted_projects(); nxt = allp[num % len(allp)]
+    support = f'<span class="support">{pr[l]["support"]}</span>' if pr[l].get("support") else ""
     title = pr[l]["title"]
     en_path, ar_path = f'/projects/{pr["slug"]}.html', f'/ar/projects/{pr["slug"]}.html'
     return head(l, f'{title} | {c["name"]}', f'{title}: {", ".join(cv[l]["place"] for cv in covs)}. {c0[l]["note"]}', en_path, ar_path,
-                og=f'/assets/work/{pr["slug"]}-og.jpg', og_alt=f'{title}, {c0[l]["place"]}').replace("</head>", f'<link rel="stylesheet" href="{ver("projects.css")}">\n<script src="{ver("enter.js")}"></script>\n</head>', 1) + f'''<body class="page-suite">
+                og=f'/assets/work/{pr["slug"]}-og.jpg', og_alt=f'{title}, {c0[l]["place"]}').replace("</head>", f'<link rel="stylesheet" href="{ver("projects.css")}">\n<link rel="stylesheet" href="{ver("project.css")}">\n<script src="{ver("enter.js")}"></script>\n</head>', 1) + f'''<body class="page-suite">
 <a class="skip" href="#main">{c["skip"]}</a>
 {header(l, en_path, ar_path)}
 <main id="main" class="suite">
+ <div class="pn"><div class="stg" id="stg">
+ <div class="amb" id="amb" aria-hidden="true"><img src="{base}{c0["stills"][0]}-t.webp" alt=""><div class="amb-in" id="amb-in"><img src="{base}{c0["stills"][0]}-t.webp" alt=""></div></div>
  <div class="wrap">
-  <div class="suite-top"><div class="l"><a class="idx-btn" href="{pre}/projects.html"><span aria-hidden="true">▦</span> {p["index"]}</a><span class="sep"></span><h1>{title}</h1><span class="tc" id="tc-top">{c0["tc"]}</span></div>
+  <div class="suite-top"><div class="l"><a class="idx-btn" href="{pre}/projects.html"><span aria-hidden="true">{"→" if ar else "←"}</span> {p["index"]}</a><h1>{title}</h1><span class="tc" id="tc-top" aria-hidden="true">{c0["tc"]}</span></div>
    <span class="cov-count">{cov_count(len(covs), l)}</span></div>
   <div class="stage">
    <div class="monitor" id="monitor">
     {video}<img class="still" id="still" src="{base}{c0["stills"][0]}.webp" alt="{title}{"،" if ar else ","} {f["place"]}" width="1600" height="900">
+    <div class="mon-iris" id="mon-iris" aria-hidden="true"><img src="{base}{c0["stills"][0]}.webp" alt=""></div>
     <i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i>
-    <span class="rec"><span class="dot"></span>REC</span><span class="scn ltr" id="scn">SC {num:02d} · TK 01</span>
-    <span class="lower" id="lower">{place_line(c0, l)}</span><span class="tcm" id="tc-mon">{c0["tc"]}</span>
-    <div class="flash" id="flash"></div>
+    <span class="rec" aria-hidden="true"><span class="dot"></span>REC</span><span class="scn ltr" id="scn" aria-hidden="true">SC {num:02d} · TK 01</span>
+    <span class="lower" id="lower" aria-hidden="true">{place_line(c0, l)}</span><span class="tcm" id="tc-mon" aria-hidden="true">{c0["tc"]}</span>
    </div>
-   <article class="slate" id="slate" aria-live="polite">
-    <div class="clap" aria-hidden="true"><span class="arm"></span><span class="base"></span></div>
-    <dl class="slate-body">
-     <div class="slate-row"><dt>{p["scene"]}</dt><dd class="ltr" id="s-scene">{num:02d} · TK 01</dd></div>
-     <div class="slate-row title"><dt>{p["project"]}</dt><dd>{title}</dd></div>
-     <div class="slate-row loc"><dt>{p["place"]}</dt><dd id="s-loc">{place_line(c0, l)}</dd></div>
-     <div class="slate-row"><dt>{p["client"]}</dt><dd><a class="client-link" href="{client_href}">{client}</a></dd></div>
-     {support}
-     <div class="slate-row"><dt>{p["date"]}</dt><dd><span class="pair"><span class="ltr" id="s-date">{c0["date"]}</span><span class="kind">{kind_label(pr["kind"], l)}</span></span></dd></div>
-    </dl>
-    <p class="slate-note"><b>{p["note"]}</b><span id="s-note">{f["note"]}</span></p>
-    <a class="yt-btn" id="s-yt" href="{yt_url(c0, pr) or "#"}" target="_blank" rel="noopener"{"" if yt_url(c0, pr) else " hidden"}><span class="yt-ico" aria-hidden="true"></span><span>{p["yt"]}</span><span class="sr-only">{p["yt_new"]}</span></a>
-   </article>
-   <div class="side" aria-hidden="true"><span id="side-bar"></span></div>
+   <div class="desk">
+    <article class="slate" id="slate" aria-live="polite">
+     <div class="clap" aria-hidden="true"><span class="arm"></span><span class="base"></span></div>
+     <dl class="slate-body">
+      <div class="slate-row title"><dt>{p["project"]}</dt><dd>{title}</dd></div>
+      <div class="slate-row loc"><dt>{p["place"]}</dt><dd id="s-loc">{place_line(c0, l)}</dd></div>
+      <div class="slate-row"><dt>{p["client"]}</dt><dd><a class="client-link" href="{client_href}">{client}</a>{support}</dd></div>
+      <div class="slate-row date"><dt>{p["date"]}</dt><dd><span class="pair"><span class="ltr" id="s-date">{c0["date"]}</span><span class="kind">{kind_label(pr["kind"], l)}</span></span></dd></div>
+     </dl>
+     <p class="slate-note"><b>{p["note"]}</b><span id="s-note">{f["note"]}</span></p>
+     <a class="yt-btn" id="s-yt" href="{yt_url(c0, pr) or "#"}" target="_blank" rel="noopener"{"" if yt_url(c0, pr) else " hidden"}><span class="yt-ico" aria-hidden="true"></span><span>{p["yt"]}</span><span class="sr-only">{p["yt_new"]}</span></a>
+    </article>
+    <div class="strip" id="strip" role="group" aria-label="{p["stills"]}" data-shot="{p["shot"]}">{strip}</div>
+   </div>
+   <div class="side" id="side" aria-hidden="true"><b></b></div>
   </div>
-  <div class="strip" id="strip" role="group" aria-label="{p["stills"]}">{strip}</div>
-  <div class="tl2" role="group" aria-label="{p["tracks"]}">
-   <div class="tl2-ruler" aria-hidden="true"></div>
-   <div class="tracks" id="tracks"><span class="tl2-head" id="tl-head" aria-hidden="true"></span>{lanes}</div>
-   <p class="keys"><kbd>↑</kbd><kbd>↓</kbd> {p["keys"]}<span class="ksep">·</span><kbd>{"→" if ar else "←"}</kbd><kbd>{"←" if ar else "→"}</kbd> {p["keys2"]}<span class="ksep">·</span>{p["keys3"]} <kbd>J</kbd> <kbd>K</kbd> <kbd>L</kbd> <span>({p["jkl"]})</span></p>
+  <div class="tl2" id="tl2" role="group" aria-label="{p["tracks"]}">
+   <div class="tl2-ruler" id="ruler" aria-hidden="true"></div>
+   <div class="tracks" id="tracks"><div class="phd" id="head" aria-hidden="true"><button type="button" tabindex="-1"><i></i></button></div>{lanes}</div>
   </div>
  </div>
+ </div></div>
+ <section class="nx on-ink" id="nx" aria-labelledby="nx-t">
+  <img data-src="/assets/work/{nxt["coverages"][0]["slug"]}/{nxt["coverages"][0]["stills"][0]}.webp" alt="" width="1600" height="900">
+  <div class="wrap"><div><p>{p["next"]}</p><h2 id="nx-t"><a href="{pre}/projects/{nxt["slug"]}.html">{nxt[l]["title"]}<span class="nx-dot" aria-hidden="true"></span></a></h2><p>{cov_count(len(nxt["coverages"]), l)}</p></div>
+  <a class="btn" href="{pre}/quote.html">{c["b1h"]}</a></div>
+ </section>
  <script type="application/json" id="projects-data">{data}</script>
 </main>
 <script src="{ver("main.js")}" defer></script>
+<script src="{ver("project.js")}" defer></script>
 </body>
 </html>
 '''
@@ -917,14 +926,14 @@ SVC = [
           intro="We design logo, colours, type, print and motion as one system. A clear guide comes with it, so your brand holds together however many hands work on it.",
           inc=["Visual identity: logo, colours and type", "Brand guidelines", "Print: brochures, reports and signage", "Motion graphics and animated titles", "Ready templates for social media"])),
  dict(slug="social-media", img=6, projects=[],
-  ar=dict(title="إدارة السوشيال ميديا", seo="إدارة السوشيال ميديا وصناعة المحتوى في سوريا | آسكون كرييتف",
-          desc="إدارة صفحات السوشيال ميديا للشركات والمؤسسات في سوريا: خطة نشر، ومحتوى مصوّر ومفصّل لكل منصة، وحملات ممولة، وتقارير أداء شهرية.",
-          intro="نخطّط للشهر قبل أن يبدأ، ونصوّر المحتوى، ونفصّله لكل منصة. وفي نهاية الشهر نقرأ الأرقام معك، ونبني عليها الخطة التالية.",
-          inc=["خطة نشر شهرية وتقويم محتوى", "تصوير المحتوى وإنتاجه داخلياً", "تفصيل كل مادة لكل منصة", "إدارة الحملات الممولة", "تقارير أداء واضحة كل شهر"]),
-  en=dict(title="Social media management", seo="Social media management and content in Syria | Askon Creative",
-          desc="Social media management for companies and organisations in Syria: a publishing plan, content shot and cut for each platform, paid campaigns and monthly performance reports.",
-          intro="We plan the month before it starts, shoot the content, and cut it for each platform. At the end of the month we read the numbers with you, and build the next plan on them.",
-          inc=["A monthly publishing plan and content calendar", "Content shot and produced in-house", "Every piece cut for each platform", "Paid campaign management", "Clear monthly performance reports"])),
+  ar=dict(title="إدارة محتوى السوشيال ميديا", seo="إدارة محتوى السوشيال ميديا في سوريا | آسكون كرييتف",
+          desc="إدارة محتوى السوشيال ميديا للشركات والمؤسسات في سوريا: خطة نشر شهرية، ومحتوى مصوّر ومصمّم ومفصّل لكل منصة، وكتابة الكابشن، وقراءة الاتجاهات.",
+          intro="نخطّط للشهر قبل أن يبدأ: نقرأ الاتجاهات، ونضع خطة النشر، وننفّذ المحتوى ونكتب نصوصه. تستلم كل مادة جاهزة للنشر، وتبقى حساباتك بإدارتك.",
+          inc=["خطة نشر شهرية وتقويم محتوى", "تنفيذ المحتوى: تصوير، ومونتاج، وتصميم", "كتابة الكابشن لكل منشور", "تفصيل كل مادة لكل منصة", "قراءة الاتجاهات وتحليلها، وبناء الخطة عليها"]),
+  en=dict(title="Social media content management", seo="Social media content management in Syria | Askon Creative",
+          desc="Social media content management for companies and organisations in Syria: a monthly publishing plan, content shot, designed and cut for each platform, captions, and trend analysis.",
+          intro="We plan the month before it starts: we read the trends, set the publishing plan, make the content and write its captions. You receive every piece ready to publish, and your accounts stay in your hands.",
+          inc=["A monthly publishing plan and content calendar", "Making the content: filming, editing and design", "A caption for every post", "Every piece cut for each platform", "Reading and analysing trends, and building the plan on them"])),
  dict(slug="consulting", img=0, projects=[],
   ar=dict(title="الاستشارات وإدارة المشاريع الإبداعية", seo="الاستشارات الإبداعية وإدارة المشاريع في دمشق | آسكون كرييتف",
           desc="استشارات إبداعية وإدارة مشاريع للشركات والمؤسسات في سوريا: نشخّص الاحتياج، ونصمّم الحل، ونقدّم عرضاً واحداً بسعر واحد وجدولاً زمنياً واضحاً.",
@@ -937,12 +946,12 @@ SVC = [
 ]
 SVC_TXT = {
  "ar": dict(home="الرئيسية", all="ما نصنعه", all_t="خدماتنا | آسكون كرييتف",
-            all_d="خدمات آسكون كرييتف في دمشق: الإنتاج المرئي، الإنتاج السينمائي، التوثيق، التصوير الفوتوغرافي، التصميم، إدارة السوشيال ميديا، والاستشارات.",
+            all_d="خدمات آسكون كرييتف في دمشق: الإنتاج المرئي، الإنتاج السينمائي، التوثيق، التصوير الفوتوغرافي، التصميم، إدارة محتوى السوشيال ميديا، والاستشارات.",
             all_intro="كل ما يحتاجه العمل الإبداعي، من الفكرة إلى التسليم.",
             inc="ماذا تشمل", how="كيف نعمل", work="من أعمالنا", other="خدمات أخرى", start="ابدأ مشروعاً", see="شاهد المشاريع",
             more="اعرف أكثر", cta_h="أخبرنا بما تفكّر فيه.", cta_p="نردّ عليك خلال ١٢ ساعة.", area="سوريا"),
  "en": dict(home="Home", all="What we make", all_t="Services | Askon Creative Agency",
-            all_d="Askon Creative services in Damascus: video production, cinematic production, documentation, photography, design, social media management and consulting.",
+            all_d="Askon Creative services in Damascus: video production, cinematic production, documentation, photography, design, social media content management and consulting.",
             all_intro="Everything creative work needs, from the idea to delivery.",
             inc="What's included", how="How we work", work="From our work", other="Other services", start="Start a project", see="See the projects",
             more="Learn more", cta_h="Tell us what you're thinking about.", cta_p="We reply within 12 hours.", area="Syria"),

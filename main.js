@@ -123,8 +123,9 @@
     function add(src) { var s = document.createElement("script"); s.src = src; s.async = true; document.head.appendChild(s); }
     function load() { if (on) return; on = true; add("/vendor/emailjs-4.4.1.min.js"); add("https://challenges.cloudflare.com/turnstile/v0/api.js"); }
     f.addEventListener("focusin", load);
+    document.addEventListener("askon-scene", function (e) { if (e.detail.id === "about" || e.detail.id === "contact") load(); });
     if (!("IntersectionObserver" in window)) { load(); return; }
-    var io = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); load(); } }, { rootMargin: "900px 0px" });
+    var io = new IntersectionObserver(function (es) { if (document.documentElement.classList.contains("deck") && f.closest(".vp")) return; if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); load(); } }, { rootMargin: "900px 0px" });
     io.observe(f);
   })();
   wire(document.getElementById("contact-form"), CFG.contactTpl);
@@ -263,7 +264,7 @@
 
 /* Edit timeline (home page): one line that fills, eight names. The travelling dot itself lives in the page (home.js) */
 (function () {
-  var secs = [].slice.call(document.querySelectorAll("main > section[data-clip]"));
+  var secs = [].slice.call(document.querySelectorAll("main section[data-clip]"));
   if (!secs.length) return;
   var bar = document.createElement("nav");
   bar.className = "timeline"; bar.setAttribute("aria-label", document.documentElement.lang === "ar" ? "أقسام الصفحة" : "Page sections");
@@ -279,20 +280,25 @@
     Y = secs.map(function (s) { return s.getBoundingClientRect().top + scrollY; }); Y.push(document.documentElement.scrollHeight);
     draw();
   }
+  function mark(cur, x) {
+    dot.style.transform = "scaleX(" + Math.min(1, x).toFixed(4) + ")"; if (cur === was) return;
+    was = cur; now.textContent = links[cur].textContent;
+    links.forEach(function (a, i) { a.classList.toggle("on", i === cur); if (i === cur) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
+  }
+  // when the home page plays as scenes (home.js), the scenes say where the visitor is
+  document.addEventListener("askon-scene", function (e) {
+    var i = -1; secs.forEach(function (s, k) { if (s.id === e.detail.id) i = k; }); if (i < 0) i = Math.max(0, was);
+    var a = X[i], z = i < secs.length - 1 ? X[i + 1] : 1; mark(i, i === secs.length - 1 ? 1 : a + (z - a) * e.detail.f * 0.8); bar.classList.toggle("lt", e.detail.light); document.body.classList.toggle("at-top", i === 0);
+  });
   function draw() {
-    tick = false;
+    tick = false; if (document.documentElement.classList.contains("deck")) return;
     var y = scrollY + innerHeight * 0.4, cur = 0, end = scrollY >= document.documentElement.scrollHeight - innerHeight - 4;
     for (var i = 0; i < secs.length; i++) if (Y[i] <= y) cur = i;
     if (end) cur = secs.length - 1;
     // the dot rests under a name while its section is read, then rides to the next one over the last stretch
     var p = Math.max(0, Math.min(1, (y - Y[cur]) / Math.max(1, Y[cur + 1] - Y[cur]))), k = Math.max(0, (p - 0.75) / 0.25); k = k * k * (3 - 2 * k);
     var x = X[cur] + ((cur < secs.length - 1 ? X[cur + 1] : X[cur]) - X[cur]) * k;
-    dot.style.transform = "scaleX(" + (end ? 1 : Math.min(1, x)).toFixed(4) + ")";
-    if (cur !== was) {
-      was = cur; now.textContent = links[cur].textContent;
-      links.forEach(function (a, i) { a.classList.toggle("on", i === cur); if (i === cur) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
-      bar.classList.toggle("lt", !secs[cur].classList.contains("on-ink"));
-    }
+    mark(cur, end ? 1 : x); bar.classList.toggle("lt", !secs[cur].classList.contains("on-ink"));
     document.body.classList.toggle("at-top", scrollY < 40);
   }
   function req() { if (!tick) { tick = true; requestAnimationFrame(draw); } }
@@ -340,118 +346,6 @@
   items.forEach(function (el) { io.observe(el); });
 })();
 
-/* Project page: the edit suite. Each coverage is a take on its own track */
-(function () {
-  // staircase the coverages along the timeline, like clips on separate video tracks
-  [].forEach.call(document.querySelectorAll(".lane[data-off] .clip2[data-p]"), function (c) {
-    var o = +c.parentNode.getAttribute("data-off"); if (o) c.style.marginLeft = o + "%";
-  });
-  var dataEl = document.getElementById("projects-data");
-  if (!dataEl) return;
-  var P = JSON.parse(dataEl.textContent), cur = 0;
-  var AR = document.documentElement.lang === "ar";
-  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var $ = function (id) { return document.getElementById(id); };
-  var mon = $("monitor"), still = $("still"), flash = $("flash"), slate = $("slate"), strip = $("strip");
-  var tracks = $("tracks"), head = $("tl-head"), video = mon.querySelector("video");
-  var scene = ($("s-scene").textContent || "01").split(" ")[0];
-
-  function base(p) { return "/assets/work/" + p.slug + "/"; }
-  function cut() { if (reduce) return; flash.classList.remove("go"); void flash.offsetWidth; flash.classList.add("go"); }
-  function snap() { if (reduce) return; slate.classList.remove("snap"); void slate.offsetWidth; slate.classList.add("snap"); }
-  function placeHead() {
-    var on = tracks.querySelector(".clip2.on"); if (!on) return;
-    var t = tracks.getBoundingClientRect(), r = on.getBoundingClientRect();
-    var x = r.left - t.left + r.width / 2, was = head.style.left; head.style.left = x + "px";
-    if (was && was !== head.style.left && !reduce) { head.classList.remove("go"); void head.offsetWidth; head.classList.add("go"); }      // it stretches while it runs
-    if (r.width && document.documentElement.classList.contains("enter")) { document.documentElement.style.setProperty("--ex", (r.left + r.width / 2) + "px"); document.documentElement.style.setProperty("--ey", (t.top - 15) + "px"); }
-  }
-  var monVisible = true, noMotion = document.documentElement.classList.contains("still");
-  if (video && noMotion) { video.removeAttribute("autoplay"); video.pause(); }
-  function playLoop() {
-    if (!video || video.hidden) return;
-    if (noMotion) { video.pause(); return; }
-    mon.classList.remove("show-still"); if (monVisible) video.play().catch(function () {});
-  }
-  if (video && "IntersectionObserver" in window) new IntersectionObserver(function (es) {
-    monVisible = es[0].isIntersecting; if (monVisible) playLoop(); else video.pause();
-  }).observe(mon);
-
-  var si = 0;   // which frame of the current coverage is on the monitor (0 = the moving shot)
-  function setStill(i) {
-    var p = P[cur]; si = i;
-    [].forEach.call(strip.children, function (b, k) { b.classList.toggle("on", k === i); });
-    cut();
-    if (i === 0 && video && p.loop) { playLoop(); return; }
-    still.src = base(p) + p.stills[i] + ".webp"; mon.classList.add("show-still");
-    if (video) video.pause();
-  }
-
-  function show(i) {
-    if (i < 0 || i >= P.length || (i === cur && show.done)) return;
-    show.done = true; cur = i; si = 0; var p = P[i], b = base(p);
-    $("s-scene").textContent = scene + " · TK " + p.take; $("scn").textContent = "SC " + scene + " · TK " + p.take;
-    $("s-loc").textContent = p.line; $("s-date").textContent = p.date; $("s-note").textContent = p.note;
-    var yt = $("s-yt"); if (yt) { if (p.yt) { yt.href = p.yt; yt.hidden = false; } else { yt.hidden = true; yt.removeAttribute("href"); } }
-    $("lower").textContent = p.line; $("tc-top").textContent = p.tc; $("tc-mon").textContent = p.tc;
-    still.src = b + p.stills[0] + ".webp"; still.alt = p.place;
-    if (video) {
-      if (p.loop) { video.hidden = false; if (video.getAttribute("src") !== b + p.loop) { video.poster = b + p.stills[0] + ".webp"; video.src = b + p.loop; } playLoop(); }
-      else { video.hidden = true; video.pause(); mon.classList.add("show-still"); }
-    }
-    strip.innerHTML = "";
-    p.stills.forEach(function (s, k) {
-      var btn = document.createElement("button"); btn.type = "button"; btn.setAttribute("aria-label", (AR ? "لقطة " : "Frame ") + (k + 1));
-      if (k === 0) btn.className = "on";
-      var im = document.createElement("img"); im.src = b + s + "-t.webp"; im.alt = ""; im.width = 160; im.height = 90; im.loading = "lazy";
-      btn.appendChild(im); strip.appendChild(btn);
-    });
-    [].forEach.call(tracks.querySelectorAll(".clip2[data-p]"), function (c) { c.classList.toggle("on", +c.getAttribute("data-p") === i); });
-    [].forEach.call(tracks.querySelectorAll(".track"), function (t, k) { t.classList.toggle("cur", k === i); });
-    var side = $("side-bar"); if (side) side.style.height = ((i + 1) / P.length * 100) + "%";
-    cut(); snap(); placeHead();
-  }
-  show.done = true;
-
-  strip.addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) setStill([].indexOf.call(strip.children, b)); });
-  tracks.addEventListener("click", function (e) {
-    var c = e.target.closest(".clip2[data-p]"); if (c) { show(+c.getAttribute("data-p")); return; }
-    var lab = e.target.closest(".lab"); if (lab) show([].indexOf.call(tracks.querySelectorAll(".track"), lab.parentNode));
-  });
-
-  document.addEventListener("keydown", function (e) {
-    if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.metaKey || e.ctrlKey || e.altKey) return;
-    var k = e.key.toLowerCase(), nextKey = AR ? "arrowleft" : "arrowright", prevKey = AR ? "arrowright" : "arrowleft";
-    // up / down (and J / L): coverages. left / right: the frames inside the current coverage, moving shot first
-    if (k === "l" || k === "arrowdown") { if (cur < P.length - 1) { e.preventDefault(); show(cur + 1); } }
-    else if (k === "j" || k === "arrowup") { if (cur > 0) { e.preventDefault(); show(cur - 1); } }
-    else if (k === nextKey) { e.preventDefault(); if (si < P[cur].stills.length - 1) setStill(si + 1); }
-    else if (k === prevKey) { e.preventDefault(); if (si > 0) setStill(si - 1); }
-    else if (k === "k" && video && !video.hidden) { e.preventDefault(); video.paused ? video.play() : video.pause(); }
-  });
-
-  var p0 = null, stage = mon.parentNode;
-  stage.addEventListener("touchstart", function (e) { p0 = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; }, { passive: true });
-  stage.addEventListener("touchend", function (e) {
-    if (!p0) return; var c = e.changedTouches[0], dx = c.clientX - p0.x, dy = c.clientY - p0.y; p0 = null;
-    if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;                    // up/down is scrolling
-    var fwd = AR ? dx > 0 : dx < 0; show(fwd ? Math.min(cur + 1, P.length - 1) : Math.max(cur - 1, 0));
-  }, { passive: true });
-
-  if (video) video.addEventListener("timeupdate", function () {
-    var b = P[cur].tc.split(":").map(Number), f = Math.floor(video.currentTime * 25);
-    var tot = ((b[0] * 60 + b[1]) * 60 + b[2]) * 25 + b[3] + f;
-    var pad = function (n) { return (n < 10 ? "0" : "") + n; };
-    $("tc-mon").textContent = pad(Math.floor(tot / 90000)) + ":" + pad(Math.floor(tot / 1500) % 60) + ":" + pad(Math.floor(tot / 25) % 60) + ":" + pad(tot % 25);
-  });
-
-  var side = $("side-bar"); if (side) side.style.height = (1 / P.length * 100) + "%";
-  [].forEach.call(tracks.querySelectorAll(".track"), function (t, k) { t.classList.toggle("cur", k === 0); });
-  addEventListener("resize", placeHead);
-  addEventListener("load", placeHead);
-  placeHead(); snap();
-})();
-
 /* Header timeline: a pink dot rides the ruler; the marker drops onto the current (or hovered) name */
 (function () {
   var tl = document.querySelector(".nav-tl"); if (!tl) return;
@@ -483,12 +377,14 @@
   else {
     var secs = ["services", "about", "contact"].map(function (k) { return document.getElementById(k); }).filter(Boolean);
     if (secs.length && "IntersectionObserver" in window) {
+      document.addEventListener("askon-scene", function (e) { var a = byKey[e.detail.id] || null; if (a !== active) setActive(a); });
       var io = new IntersectionObserver(function (es) {
+        if (document.documentElement.classList.contains("deck")) return;
         es.forEach(function (e) { if (e.isIntersecting && (!hot || hot === active)) setActive(byKey[e.target.id]); else if (e.isIntersecting) active = byKey[e.target.id]; });
       }, { rootMargin: "-45% 0px -50% 0px" });
       secs.forEach(function (s) { io.observe(s); });
       var top = document.getElementById("top");
-      if (top) new IntersectionObserver(function (es) { if (es[0].isIntersecting) setActive(null); }, { rootMargin: "-45% 0px -50% 0px" }).observe(top);
+      if (top) new IntersectionObserver(function (es) { if (es[0].isIntersecting && !document.documentElement.classList.contains("deck")) setActive(null); }, { rootMargin: "-45% 0px -50% 0px" }).observe(top);
     }
   }
   function refresh() { var a = hot; hot = null; land(a); }
@@ -508,13 +404,13 @@
    behind them. Shapes are pre-blurred once into sprites, so each frame is only a handful of image draws. */
 (function () {
   var main = document.querySelector("main"); if (!main) return;
-  var hosts = [].slice.call(document.querySelectorAll("main > section")); if (!hosts.length) hosts = [main];
+  var hosts = [].slice.call(document.querySelectorAll("main section")); if (!hosts.length) hosts = [main];
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   var small = window.matchMedia && matchMedia("(max-width: 900px)").matches;
   var cv = document.createElement("canvas"); cv.className = "bgfx"; cv.setAttribute("aria-hidden", "true");
   document.body.insertBefore(cv, document.body.firstChild);
   var ctx = cv.getContext("2d"); if (!ctx) return;
-  document.documentElement.classList.add("has-bgfx");
+  document.documentElement.classList.add("has-bgfx"); cv.id = "bgfx";
 
   function toneOf(el) {
     var c = getComputedStyle(el).backgroundColor, m = c.match(/\d+(\.\d+)?/g);
@@ -563,14 +459,20 @@
   function size() { vw = innerWidth; vh = innerHeight; cv.width = vw; cv.height = vh; measure(); }
   function frame(dt) {
     time += dt; mx += (tmx - mx) * Math.min(1, dt * 2); my += (tmy - my) * Math.min(1, dt * 2);
-    var sy = scrollY, span = vh + 140;
+    var D = window.ASKON && ASKON.deck && ASKON.deck.on ? ASKON.deck : null; if (D && !cv.parentNode) return;
+    var sy = D ? D.flow : scrollY, span = vh + 140, B = window.ASKON && ASKON.ball;
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, vw, vh);
     for (var i = 0; i < S.length; i++) {
       var s = S[i], par = 0.12 + s.z * 0.38;
       var x = s.u * vw + Math.sin(time * s.w1 + s.ph) * s.amp - mx * (6 + s.z * 18);
       var y = s.v * span - sy * par + Math.cos(time * s.w2 + s.ph) * s.amp - my * (6 + s.z * 18);
       y = ((y % span) + span) % span - 70;
-      var tone = toneAt(y + sy), col = s.acc || (tone === "lt" ? "ink" : "paper");
+      if (B && D) {      // the dot parts them as it passes, and a slide carries them along
+        var ex = x + (s.ox || 0) - B.x, ey = y + (s.oy || 0) - B.y, dd = Math.sqrt(ex * ex + ey * ey) || 1, near = Math.max(0, 1 - dd / 380), sp = Math.min(60, Math.sqrt(B.vx * B.vx + B.vy * B.vy));
+        s.ox = ((s.ox || 0) + (ex / dd) * near * near * sp * 1.5 + B.vx * near * 0.7 + D.wind.x * (0.3 + s.z)) * 0.93; s.oy = ((s.oy || 0) + (ey / dd) * near * near * sp * 1.5 + B.vy * near * 0.7 + D.wind.y * (0.3 + s.z)) * 0.93;
+        x += s.ox; y += s.oy;
+      }
+      var tone = D ? D.tone : toneAt(y + sy), col = s.acc || (tone === "lt" ? "ink" : "paper");
       var a = s.acc ? (tone === "lt" ? 0.16 : 0.22) : (tone === "lt" ? 0.05 : 0.075);
       a *= 0.55 + s.z * 0.6;
       var spr = sprite(s.k, col, BLURS[s.b]), scale = s.size / SZ, w = spr.width * scale;
