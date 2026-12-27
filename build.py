@@ -25,11 +25,11 @@ C = {
 "en": dict(
  name="Askon Creative Agency", skip="Skip to content", menu="Menu",
  nav_work="Projects", nav_services="What we make", nav_about="About", nav_contact="Contact", other="AR", other_label="العربية",
- tag="Keep on asking.", city="Damascus", copy="&copy; 2026 Askon Creative Agency",
- t="Askon Creative Agency | Creative agency in Damascus",
- d="Askon Creative: creative ideas, disciplined delivery. Video production, photography, design and social media content in Damascus.",
+ tag="Keep on asking.", city="Based in Damascus", copy="&copy; 2026 Askon Creative Agency",
+ t="Askon Creative Agency | Creative agency in Syria",
+ d="Askon Creative: creative ideas, disciplined delivery. Video production, photography, design and social media content across Syria.",
  h1a="Keep on", h1b="asking", tl="Intro",
- lead="We start with a question and end with an impact you can see.<br>Askon is a creative agency in Damascus that turns the question into an idea, and the idea into finished work.",
+ lead="We start with a question and end with an impact you can see.<br>Askon is a creative agency in Syria that turns the question into an idea, and the idea into finished work.",
  b1="New project", b1h="Start your project", b2="See our work", next_shot="Next shot", shots="Shots from our work", rec="REC",
  mc="Why we ask", show_all="Show all",
  fclip="Every platform",
@@ -52,8 +52,8 @@ C = {
        "A reviewed version, ready for your notes.",
        "Files in order and in every format, with safe copies."],
  steps=[("Ask.","We sit with you and understand what you want to change, and for whom."),("Think.","We develop the idea, and choose its form and who will work on it."),("Agree.","We put everything on paper before we begin."),("Make.","We work to the plan, and review every piece four times."),("Deliver.","We hand over the work, then follow up with you after launch.")],
- ah="From Damascus.",
- ap1="Askon Creative is a creative agency in Damascus. We work with government bodies, organisations and companies, and take the deadline as seriously as the idea. Behind every project is a specialist team, and one manager who stays with you until delivery.",
+ ah="From Damascus, across Syria.",
+ ap1="Our office is in Damascus, and our work is across Syria. We work with government bodies, organisations and companies, and take the deadline as seriously as the idea. Behind every project is a specialist team, and one manager who stays with you until delivery.",
  ap2="Our mark holds two buttons: play and record.<br>The triangle is the A in Ask. The circle is the O in On.<br>We ask, then we press record.",
  ch="Let&rsquo;s start with a question.", mail="Email", tel="Phone", addr="Office",
  address="64/26 Al-Adawi Commercial Complex, Al-Adawi District, Damascus",
@@ -70,11 +70,11 @@ C = {
 "ar": dict(
  name="آسكون كرييتف", skip="انتقل إلى المحتوى", menu="القائمة",
  nav_work="المشاريع", nav_services="ما نصنعه", nav_about="عنّا", nav_contact="تواصل", other="EN", other_label="English",
- tag="خليك عم تسأل.", city="دمشق", copy="&copy; 2026 آسكون كرييتف",
- t="آسكون كرييتف | وكالة إبداعية في دمشق",
- d="آسكون كرييتف: أفكار إبداعية وتنفيذ منضبط. إنتاج مرئي، وتصوير، وتصميم، وإدارة محتوى السوشيال ميديا في دمشق.",
+ tag="خليك عم تسأل.", city="المقرّ: دمشق", copy="&copy; 2026 آسكون كرييتف",
+ t="آسكون كرييتف | وكالة إبداعية في سوريا",
+ d="آسكون كرييتف: أفكار إبداعية وتنفيذ منضبط. إنتاج مرئي، وتصوير، وتصميم، وإدارة محتوى السوشيال ميديا في سوريا.",
  h1a="خليك عم", h1b="تسأل", tl="المقدمة",
- lead="نبدأ بالسؤال، وننتهي بأثر يُرى.<br>آسكون كرييتف وكالة إبداعية في دمشق، تحوّل السؤال إلى فكرة، والفكرة إلى عمل مكتمل.",
+ lead="نبدأ بالسؤال، وننتهي بأثر يُرى.<br>آسكون كرييتف وكالة إبداعية في سوريا، تحوّل السؤال إلى فكرة، والفكرة إلى عمل مكتمل.",
  b1="مشروع جديد", b1h="ابدأ مشروعك", b2="شاهد أعمالنا", next_shot="اللقطة التالية", shots="لقطات من أعمالنا", rec="REC",
  mc="لماذا نسأل", show_all="اعرض الكل",
  fclip="لكل منصة",
@@ -97,8 +97,8 @@ C = {
        "نسخة مراجَعة، جاهزة لملاحظاتك.",
        "ملفات مرتّبة بكل الصيغ، ونسخ محفوظة بأمان."],
  steps=[("نسأل.","نجلس معك، ونفهم ما تريد تغييره، ولمن تتوجّه."),("نفكّر.","نطوّر الفكرة، ونختار شكلها ومن سيعمل عليها."),("نتّفق.","نضع كل شيء على الورق قبل أن نبدأ."),("ننفّذ.","نعمل بحسب الخطة، ونراجع كل مادة أربع مرات."),("نسلّم ونتابع.","نسلّم العمل، ثم نتابع معك بعد النشر.")],
- ah="من دمشق.",
- ap1="آسكون كرييتف وكالة إبداعية في دمشق. نعمل مع جهات حكومية ومنظمات وشركات، ونأخذ الموعد على محمل الجد كما نأخذ الفكرة. خلف كل مشروع فريق متخصص، ومدير واحد يبقى معك حتى التسليم.",
+ ah="من دمشق، إلى كل سوريا.",
+ ap1="مقرّنا في دمشق، وعملنا في كل سوريا. نعمل مع جهات حكومية ومنظمات وشركات، ونأخذ الموعد على محمل الجد كما نأخذ الفكرة. خلف كل مشروع فريق متخصص، ومدير واحد يبقى معك حتى التسليم.",
  ap2="في شعارنا زرّان: التشغيل والتسجيل.<br>المثلث حرف A من Ask، والدائرة حرف O من On.<br>نسأل، ثم نضغط تسجيل.",
  ch="لنبدأ بسؤال.", mail="البريد", tel="الهاتف", addr="المكتب",
  address="مجمع العدوي التجاري ٦٤/٢٦، حي العدوي، دمشق",
@@ -218,7 +218,7 @@ def jsonld(lang):
 # "From Damascus" as a hand-drawn storyboard: six panels, the About text split across them, the mark sketched last.
 SB = {      # the six panels of the canvas: name, sentence
 "ar": [
- ("دمشق", "آسكون كرييتف وكالة إبداعية في دمشق."),
+ ("سوريا", "مقرّنا في دمشق، وعملنا في كل سوريا."),
  ("الفريق", "نعمل مع جهات حكومية ومنظمات وشركات، ونأخذ الموعد على محمل الجد كما نأخذ الفكرة."),
  ("معك", "خلف كل مشروع فريق متخصص، ومدير واحد يبقى معك حتى التسليم."),
  ("تشغيل", "في شعارنا زرّان: التشغيل والتسجيل. المثلث حرف A من Ask،"),
@@ -226,7 +226,7 @@ SB = {      # the six panels of the canvas: name, sentence
  ("الشعار", "نسأل، ثم نضغط تسجيل."),
 ],
 "en": [
- ("Damascus", "Askon Creative is a creative agency in Damascus."),
+ ("Syria", "Our office is in Damascus, and our work is across Syria."),
  ("The team", "We work with government bodies, organisations and companies, and take the deadline as seriously as the idea."),
  ("With you", "Behind every project is a specialist team, and one manager who stays with you until delivery."),
  ("Play", "Our mark holds two buttons: play and record. The triangle is the A in Ask,"),
@@ -419,7 +419,7 @@ def services_block(l):
         (n, d), (a, b), on = c["makes"][i], t["io"][k], " on" if k == 0 else ""
         ph += f'<img class="{on.strip()}" {"src" if k == 0 else "data-src"}="/assets/home/svc-{k+1:02d}.webp" alt="" width="1280" height="720"{" loading=lazy" if k == 0 else ""}>'
         art += (f'<article class="sv-a{on}"><h3>{n}</h3><p>{d}</p><p class="sv-io"><span>{a}</span>{arrow}<span>{b}</span></p>'
-                f'<a class="btn" href="{svc_path(SVC[i], l)}">{t["btn"]}<span class="sr-only">: {n}</span></a></article>')
+                f'<a class="btn" href="{"/ar" if l == "ar" else ""}/services.html#{SVC[i]["slug"]}">{t["btn"]}<span class="sr-only">: {n}</span></a></article>')
         st += f'<button type="button" aria-label="{n}" aria-pressed="{"true" if k == 0 else "false"}"><i></i></button>'
     return f'''<section id="services" data-clip="{c["sh"]}" class="sv on-ink"><div class="in"><div class="sv-ph" id="sv-ph" aria-hidden="true">{ph}<div class="sv-iris" id="sv-iris"><img alt=""></div></div>
  <div class="wrap"><div class="sv-h"><h2>{c["sh"]}</h2><p>{t["hint"]}</p></div>
@@ -862,11 +862,11 @@ def project_page(pr, l):
 # so Google refreshes those pages instead of dropping them. Order follows C[l]["makes"].
 SVC = [
  dict(slug="video-production", img=1, projects=["kanaf", "keswat-farah"],
-  ar=dict(title="الإنتاج المرئي في دمشق", seo="الإنتاج المرئي وإنتاج الفيديو في دمشق | آسكون كرييتف",
+  ar=dict(title="الإنتاج المرئي", seo="الإنتاج المرئي وإنتاج الفيديو في سوريا | آسكون كرييتف",
           desc="إنتاج إعلانات وأفلام تعريفية للشركات والمؤسسات في سوريا، من الفكرة والسيناريو إلى التصوير والمونتاج وتصحيح الألوان والمكساج الصوتي.",
           intro="نصنع إعلانات وأفلاماً تعريفية للشركات والمؤسسات والمنظمات. نسأل أولاً: ما الذي يجب أن يبقى في ذهن المشاهد؟ نكتب السيناريو على هذا الجواب، ونصوّر بأمر عمل واضح، ونراجع الفيلم حتى آخر إطار.",
           inc=["الفكرة والسيناريو والقصة المصوّرة", "التحضير: أمر العمل، المواقع، والتصاريح", "التصوير بفريق داخلي ومعدّات سينمائية", "المونتاج، تصحيح الألوان، والمكساج الصوتي", "نسخ جاهزة لكل منصة: 16:9 و9:16 و1:1"]),
-  en=dict(title="Video production in Damascus", seo="Video production in Damascus, Syria | Askon Creative",
+  en=dict(title="Video production", seo="Video production in Syria | Askon Creative",
           desc="Commercials and brand films for companies and organisations in Syria, from idea and script to shooting, editing, colour grading and sound mix.",
           intro="We make commercials and brand films for companies, institutions and organisations. We ask first: what should stay in the viewer's mind? We write the script on that answer, shoot to a clear call sheet, and review the film to the last frame.",
           inc=["Idea, script and storyboard", "Preparation: call sheet, locations and permits", "Shooting with our in-house crew and cinema gear", "Editing, colour grading and sound mix", "Versions for every platform: 16:9, 9:16 and 1:1"])),
@@ -889,12 +889,12 @@ SVC = [
           intro="We document field projects, heritage sites and official occasions as they happened, and protect the dignity of the people we film. Then we name and order the material, so you find it a year from now just as easily.",
           inc=["Field coverage in photo and video across the governorates", "Projects, their phases, and heritage sites", "Interviews with people and field teams", "A short film for each coverage, ready to publish and report", "3-2-1 archiving for all material"])),
  dict(slug="photography", img=4, projects=[],
-  ar=dict(title="التصوير الفوتوغرافي في دمشق", seo="التصوير الفوتوغرافي في دمشق: منتجات، عمارة، بورتريه | آسكون كرييتف",
-          desc="تصوير فوتوغرافي احترافي في دمشق وسوريا: منتجات، عمارة ومساحات، بورتريه للأفراد والفرق، وتصوير سياحي، مع معالجة وتسليم بأحجام النشر والطباعة.",
+  ar=dict(title="التصوير الفوتوغرافي", seo="التصوير الفوتوغرافي في سوريا: منتجات، عمارة، بورتريه | آسكون كرييتف",
+          desc="تصوير فوتوغرافي احترافي في كل سوريا: منتجات، عمارة ومساحات، بورتريه للأفراد والفرق، وتصوير سياحي، مع معالجة وتسليم بأحجام النشر والطباعة.",
           intro="صورة واحدة صحيحة تختصر صفحة كاملة. نصوّر المنتجات والعمارة والناس والأماكن، ونعالج كل صورة بحيث تبقى صادقة وجاهزة للنشر والطباعة.",
           inc=["تصوير المنتجات للمتاجر والإعلانات", "تصوير العمارة والمساحات الداخلية", "بورتريه للأفراد والفرق", "تصوير سياحي للأماكن", "معالجة الصور وتسليمها بأحجام النشر والطباعة"]),
-  en=dict(title="Photography in Damascus", seo="Photography in Damascus: products, architecture, portraits | Askon Creative",
-          desc="Professional photography in Damascus and across Syria: products, architecture and interiors, portraits of people and teams, and travel, retouched and delivered for web and print.",
+  en=dict(title="Photography", seo="Photography in Syria: products, architecture, portraits | Askon Creative",
+          desc="Professional photography across Syria: products, architecture and interiors, portraits of people and teams, and travel, retouched and delivered for web and print.",
           intro="One right photograph says what a whole page tries to. We photograph products, architecture, people and places, and process every image so it stays honest and ready for web and print.",
           inc=["Product photography for shops and ads", "Architecture and interiors", "Portraits of people and teams", "Travel and places", "Retouching and delivery in web and print sizes"])),
  dict(slug="graphic-design", img=5, projects=[],
@@ -916,25 +916,25 @@ SVC = [
           intro="We plan the month before it starts: we read the trends, set the publishing plan, make the content and write its captions. You receive every piece ready to publish, and your accounts stay in your hands.",
           inc=["A monthly publishing plan and content calendar", "Making the content: filming, editing and design", "A caption for every post", "Every piece cut for each platform", "Reading and analysing trends, and building the plan on them"])),
  dict(slug="consulting", img=0, projects=[],
-  ar=dict(title="الاستشارات وإدارة المشاريع الإبداعية", seo="الاستشارات الإبداعية وإدارة المشاريع في دمشق | آسكون كرييتف",
+  ar=dict(title="الاستشارات وإدارة المشاريع الإبداعية", seo="الاستشارات الإبداعية وإدارة المشاريع في سوريا | آسكون كرييتف",
           desc="استشارات إبداعية وإدارة مشاريع للشركات والمؤسسات في سوريا: نشخّص الاحتياج، ونصمّم الحل، ونقدّم عرضاً واحداً بسعر واحد وجدولاً زمنياً واضحاً.",
           intro="قد تعرف إلى أين تريد الوصول، ولا تعرف بعد كيف. نجلس معك، ونحدّد المشكلة، ثم نقترح حلاً كاملاً بعرض واحد وجدول واضح، ونديره حتى التسليم.",
           inc=["اجتماع لتشخيص الاحتياج والنتيجة المطلوبة", "تصميم الحل والفريق المناسب", "عرض فني ومالي واحد بسعر واحد", "جدول زمني ونطاق عمل واضحان", "إدارة المشروع حتى التسليم"]),
-  en=dict(title="Creative consulting and project management", seo="Creative consulting and project management in Damascus | Askon Creative",
+  en=dict(title="Creative consulting and project management", seo="Creative consulting and project management in Syria | Askon Creative",
           desc="Creative consulting and project management for companies and organisations in Syria: we diagnose the need, design the solution, and give one proposal at one price with a clear timeline.",
           intro="You may know where you want to get to, and not yet how. We sit with you, define the problem, then propose a complete solution with one proposal and a clear timeline, and run it through to delivery.",
           inc=["A meeting to diagnose the need and the result you want", "Designing the solution and the right team", "One creative and financial proposal at one price", "A clear timeline and scope of work", "Running the project through to delivery"])),
 ]
 SVC_TXT = {
  "ar": dict(home="الرئيسية", all="ما نصنعه", all_t="خدماتنا | آسكون كرييتف",
-            all_d="خدمات آسكون كرييتف في دمشق: الإنتاج المرئي، الإنتاج السينمائي، التوثيق، التصوير الفوتوغرافي، التصميم، إدارة محتوى السوشيال ميديا، والاستشارات.",
+            all_d="خدمات آسكون كرييتف في سوريا: الإنتاج المرئي، الإنتاج السينمائي، التوثيق، التصوير الفوتوغرافي، التصميم، إدارة محتوى السوشيال ميديا، والاستشارات.",
             all_intro="كل ما يحتاجه العمل الإبداعي، من الفكرة إلى التسليم.",
-            inc="ماذا تشمل", how="كيف نعمل", work="من أعمالنا", other="خدمات أخرى", start="ابدأ مشروعاً", see="شاهد المشاريع",
+            inc="ماذا تشمل", close="إغلاق", how="كيف نعمل", work="من أعمالنا", other="خدمات أخرى", start="ابدأ مشروعاً", see="شاهد المشاريع",
             more="اعرف أكثر", cta_h="أخبرنا بما تفكّر فيه.", cta_p="نردّ عليك خلال 12 ساعة.", area="سوريا"),
  "en": dict(home="Home", all="What we make", all_t="Services | Askon Creative Agency",
-            all_d="Askon Creative services in Damascus: video production, cinematic production, documentation, photography, design, social media content management and consulting.",
+            all_d="Askon Creative services across Syria: video production, cinematic production, documentation, photography, design, social media content management and consulting.",
             all_intro="Everything creative work needs, from the idea to delivery.",
-            inc="What's included", how="How we work", work="From our work", other="Other services", start="Start a project", see="See the projects",
+            inc="What's included", close="Close", how="How we work", work="From our work", other="Other services", start="Start a project", see="See the projects",
             more="Learn more", cta_h="Tell us what you're thinking about.", cta_p="We reply within 12 hours.", area="Syria"),
 }
 
@@ -959,9 +959,9 @@ DEMO_TXT = {
 },
 "en": {
  "video-production": [("Write.", "One scene on paper, before the camera moves."), ("Draw.", "We draw the frame, so the crew knows what to shoot."), ("Shoot.", "We capture the scene with as much detail as it holds."), ("Grade.", "We give it its colour and its mood."), ("Deliver.", "A version for every screen.")],
- "cinematic-production": [("The place.", "We start with the place, and give it time."), ("Closer.", "We enter it with its people."), ("The peak.", "Here is the question the film was built on."), ("Silence.", "One long shot, no words."), ("The end.", "And the viewer keeps something to carry.")],
+ "cinematic-production": [("Place.", "We start with the place, and give it time."), ("Closer.", "We enter it with its people."), ("Peak.", "Here is the question the film was built on."), ("Silence.", "One long shot, no words."), ("End.", "And the viewer keeps something to carry.")],
  "documentation": [("Document.", "In the field, as it happens."), ("Order.", "Every piece in its place."), ("Name.", "The place, the date, the number."), ("Keep.", "Three copies, on two media, one outside the office.")],
- "photography": [("Focus.", "Focus tells the eye where to look first. Drag the dot."), ("Shift it.", "The story changes. The place stays the same."), ("Set the light.", "No more than it needs, and no less."), ("Deliver.", "A photograph ready for web and print.")],
+ "photography": [("Focus.", "Focus tells the eye where to look first. Drag the dot."), ("Shift.", "The story changes. The place stays the same."), ("Light.", "No more than it needs, and no less."), ("Deliver.", "A photograph ready for web and print.")],
  "graphic-design": [("Measure.", "A mark starts with a grid, not with decoration."), ("Build.", "One shape, known from a distance."), ("Organise.", "Colours, type, and the rules that join them."), ("Apply.", "The same mark, everywhere it appears.")],
  "social-media": [("Read.", "We read the trends, and choose the ones that suit you."), ("Plan.", "A whole month on one page."), ("Make.", "Filming, editing and design."), ("Write.", "A caption for every post."), ("Yours.", "Every piece ready to publish, and your accounts in your hands.")],
  "consulting": [("Ask.", "What result do you want to reach?"), ("Diagnose.", "We rule out what doesn't serve it."), ("Choose.", "One road, and the right team for it."), ("Propose.", "One proposal, one price, a clear timeline.")],
@@ -988,7 +988,7 @@ def svc_demo(slug, l):
     if slug == "cinematic-production":
         S = ["kiswa-latakia/02-mountain", "kanaf-latakia/05-ruins", "kanaf-sweida/06-ruins", "kanaf-latakia/01-child", "kanaf-idlib/01-flare"]
         return ('<div class="dc"><div class="dc-f fr">' + "".join(f'<div class="ly">{im(W_ + s + ".webp")}</div>' for s in S) + '</div>'
-                '<svg class="dc-a" viewBox="0 0 1000 170" focusable="false"><path id="dc-p" d="M20 150 C230 150 330 20 500 20 S790 150 980 118"/></svg></div>')
+                '<svg class="dc-a" viewBox="0 0 1000 170" focusable="false"><path class="dc-p" d="M20 150 C230 150 330 20 500 20 S790 150 980 118"/></svg></div>')
     if slug == "documentation":
         F = ["kanaf-busra/01-theatre", "kanaf-idlib/02-aerial", "kanaf-busra/02-ruins-bag", "kanaf-latakia/03-aerial", "kanaf-busra/05-bag", "kanaf-latakia/05-ruins", "kanaf-sweida/02-aerial", "kanaf-idlib/05-camp"]
         dates = {cv["slug"]: cv["date"] for p in PROJECTS for cv in p["coverages"]}; seen = {}
@@ -1054,14 +1054,14 @@ def service_page(i, l):
 {header(l, en_path, ar_path)}
 <main id="main">
  <section class="sx on-ink" id="sx" data-svc="{slug}"><div class="pn"><div class="stg"><i class="sx-gl" aria-hidden="true"></i><div class="wrap">
-  <div class="sx-t"><nav class="sx-cr" aria-label="{"مسار الصفحة" if ar else "Breadcrumb"}"><a href="{pre}/services.html">{t["all"]}</a><span aria-hidden="true">/</span><span aria-current="page">{svc_name(i, l)}</span></nav>
+  <div class="sx-t"><nav class="sx-cr" aria-label="{"مسار الصفحة" if ar else "Breadcrumb"}"><a href="{pre}/services.html#{slug}">{t["all"]}</a><span aria-hidden="true">/</span><span aria-current="page">{svc_name(i, l)}</span></nav>
    <h1>{f["title"]}</h1><p class="sx-in">{f["intro"]}</p><a class="btn" href="{pre}/quote.html">{t["start"]}</a></div>
-  <div class="sx-d d-{slug}" id="sx-d" data-k="{last}" aria-hidden="true">{svc_demo(slug, l)}<button type="button" class="sx-dot" id="sx-dot" tabindex="-1"><i></i></button></div>
-  <ol class="sx-k n{len(steps)}" id="sx-k" aria-label="{u["steps"]}">{caps}</ol>
+  <div class="sx-d d-{slug}" data-k="{last}" data-n="{len(steps)}" aria-hidden="true">{svc_demo(slug, l)}<button type="button" class="sx-dot" tabindex="-1"><i></i></button></div>
+  <ol class="sx-k" aria-label="{u["steps"]}">{caps}</ol>
  </div></div></div></section>
  <section class="sx-i"><div class="wrap"><h2>{t["inc"]}</h2><ul id="sx-i">{inc}</ul></div></section>
  {work}
- {next_block(l, svc_path(nx, l), svc_name(j, l), (u["next"], ""), CURVE_PHOTOS[nx["img"]], c)}
+ {next_block(l, f"{pre}/services.html#{nx['slug']}", svc_name(j, l), (u["next"], ""), CURVE_PHOTOS[nx["img"]], c)}
 </main>
 {footer(l)}
 <script src="{ver("main.js")}" defer></script>
@@ -1075,15 +1075,26 @@ def services_index(l):
     ld = [{"@context": "https://schema.org", "@type": "ItemList", "itemListElement": [
               {"@type": "ListItem", "position": k + 1, "name": svc_name(k, l), "url": SITE + svc_path(sv, l)} for k, sv in enumerate(SVC)]},
           svc_crumbs(l, [(t["home"], pre + "/"), (t["all"], pre + "/services.html")])]
-    ph = "".join(f'<img{ON if k == 0 else ""} {"src" if k == 0 else "data-src"}="{CURVE_PHOTOS[sv["img"]]}" alt="" width="1600" height="900">' for k, sv in enumerate(SVC))
-    rows = "".join(f'<li{ON if k == 0 else ""}><a href="{svc_path(sv, l)}"><b>{svc_name(k, l)}</b><span>{c["makes"][k][1]}</span></a></li>' for k, sv in enumerate(SVC))
+    u = DEMO_UI[l]; scenes = ""
+    for k, sv in enumerate(SVC):
+        s = sv["slug"]; st = DEMO_TXT[l][s]; last = len(st) - 1
+        caps = "".join(f'<li><button type="button" aria-pressed="{"true" if q == last else "false"}"><b>{a}</b></button><p>{b}</p></li>' for q, (a, b) in enumerate(st))
+        scenes += f'''<article class="vs-s t{k % 3}" id="{s}"><div class="wrap">
+   <div class="sx-t"><h2>{svc_name(k, l)}</h2><p class="sx-in">{c["makes"][k][1]}</p><div class="vs-b"><a class="btn" href="{pre}/quote.html">{t["start"]}</a><button type="button" class="vs-m" aria-expanded="false" aria-controls="i-{s}">{t["inc"]}</button></div></div>
+   <div class="sx-d d-{s}" data-k="{last}" data-n="{len(st)}" aria-hidden="true">{svc_demo(s, l)}<button type="button" class="sx-dot" tabindex="-1"><i></i></button></div>
+   <ol class="sx-k" aria-label="{u["steps"]}">{caps}</ol>
+   <div class="vs-i" id="i-{s}" role="group" aria-label="{t["inc"]}: {svc_name(k, l)}"><div><h3>{svc_name(k, l)}</h3><p>{sv[l]["intro"]}</p></div><ul>{"".join(f"<li>{x}</li>" for x in sv[l]["inc"])}</ul><button type="button" class="vs-x">{t["close"]}</button></div>
+  </div></article>'''
+    nav = "".join(f'<a href="{svc_path(sv, l)}"{" class=on" if k == 0 else ""}><span>{svc_name(k, l)}</span></a>' for k, sv in enumerate(SVC))
     return head(l, t["all_t"], t["all_d"], "/services.html", "/ar/services.html", jsonld=ld).replace("</head>", f'<link rel="stylesheet" href="{ver("service.css")}">\n<script src="{ver("enter.js")}"></script>\n</head>', 1) + f'''<body class="page-svx">
 <a class="skip" href="#main">{c["skip"]}</a>
 {header(l, "/services.html", "/ar/services.html")}
 <main id="main">
- <section class="si on-ink" id="si"><div class="pn"><div class="stg"><div class="si-ph" id="si-ph" aria-hidden="true">{ph}<div class="si-iris" id="si-iris"><img alt=""></div></div><div class="wrap">
-  <h1>{t["all"]}</h1><p class="si-in">{t["all_intro"]}</p><ul id="si-l">{rows}</ul><i class="si-dot" id="si-dot" aria-hidden="true"></i>
- </div></div></div></section>
+ <section class="vs on-ink" id="vs"><div class="pn"><div class="stg">
+  <nav class="vs-n" aria-label="{t["all"]}"><h1>{t["all"]}</h1>{nav}</nav>
+  {scenes}
+  <i class="vs-rim" id="vs-rim" aria-hidden="true"></i><i class="vs-ball" id="vs-ball" aria-hidden="true"></i>
+ </div></div></section>
  <section class="sx-e on-ink"><div class="wrap"><h2>{t["cta_h"]}</h2><p>{t["cta_p"]}</p><a class="btn" href="{pre}/quote.html">{c["b1h"]}</a></div></section>
 </main>
 {footer(l)}

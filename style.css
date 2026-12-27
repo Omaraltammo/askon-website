@@ -337,7 +337,7 @@ main>section.brief-page{padding-top:clamp(40px,6vw,80px)}
 .motion-tgl .mi::before{content:"";position:absolute;left:4px;top:3.5px;width:2px;height:6px;background:currentColor;box-shadow:4px 0 0 currentColor}
 .motion-tgl[aria-pressed=true] .mi::before{left:5px;top:3px;width:0;height:0;background:none;box-shadow:none;border-left:6px solid currentColor;border-block:4px solid transparent}
 html.still *,html.still *::before,html.still *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media (prefers-reduced-motion:reduce){html:not(.go) *,html:not(.go) *::before,html:not(.go) *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 .nav .btn,.nav .btn:hover,.nav .lang:hover{text-decoration:none}
 .nav .btn::after{left:24%;right:24%;height:9px}
 .nav .btn:hover::after{transform:translateY(-7px)}
@@ -365,7 +365,7 @@ html.still *,html.still *::before,html.still *::after{animation:none!important;t
 /* Arriving on a project page under the dot */
 html.enter::after{content:"";position:fixed;inset:0;z-index:90;background:var(--fuchsia);pointer-events:none;animation:fillout .75s cubic-bezier(.3,0,.15,1) .12s both}
 @keyframes fillout{from{clip-path:circle(150vmax at var(--ex,50%) var(--ey,80%))}96%{clip-path:circle(13px at var(--ex,50%) var(--ey,80%))}to{clip-path:circle(0 at var(--ex,50%) var(--ey,80%))}}
-@media (prefers-reduced-motion:reduce){html.enter::after{display:none}}
+@media (prefers-reduced-motion:reduce){html.enter:not(.go)::after{display:none}}
 html.still.enter::after{display:none}
 
 /* The end of a page is the way into the next one */
@@ -390,3 +390,11 @@ html.still.enter::after{display:none}
 .soc a{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;color:inherit;transition:background .2s,transform .3s cubic-bezier(.34,1.9,.64,1)}
 .soc a:is(:hover,:focus-visible){background:var(--fuchsia);transform:scale(1.08)}
 .soc svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}.soc .f{fill:currentColor;stroke:none}
+
+/* "Motion is off in your device settings" (main.js) */
+.mnote{position:fixed;z-index:85;inset-inline:16px;bottom:76px;margin:auto;width:fit-content;max-width:calc(100% - 32px);display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 14px;padding:12px 16px;border-radius:var(--r);background:var(--paper);color:var(--ink);box-shadow:0 14px 40px rgba(20,9,26,.45)}
+.mnote p{margin:0;font-size:16px;font-weight:500}
+.mnote button{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:6px 20px;border:0;border-radius:var(--r-sm);font:700 16px/1.2 inherit;font-family:inherit;cursor:pointer}
+.mgo{background:var(--fuchsia);color:var(--paper)}.mgo i{border-left:10px solid var(--paper);border-block:6px solid transparent}
+.mno{background:none;color:var(--ink);text-decoration:underline;text-underline-offset:5px}
+.lite :is(.glow,.sx-gl){display:none}

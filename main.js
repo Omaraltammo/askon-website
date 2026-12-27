@@ -1,27 +1,22 @@
 "use strict";
-/* Motion switch (footer): a visitor can stop every moving thing on the site. Stored per browser; when on,
-   every block below behaves exactly as it does for "reduce motion" system settings. */
+/* Motion. Three answers, in this order: what the visitor chose here (footer switch, or the note below), then what the device asks for.
+   Windows turns "animation effects" off on many laptops without the owner knowing, so when the device is the one asking, the page says so and offers motion in one tap. */
 (function () {
-  var still = false;
-  try { still = localStorage.getItem("askon-still") === "1"; } catch (e) {}
-  if (still) {
-    document.documentElement.classList.add("still");
-    var mm = window.matchMedia ? window.matchMedia.bind(window) : null;
-    window.matchMedia = function (q) {
-      if (/prefers-reduced-motion:\s*reduce/.test(q)) return { matches: true, media: q, onchange: null,
-        addListener: function () {}, removeListener: function () {}, addEventListener: function () {}, removeEventListener: function () {} };
-      return mm ? mm(q) : { matches: false, media: q, addListener: function () {}, removeListener: function () {} };
-    };
-  }
+  var pick = null, mm = window.matchMedia ? window.matchMedia.bind(window) : null, os = !!mm && mm("(prefers-reduced-motion: reduce)").matches, de = document.documentElement;
+  try { pick = localStorage.getItem("askon-still"); } catch (e) {}
+  var still = pick === "1" || (os && pick !== "0");
+  if (pick === "1") de.classList.add("still"); else if (os && pick === "0") de.classList.add("go");
+  if (mm && still !== os) window.matchMedia = function (q) {
+    if (/prefers-reduced-motion:\s*reduce/.test(q)) return { matches: still, media: q, onchange: null, addListener: function () {}, removeListener: function () {}, addEventListener: function () {}, removeEventListener: function () {} };
+    return mm(q);
+  };
+  function set(v) { try { localStorage.setItem("askon-still", v); sessionStorage.setItem("askon-y", String(scrollY)); } catch (e) {} location.reload(); }
   function wire() {
-    var b = document.getElementById("motion-tgl"); if (!b) return;
-    b.setAttribute("aria-pressed", still ? "true" : "false");
-    b.querySelector(".ml").textContent = b.getAttribute(still ? "data-off" : "data-on");
-    b.addEventListener("click", function () {
-      try { localStorage.setItem("askon-still", still ? "0" : "1"); sessionStorage.setItem("askon-y", String(scrollY)); } catch (e) {}
-      location.reload();
-    });
+    var b = document.getElementById("motion-tgl"); if (b) { b.setAttribute("aria-pressed", still ? "true" : "false"); b.querySelector(".ml").textContent = b.getAttribute(still ? "data-off" : "data-on"); b.addEventListener("click", function () { set(still ? "0" : "1"); }); }
     try { var y = sessionStorage.getItem("askon-y"); if (y) { sessionStorage.removeItem("askon-y"); scrollTo(0, +y); } } catch (e) {}
+    var no = null; try { no = sessionStorage.getItem("askon-note"); } catch (e) {} if (!os || pick !== null || no) return; var ar = de.lang === "ar", n = document.createElement("div"); n.className = "mnote"; n.setAttribute("role", "region"); n.setAttribute("aria-label", ar ? "الحركة" : "Motion");
+    n.innerHTML = "<p>" + (ar ? "الحركة متوقّفة من إعدادات جهازك." : "Motion is off in your device settings.") + '</p><button type="button" class="mgo"><i></i>' + (ar ? "شغّل الحركة" : "Play motion") + '</button><button type="button" class="mno">' + (ar ? "ليس الآن" : "Not now") + "</button>";
+    n.querySelector(".mgo").addEventListener("click", function () { set("0"); }); n.querySelector(".mno").addEventListener("click", function () { n.remove(); try { sessionStorage.setItem("askon-note", "1"); } catch (e) {} }); document.body.appendChild(n);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", wire); else wire();
 })();
@@ -488,16 +483,17 @@
   setInterval(measure, 3000);
   if (reduce) { frame(0); addEventListener("scroll", function () { requestAnimationFrame(function () { frame(0); }); }, { passive: true }); return; }
   if (!small) addEventListener("mousemove", function (e) { tmx = e.clientX / vw - 0.5; tmy = e.clientY / vh - 0.5; }, { passive: true });
-  var last = performance.now(), run = !document.hidden, rid = 0;
+  var last = performance.now(), run = !document.hidden, rid = 0, prev = 0, seen = 0, slow = 0;
   function loop(now) {
     rid = 0; if (!run) return;
+    var gap = now - prev; prev = now; if (gap < 400 && ++seen > 40) { slow += gap > 34 ? 1 : 0; if (seen === 160) { if (slow > 70) { document.documentElement.classList.add("lite"); run = false; return; } seen = 40; slow = 0; } }      // a slow machine: the drifting shapes stop first, so that the dot stays smooth
     var dt = (now - last) / 1000;
     if (dt >= 1 / 30 - 0.002) { last = now; frame(Math.min(dt, 0.1)); }
     kick();
   }
   function kick() { if (!rid) rid = requestAnimationFrame(loop); }      // never more than one loop at a time
   frame(0); kick();
-  document.addEventListener("visibilitychange", function () { run = !document.hidden; if (run) { last = performance.now(); kick(); } });
+  document.addEventListener("visibilitychange", function () { if (document.documentElement.classList.contains("lite")) return; run = !document.hidden; if (run) { last = prev = performance.now(); kick(); } });
 })();
 
 /* Small helpers shared by home.js and projects.js */
@@ -544,11 +540,16 @@ var ASKON = (function () {
   A.pins = [];
   /* A scene that stays still for `room` extra screens while the scroll drives it: fn(progress 0..1).
      The page itself is never held: this is only a taller section with a sticky inside. Scenes that do not fit the screen stay ordinary. */
+  /* A short window (a Windows laptop with its bars, or with 125% scaling): the scene is drawn a little smaller instead of losing its motion */
+  A.shrink = function (w, avail) {
+    w.style.transform = w.style.marginBlock = ""; var h = w.offsetHeight; if (h <= avail + 1) return true; var r = avail / h; if (r < 0.66) return false;
+    w.style.transform = "scale(" + r.toFixed(4) + ")"; w.style.marginBlock = (-(h - avail) / 2 - 0.5).toFixed(1) + "px"; return true;
+  };
   A.pin = function (sec, room, fn, tell) {
     var box = sec.querySelector(".pn"), stage = box.firstElementChild, o = { box: box, on: false, p: -1, px: 1, fn: fn };
     o.size = function () {
       box.classList.remove("pinned"); box.style.height = "";
-      var was = o.on; o.on = A.dotted && stage.offsetHeight <= A.stage() + 2;
+      var was = o.on, w = stage.querySelector(".wrap"); if (w) w.style.transform = w.style.marginBlock = ""; o.on = A.dotted && (stage.offsetHeight <= A.stage() + 2 || (!!w && A.shrink(w, A.stage()) && stage.offsetHeight <= A.stage() + 2)); if (w && !o.on) w.style.transform = w.style.marginBlock = "";
       if (o.on) { o.px = Math.round(innerHeight * room); box.classList.add("pinned"); box.style.height = A.stage() + o.px + "px"; }
       if (was !== o.on || !o.told) { o.told = 1; if (tell) tell(o.on); } o.p = -1;
     };

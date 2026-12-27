@@ -205,7 +205,7 @@
   }
   function set(i) { if (i === k) return; k = i; root.setAttribute("data-f", btn[i].getAttribute("data-f")); A.press(btn, i); rules.forEach(function (r, j) { r.classList.toggle("on", j === i); }); knob.classList.remove("hit"); void knob.offsetWidth; knob.classList.add("hit"); draw(); }
   btn.forEach(function (b, i) { b.addEventListener("click", function () { if (A.deck.on) A.deck.to("formats", i); else set(i); }); });
-  crop.addEventListener("pointerdown", function (e) { if (w() === 1) return; crop.setPointerCapture(e.pointerId); var ww = w(); c = A.clamp(c, ww / 2, 1 - ww / 2); drag = { x: e.clientX, c: c, r: crop.parentNode.clientWidth }; root.classList.add("drag", "used"); });
+  crop.addEventListener("pointerdown", function (e) { if (w() === 1) return; crop.setPointerCapture(e.pointerId); var ww = w(); c = A.clamp(c, ww / 2, 1 - ww / 2); drag = { x: e.clientX, c: c, r: crop.parentNode.getBoundingClientRect().width }; root.classList.add("drag", "used"); });
   crop.addEventListener("pointermove", function (e) { if (!drag) return; var ww = w(); c = A.clamp(drag.c + (e.clientX - drag.x) / drag.r, ww / 2, 1 - ww / 2); draw(); });
   function up() { drag = null; root.classList.remove("drag"); }
   crop.addEventListener("pointerup", up); crop.addEventListener("pointercancel", up);
@@ -363,7 +363,7 @@
   view.addEventListener("pointerdown", function (e) { moved = false; if (e.button || move) return; drag = { id: e.pointerId, x: e.clientX, y: e.clientY, cx: cam.cx, cy: cam.cy, touch: e.pointerType !== "mouse", dx: 0, dy: 0 }; });
   addEventListener("pointermove", function (e) {
     if (!drag || e.pointerId !== drag.id) return; drag.dx = e.clientX - drag.x; drag.dy = e.clientY - drag.y; if (!moved && Math.abs(drag.dx) + Math.abs(drag.dy) < 8) return;
-    if (!moved) { moved = true; done(); view.classList.add("grab"); } cam.cx = drag.cx - drag.dx / cam.z; if (!drag.touch) cam.cy = drag.cy - drag.dy / cam.z; draw();
+    if (!moved) { moved = true; done(); view.classList.add("grab"); } var q = cam.z * (view.getBoundingClientRect().width / view.offsetWidth || 1); cam.cx = drag.cx - drag.dx / q; if (!drag.touch) cam.cy = drag.cy - drag.dy / q; draw();
   });
   function drop(e) {
     if (!drag || e.pointerId !== drag.id) return; var d = drag; view.classList.remove("grab"); if (!moved) { drag = null; return; } var to = k;
@@ -390,14 +390,15 @@
   function own(v) { S.forEach(function (s) { if (s.own) s.own.classList.toggle("dot-on", v && cur && s === cur.s); }); }
 
   /* ---- does every scene fit? then the film can play ---- */
-  function tall(s) { var h = 0; [].forEach.call(inner(s).children, function (c) { if (getComputedStyle(c).position !== "absolute") h += c.offsetHeight; }); return h - (s.id === "top" ? A.hd() : 0); }      // the hero also runs under the header
+  function tall(s) { var h = 0; [].forEach.call(inner(s).children, function (c) { if (getComputedStyle(c).position !== "absolute") h += c.offsetHeight + (parseFloat(c.style.marginBlockStart || c.style.marginTop) || 0) * 2; }); return h - (s.id === "top" ? A.hd() : 0); }      // the hero also runs under the header
   function fits(s) { return tall(s) <= A.stage() + 2; }
   function measure() {
     var was = D.on, at = cur; if (A.reduce || !A.dotted || !Element.prototype.animate) return;
     de.classList.add("deck", "measuring"); if (contact.el.parentNode !== vp) vp.appendChild(contact.el);
     if (!fits(contact)) { main.appendChild(contact.el); }
-    S.forEach(function (s) { s.in = s.el.parentNode === vp; }); D.long = S.filter(function (s) { return s.in && !fits(s); }).map(function (s) { return [s.id, tall(s), A.stage()]; }); D.on = !D.long.length; de.classList.remove("measuring");
-    if (!D.on) { de.classList.remove("deck"); main.appendChild(contact.el); track.style.height = ""; S.forEach(clear); if (was) { cur = null; A.ball.hide(); var c = document.getElementById("bgfx"); if (c) document.body.insertBefore(c, document.body.firstChild); } return; }
+    S.forEach(function (s) { s.in = s.el.parentNode === vp; });
+    S.forEach(function (s) { var w = inner(s).querySelector(":scope>.wrap"); if (!w) return; w.style.transform = w.style.marginBlock = ""; if (s.in && !fits(s)) A.shrink(w, w.offsetHeight - (tall(s) - A.stage())); }); D.long = S.filter(function (s) { return s.in && !fits(s); }).map(function (s) { return [s.id, tall(s), A.stage()]; }); D.on = !D.long.length; de.classList.remove("measuring");
+    if (!D.on) { S.forEach(function (s) { var w = inner(s).querySelector(":scope>.wrap"); if (w) w.style.transform = w.style.marginBlock = ""; }); de.classList.remove("deck"); main.appendChild(contact.el); track.style.height = ""; S.forEach(clear); if (was) { cur = null; A.ball.hide(); var c = document.getElementById("bgfx"); if (c) document.body.insertBefore(c, document.body.firstChild); } return; }
     var H = innerHeight, y = 0; steps = [];
     S.forEach(function (s, i) { if (!s.in) return; for (var k = 0; k < s.steps; k++) { if (steps.length) y += k ? H * (s.id === "why" ? 0.5 : s.id === "work" ? 0.55 : 0.3) : H * 0.78; steps.push({ s: s, i: i, k: k, y: Math.round(y) }); } });
     track.style.height = y + vp.offsetHeight + Math.round(H * 0.3) + "px";

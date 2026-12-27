@@ -26,7 +26,8 @@
 
   /* where the dot stands */
   var pos = null, posY = null;
-  function atX(k) { var r = clips[k].getBoundingClientRect(), t = tracks.getBoundingClientRect(); return r.left - t.left + r.width / 2; }
+  function zoom() { return tracks.offsetWidth ? tracks.getBoundingClientRect().width / tracks.offsetWidth : 1; }      // drawn smaller on a short screen
+  function atX(k) { var r = clips[k].getBoundingClientRect(), t = tracks.getBoundingClientRect(); return (r.left - t.left + r.width / 2) / zoom(); }
   function atY(k) { return n > 1 ? k / (n - 1) * side.offsetHeight : 0; }
   function put(x, y, sq) {
     pos = x; posY = y; sq = sq || 0;
@@ -61,11 +62,11 @@
   function shut() { if (done) { cancelAnimationFrame(opening); var f = done; done = null; f(); } }
   function open(src, room, pt, end) {
     shut(); irisIm.src = src; if (room) ambInIm.src = room;
-    var m = mon.getBoundingClientRect(), g = stg.getBoundingClientRect(), x = pt.x - m.left, y = pt.y - m.top, R = reach(m, x, y), r0 = Math.max(0, Math.sqrt(Math.pow(Math.max(0, -x, x - m.width), 2) + Math.pow(Math.max(0, -y, y - m.height), 2))), gx = pt.x - g.left, gy = pt.y - g.top, G = reach(g, gx, gy), t0 = 0, T = 760;
+    var m = mon.getBoundingClientRect(), g = stg.getBoundingClientRect(), x = pt.x - m.left, y = pt.y - m.top, R = reach(m, x, y), r0 = Math.max(0, Math.sqrt(Math.pow(Math.max(0, -x, x - m.width), 2) + Math.pow(Math.max(0, -y, y - m.height), 2))), gx = pt.x - g.left, gy = pt.y - g.top, G = reach(g, gx, gy), t0 = 0, T = 760, Z = zoom();
     done = function () { still.src = src; mon.classList.add("show-still"); if (room) ambIm.src = room; iris.style.clipPath = ambIn.style.clipPath = ""; end(); };
     opening = requestAnimationFrame(function f(now) {
       if (!t0) t0 = now; var u = Math.min(1, (now - t0) / T), e = u < 0.4 ? 1.875 * u * u : 1 - Math.pow(1 - u, 2.4) * 2.386;
-      circle(iris, r0 + (R - r0) * e, x, y); if (room) circle(ambIn, G * e, gx, gy);
+      circle(iris, (r0 + (R - r0) * e) / Z, x / Z, y / Z); if (room) circle(ambIn, G * e, gx, gy);
       if (u < 1) opening = requestAnimationFrame(f); else shut();
     });
   }
@@ -139,7 +140,7 @@
       fly = requestAnimationFrame(function f(now) { if (!t0) t0 = now; var u = Math.min(1, (now - t0) / 420), e = 1 + Math.pow(2, -9 * u) * -Math.cos(u * 9); put(u < 1 ? a + (b - a) * e : b, y); if (u < 1) fly = requestAnimationFrame(f); });
     }); });
   }
-  function move(e) { var t = tracks.getBoundingClientRect(), x = A.clamp(e.clientX - t.left, atX(0), atX(n - 1)); put(x, posY); var k = near(x); if (k !== cur) show(k, true); }
+  function move(e) { var t = tracks.getBoundingClientRect(), x = A.clamp((e.clientX - t.left) / zoom(), atX(0), atX(n - 1)); put(x, posY); var k = near(x); if (k !== cur) show(k, true); }
   grab(ball); grab(ruler);
   A.swipe(mon, function (d) { go(cur + d); });
   document.addEventListener("keydown", function (e) {
