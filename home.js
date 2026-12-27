@@ -274,331 +274,109 @@
   A.scenes.contact = { el: document.getElementById("contact"), steps: 1, own: document.querySelector(".ct-b i"), dot: function () { return A.spot(document.querySelector(".ct-b i"), 66); } };
 })();
 
-/* About: the whole card is a live canvas. The title is typed, then the storyboard is drawn frame by frame;
-   a client drops a comment and Askon answers; then everything zooms to fit and the session starts again.
-   Hover pauses it. Click a drawn frame to zoom in; "resume" carries on. Everything is a function of one clock. */
+/* About: a canvas the visitor moves through. Six panels and the title; the ball is the pointer that goes from panel to panel, and the last panel's O.
+   Scroll, arrows, the numbers, a click on a panel or dragging the board all lead to the same place: go(k), -1 = the whole board. */
 (function () {
-  var root = document.getElementById("cv"); if (!root) return;
-  var view = document.getElementById("cv-view"), world = document.getElementById("cv-world"), links = document.getElementById("cv-links");
-  var cur1 = document.getElementById("cv-cursor"), cur2 = document.getElementById("cv-cursor2"), ripple = document.getElementById("cv-ripple");
-  var keyEl = document.getElementById("cv-key"), rtc = document.getElementById("cv-rtc"), resumeBtn = document.getElementById("cv-resume");
-  var titleEl = document.getElementById("cv-title"), titleSpan = titleEl.querySelector(".tt"), pin = document.getElementById("cv-pin");
-  var bubQ = pin.querySelector(".q"), bubA = pin.querySelector(".a");
-  var tools = {}; [].forEach.call(root.querySelectorAll(".cv-tool"), function (e) { tools[e.getAttribute("data-tool")] = e; });
-  var layerLis = [].slice.call(document.querySelectorAll("#cv-layers li"));
-  var frs = [].slice.call(world.querySelectorAll(".cv-fr"));
-  var rtl = document.documentElement.dir === "rtl";
-  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var W = 320, BOX_Y = 22, H = 350, TITLE_Y = -150;
-  function cl(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
-  function ez(p) { return p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; }
-  function eo(p) { return 1 - Math.pow(1 - p, 3); }
-  function seg(t, a, b) { return b <= a ? (t >= a ? 1 : 0) : cl((t - a) / (b - a)); }
-  function chars(s) { return Array.from ? Array.from(s) : s.split(""); }
+  var A = ASKON, root = document.getElementById("cv"), D; if (!root) return;
+  var view = document.getElementById("cv-view"), world = document.getElementById("cv-world"), links = document.getElementById("cv-links"), title = document.getElementById("cv-title"), pin = document.getElementById("cv-pin"), hand = document.getElementById("cv-cursor"), dot = document.getElementById("cv-ball"),
+    frs = A.all(".cv-fr", world), nav = A.all(".cv-nav button", root), lo = root.querySelector(".cv-last .lg-o"), n = frs.length;
+  var W = 320, TOP = 24, ROW = 330, HEAD = 104, vw, vh, foot, cols, pos, box, cam = null, k = -1, at = { p: 0, x: 0, y: 0, s: 26 }, move = null, ink = null, raf = 0, wait = 0, drag = null;
 
-  /* ---- layout ---- */
-  var L = { pos: [], vw: 0, vh: 0, cols: 3, bounds: null };
   function layout() {
-    L.vw = view.clientWidth; L.vh = view.clientHeight;
-    L.cols = L.vw / L.vh < 1 ? 1 : 3;
-    var gx = 90, gy = 60, cols = L.cols, rows = Math.ceil(frs.length / cols);
-    L.pos = frs.map(function (f, k) { var c = k % cols, r = Math.floor(k / cols); if (rtl) c = cols - 1 - c; return { x: c * (W + gx), y: r * (H + gy) }; });
-    frs.forEach(function (f, k) { f.style.left = L.pos[k].x + "px"; f.style.top = L.pos[k].y + "px"; });
-    L.bounds = { w: cols * W + (cols - 1) * gx, y0: TITLE_Y - 10, y1: rows * H + (rows - 1) * gy };
-    // the title sits above the first frame, aligned to the reading side
-    titleEl.style.top = TITLE_Y + "px";
-    titleEl.style.fontSize = (cols === 1 ? 46 : 60) + "px";
-    if (rtl) { titleEl.style.left = (L.pos[0].x + W) + "px"; titleEl.style.transform = "translateX(-100%)"; }
-    else titleEl.style.left = L.pos[0].x + "px";
-    var keep = titleSpan.textContent; titleSpan.textContent = titleEl.getAttribute("data-full");
-    L.titleW = titleSpan.offsetWidth; titleSpan.textContent = keep;
-    // client comment pin on frame 3; bubbles open outward on the board, inward on a phone
-    var p2 = L.pos[2], outward = cols > 1;
-    var px = rtl ? p2.x + 12 : p2.x + W - 12, py = p2.y + BOX_Y + 14;
-    pin.style.left = px + "px"; pin.style.top = py + "px";
-    var toLeft = rtl ? outward : !outward;
-    [bubQ, bubA].forEach(function (b) { b.style.left = toLeft ? "auto" : "22px"; b.style.right = toLeft ? "22px" : "auto"; });
-    L.pin = { x: px, y: py, side: toLeft ? -1 : 1 };
-    links.setAttribute("width", L.bounds.w); links.setAttribute("height", L.bounds.y1);
-    var d = [];
-    for (var k = 1; k < frs.length; k++) {
-      var a = L.pos[k - 1], b = L.pos[k], p;
-      if (cols === 1) p = "M" + (W / 2) + " " + (a.y + H - 6) + " V" + (b.y - 6) + " m-6 -8 l6 8 l6 -8";
-      else if (a.y === b.y) {
-        var x1 = rtl ? a.x - 12 : a.x + W + 12, x2 = rtl ? b.x + W + 14 : b.x - 14, y = a.y + BOX_Y + 90, s = rtl ? 1 : -1;
-        p = "M" + x1 + " " + y + " C" + ((x1 + x2) / 2) + " " + (y - 18) + " " + ((x1 + x2) / 2) + " " + (y + 18) + " " + x2 + " " + y + " m" + (s * 8) + " -6 l" + (-s * 8) + " 6 l" + (s * 8) + " 6";
-      } else {
-        var sx = a.x + W / 2, sy = a.y + H - 4, ex = b.x + W / 2, ey = b.y - 4;
-        p = "M" + sx + " " + sy + " C" + sx + " " + (sy + 40) + " " + ex + " " + (ey - 40) + " " + ex + " " + ey + " m-6 -8 l6 8 l6 -8";
-      }
-      d.push('<path pathLength="1" d="' + p + '"/>');
-    }
-    links.innerHTML = d.join(""); L.links = [].slice.call(links.querySelectorAll("path"));
-    root.classList.toggle("one-col", cols === 1);
+    vw = view.clientWidth; vh = view.clientHeight; foot = 74; cols = vw / vh < 1 ? 2 : 3; var gap = cols === 2 ? 44 : 84;
+    pos = frs.map(function (f, i) { var c = i % cols; if (A.rtl) c = cols - 1 - c; var p = { x: c * (W + gap), y: Math.floor(i / cols) * ROW }; f.style.left = p.x + "px"; f.style.top = p.y + "px"; return p; });
+    box = { w: cols * W + (cols - 1) * gap, h: Math.ceil(n / cols) * ROW - 34 }; title.style.width = box.w + "px"; title.style.top = -HEAD + "px"; root.classList.toggle("far", all().z * 17 < 13.5);
+    var side = A.rtl ? pos[2].x + 10 : pos[2].x + W - 10; pin.style.left = side + "px"; pin.style.top = pos[2].y + TOP + 14 + "px"; pin.classList.toggle("flip", cols === 3 ? A.rtl : !A.rtl);
+    links.setAttribute("width", box.w); links.setAttribute("height", box.h);
+    links.innerHTML = pos.slice(1).map(function (b, i) {
+      var a = pos[i], d = b.x > a.x ? 1 : -1, y = a.y + TOP + 90;
+      if (a.y === b.y) { var x1 = d > 0 ? a.x + W + 12 : a.x - 12, x2 = d > 0 ? b.x - 14 : b.x + W + 14; return '<path d="M' + x1 + " " + y + " L" + x2 + " " + y + " m" + -d * 8 + " -6 l" + d * 8 + " 6 l" + -d * 8 + ' 6"/>'; }
+      var sx = a.x + (cols === 3 ? W / 2 : d < 0 ? -gap / 2 : W + gap / 2), ey = b.y + TOP + 90, ex = d > 0 ? b.x - 14 : b.x + W + 14, my = b.y - 16; if (cols === 3) { ex = b.x + W / 2; return '<path d="M' + sx + " " + (my - 6) + " V" + my + " H" + ex + " V" + (b.y - 2) + ' m-6 -8 l6 8 l6 -8"/>'; }
+      return "";
+    }).join("");
   }
-  function zFit(w, h) { return Math.min(L.vw / w, L.vh / h, 1.8); }
-  function camFor(k) { var p = L.pos[k]; return { cx: p.x + W / 2, cy: p.y + H / 2 - (L.cols > 1 ? 4 : 66), z: zFit(W + 130, H + 70) }; }
-  function camZoom(k) { var c = camFor(k); c.z *= 1.12; c.cy -= 30; return c; }
-  function camTitle() {
-    var p = L.pos[0], tw = Math.max(W, L.titleW || W);
-    return { cx: rtl ? p.x + W - tw / 2 : p.x + tw / 2, cy: (TITLE_Y + p.y + H * 0.6) / 2, z: zFit(tw + 160, (p.y + H * 0.6 - TITLE_Y) + 120) };
+  function all() { return { cx: box.w / 2, cy: (box.h - HEAD) / 2, z: Math.min((vw - 36) / box.w, (vh - foot - 26) / (box.h + HEAD), 1.15) }; }
+  function near(i) { return { cx: pos[i].x + W / 2 + (i === 2 && cols === 3 ? (A.rtl ? -70 : 70) : 0), cy: pos[i].y + 156, z: Math.min((vw - (cols === 2 ? 26 : 120)) / W, (vh - foot - 16) / 316, 1.75) }; }
+  function look(i) { return i < 0 ? all() : near(i); }
+  /* where the ball rests: on the edge of a panel, where the arrows arrive; on the last one it is the O of the logo */
+  function rest(i) {
+    if (i === n - 1) { var b = lo.getBBox(), m = lo.getCTM && lo.ownerSVGElement ? lo.getCTM() : null, x = b.x + b.width / 2, y = b.y + b.height / 2, q = m ? { x: m.a * x + m.c * y + m.e, y: m.b * x + m.d * y + m.f, s: b.width * m.a } : { x: x, y: y, s: b.width }; return { x: pos[i].x + q.x, y: pos[i].y + TOP + q.y, s: q.s, w: true }; }
+    var j = Math.max(0, i); return { x: pos[j].x + (A.rtl ? W : 0), y: pos[j].y + TOP + 90, s: 26 };
   }
-  function camClient() { var c = camFor(2); c.cx += L.pin.side * (L.cols > 1 ? 120 : 0); c.z *= L.cols > 1 ? 0.86 : 1; return c; }
-  function camAll() { var h = L.bounds.y1 - L.bounds.y0; return { cx: L.bounds.w / 2, cy: L.bounds.y0 + h / 2 - 40, z: Math.min(L.vw / (L.bounds.w + 140), L.vh / (h + 200)) }; }
-
-  /* ---- the script ---- */
-  var EV, CUR, CUR2, CAM, KEYS, CLICKS, TOOLS, FRAME_AT, T, OVER, LOOP_FADE = 0.7, CLIENT;
-  function pt(k, x, y) { var p = L.pos[k]; return { x: p.x + x, y: p.y + BOX_Y + y }; }
-  function elPoint(k, el, f) {
-    try { var len = el.getTotalLength(), q = el.getPointAtLength(len * f); return pt(k, q.x, q.y); }
-    catch (e) { var bb = el.getBBox(); return pt(k, bb.x + bb.width / 2, bb.y + bb.height / 2); }
+  function draw() {
+    var ox = vw / 2 - cam.cx * cam.z, oy = (vh - foot) / 2 + 6 - cam.cy * cam.z; world.style.transform = "translate(" + ox.toFixed(2) + "px," + oy.toFixed(2) + "px) scale(" + cam.z.toFixed(4) + ")"; view.style.backgroundPosition = ox.toFixed(1) + "px " + oy.toFixed(1) + "px";
+    dot.style.transform = "translate(" + (ox + at.x * cam.z).toFixed(1) + "px," + (oy + at.y * cam.z).toFixed(1) + "px) rotate(" + (at.a || 0).toFixed(3) + "rad) scale(" + (at.px / 40 * (1 + (at.q || 0))).toFixed(4) + "," + (at.px / 40 * (1 - (at.q || 0) * 0.5)).toFixed(4) + ")";
+    if (ink) hand.style.transform = "translate(" + (ox + ink.x * cam.z).toFixed(1) + "px," + (oy + ink.y * cam.z).toFixed(1) + "px)";
   }
-  function build() {
-    EV = []; CUR = []; CUR2 = []; CAM = []; KEYS = []; CLICKS = []; TOOLS = []; FRAME_AT = [];
-    var t = 0.6, last = function () { return { x: L.pos[0].x + W / 2, y: TITLE_Y - 60 }; };
-    function curTo(dur, target) {
-      var from = last, a = t, b = t + dur;
-      CUR.push({ a: a, b: b, fn: function (p) { var s = from(), e = target(); p = ez(p); return { x: s.x + (e.x - s.x) * p, y: s.y + (e.y - s.y) * p }; } });
-      last = target; t = b;
-    }
-    function hold(fn, a, b) { CUR.push({ a: a, b: b, fn: fn }); last = function () { return fn(1); }; }
-    function camTo(a, dur, target) { CAM.push({ a: a, b: a + dur, to: target }); }
-    function key(lbl, a, dur) { KEYS.push({ a: a, b: a + (dur || 0.8), l: lbl }); }
-    function tool(n, a) { TOOLS.push({ a: a, n: n }); }
-    CAM.push({ a: 0, b: 0, to: camTitle });
-    tool("move", 0);
-
-    // 0. the title, typed
-    key("T", t); tool("text", t);
-    curTo(0.7, function () { var w = titleEl.offsetWidth; return { x: rtl ? L.pos[0].x + W : L.pos[0].x, y: TITLE_Y + 40 }; });
-    CLICKS.push(t);
-    var tchars = chars(titleEl.getAttribute("data-full")).length, td = Math.max(1.2, tchars * 0.11);
-    EV.push({ a: t, b: t + td, kind: "type", el: titleSpan, full: titleEl.getAttribute("data-full"), caret: titleEl });
-    hold(function () { var w = titleSpan.offsetWidth; return { x: rtl ? L.pos[0].x + W - w - 6 : L.pos[0].x + w + 6, y: TITLE_Y + 58 }; }, t, t + td);
-    t += td + 0.9;
-
-    frs.forEach(function (f, k) {
-      var svg = f.querySelector(".cv-box"), bd = f.querySelector(".cv-bd");
-      // 1. the frame
-      if (k === 0) {
-        camTo(t, 1.3, function () { return camFor(0); });
-        key("F", t + 0.4); tool("frame", t + 0.4); curTo(0.9, function () { return pt(0, 0, 0); });
-        CLICKS.push(t); var a0 = t; curTo(1.3, function () { return pt(0, W, 180); });
-        EV.push({ a: a0, b: t, kind: "rect", f: f, bd: bd });
-        EV.push({ a: a0, b: t + 0.5, kind: "dim", f: f });
-        FRAME_AT[k] = a0;
-      } else {
-        camTo(t, 1.2, (function (k) { return function () { return camFor(k); }; })(k));
-        key("Ctrl D", t); tool("move", t); FRAME_AT[k] = t;
-        EV.push({ a: t, b: t + 0.9, kind: "dup", f: f, k: k });
-        EV.push({ a: t + 0.3, b: t + 1.1, kind: "link", i: k - 1 });
-        curTo(0.9, (function (k) { return function () { return pt(k, W - 10, 170); }; })(k));
-        t += 0.3;
-      }
-      EV.push({ a: t, b: t + 0.3, kind: "show", el: f.querySelector(".cv-lab") });
-      EV.push({ a: t, b: 1e9, kind: "layer", k: k });
-      // 2. the sketch, stroke by stroke
-      key("P", t + 0.1); tool("pen", t + 0.1); t += 0.35;
-      [].slice.call(f.querySelectorAll(".cv-g > *")).forEach(function (m) {
-        var cls = m.getAttribute("class") || "", i = (cls.match(/d(\d+)/) || [0, 0])[1];
-        var all = [].slice.call(svg.querySelectorAll(".d" + i));
-        if (/\bfill\b|\blogo\b/.test(cls)) {
-          var isLogo = /logo/.test(cls);
-          if (isLogo) key(rtl ? "تعبئة" : "Fill", t + 0.2);
-          tool("fill", t);
-          curTo(0.55, function () { var bb = m.getBBox(); return pt(k, bb.x + bb.width * 0.55, bb.y + bb.height * 0.6); });
-          CLICKS.push(t); EV.push({ a: t, b: t + (isLogo ? 1.1 : 0.6), kind: isLogo ? "logo" : "fill", els: all });
-          t += isLogo ? 1.5 : 0.7; tool("pen", t); return;
-        }
-        var len = 300; try { len = m.getTotalLength(); } catch (e) {}
-        var dur = Math.max(0.35, Math.min(1.05, len / 290)) * (/sk-h/.test(cls) ? 0.7 : 1);
-        curTo(0.22, function () { return elPoint(k, m, 0); });
-        var a = t;
-        CUR.push({ a: a, b: a + dur, fn: function (p) { return elPoint(k, m, ez(p)); } });
-        last = function () { return elPoint(k, m, 1); }; t = a + dur;
-        EV.push({ a: a, b: t, kind: "stroke", els: all });
-      });
-      // 3. the caption, typed
-      var cap = f.querySelector(".cv-cap"), full = cap.getAttribute("data-full");
-      t += 0.2; key("T", t); tool("text", t);
-      curTo(0.55, function () { return pt(k, rtl ? W - 4 : 4, 196); });
-      CLICKS.push(t);
-      var cd = Math.min(4.2, chars(full).length * 0.042);
-      EV.push({ a: t, b: t + cd, kind: "type", el: cap, full: full, caret: cap });
-      hold(function () { return pt(k, rtl ? W + 20 : -20, 206); }, t, t + cd);
-      t += cd + 0.3;
-      // 4. the camera note
-      var cam = f.querySelector(".cv-cam");
-      tool("move", t);
-      curTo(0.5, function () { return { x: L.pos[k].x + cam.offsetLeft + cam.offsetWidth / 2, y: L.pos[k].y + cam.offsetTop + 10 }; });
-      CLICKS.push(t); EV.push({ a: t, b: t + 0.35, kind: "pop", el: cam });
-      t += 0.9 + (k === 5 ? 0.8 : 0);
-
-      // after the third frame: the client drops a comment, Askon answers
-      if (k === 2) {
-        var c0 = t; CLIENT = { a: c0 };
-        camTo(t, 1.0, camClient);
-        var enter = function () { return { x: L.pin.x + L.pin.side * 260, y: L.pin.y - 90 }; };
-        var atPin = function () { return { x: L.pin.x + 4, y: L.pin.y + 4 }; };
-        CUR2.push({ a: t, b: t + 1.2, fn: function (p) { var s = enter(), e = atPin(); p = ez(p); return { x: s.x + (e.x - s.x) * p, y: s.y + (e.y - s.y) * p }; } });
-        t += 1.2; CLICKS.push(t); EV.push({ a: t, b: t + 0.3, kind: "show", el: pin });
-        EV.push({ a: t + 0.2, b: t + 0.4, kind: "show", el: bubQ });
-        var qd = Math.max(1, chars(bubQ.getAttribute("data-full")).length * 0.05);
-        EV.push({ a: t + 0.3, b: t + 0.3 + qd, kind: "type", el: bubQ, full: bubQ.getAttribute("data-full"), caret: bubQ });
-        var aside = function () { return { x: L.pin.x + L.pin.side * 150, y: L.pin.y - 40 }; };
-        CUR2.push({ a: t + 0.4 + qd, b: t + 1.2 + qd, fn: function (p) { var s = atPin(), e = aside(); p = ez(p); return { x: s.x + (e.x - s.x) * p, y: s.y + (e.y - s.y) * p }; } });
-        t += 0.6 + qd;
-        key("C", t); tool("comment", t);
-        curTo(0.8, function () { return { x: L.pin.x + L.pin.side * 30, y: L.pin.y + 52 }; });
-        CLICKS.push(t);
-        EV.push({ a: t, b: t + 0.2, kind: "show", el: bubA });
-        var ad = Math.min(3.2, chars(bubA.getAttribute("data-full")).length * 0.045);
-        EV.push({ a: t + 0.1, b: t + 0.1 + ad, kind: "type", el: bubA, full: bubA.getAttribute("data-full"), caret: bubA });
-        hold(function () { return { x: L.pin.x + L.pin.side * 30 + (rtl ? -14 : 14), y: L.pin.y + 72 }; }, t, t + ad + 0.1);
-        t += ad + 1.2;
-        var leave = t;
-        CUR2.push({ a: leave, b: leave + 1.0, fn: function (p) { var s = aside(), e = enter(); p = ez(p); return { x: s.x + (e.x - s.x) * p, y: s.y + (e.y - s.y) * p }; } });
-        CLIENT.b = leave + 1.0; tool("move", t);
-      }
-    });
-    // finale: zoom to fit, hold, start again
-    key("Shift 1", t, 1.1); camTo(t, 1.6, camAll); OVER = t + 1.6;
-    curTo(1.6, function () { return { x: L.bounds.w + 60, y: L.bounds.y1 + 40 }; });
-    t += 4.4; T = t + LOOP_FADE;
+  function seat(r) { at = { x: r.x, y: r.y, px: r.w ? r.s * cam.z : r.s }; }
+  /* a panel draws itself when the ball reaches it */
+  function parts(i) { return A.all(".cv-g > *", frs[i]).map(function (m) { var c = m.getAttribute("class") || "", d = (c.match(/d(\d+)/) || [0, 0])[1], f = /\bfill\b|\blogo\b/.test(c), len = 60; if (!f) try { len = m.getTotalLength(); } catch (e) {} return { m: m, fill: f, len: Math.max(60, len), els: A.all(".cv-box .d" + d, frs[i]) }; }); }
+  function sketch(i, u) {
+    var P = ink && ink.parts || parts(i), sum = 0, run = 0; P.forEach(function (p) { sum += p.len; });
+    P.forEach(function (p) { var q = A.clamp((u * sum - run) / p.len, 0, 1); if (ink && u * sum >= run && q < 1 && !p.fill) try { var g = p.m.getPointAtLength(p.m.getTotalLength() * q); ink.x = pos[i].x + g.x; ink.y = pos[i].y + TOP + g.y; } catch (e) {} run += p.len; p.els.forEach(function (e) { if (p.fill) e.style.opacity = q; else e.style.strokeDashoffset = 1 - q; }); });
   }
-
-  /* ---- render ---- */
-  var lastKey = null, focus = null;   // focus: {k, from, to, a, dur, back}
-  function lerpCam(a, b, p) { return { cx: a.cx + (b.cx - a.cx) * p, cy: a.cy + (b.cy - a.cy) * p, z: a.z + (b.z - a.z) * p }; }
-  function camAt(t) {
-    var prev = CAM[0].to(), cur = prev;
-    for (var i = 1; i < CAM.length; i++) {
-      var c = CAM[i]; if (t < c.a) break;
-      var to = c.to(); cur = lerpCam(prev, to, ez(seg(t, c.a, c.b))); prev = to;
-      if (t < c.b) return cur; cur = to;
-    }
-    return cur;
+  function done() { if (ink) { var i = ink.i; ink.parts = null; sketch(i, 1); ink = null; } hand.classList.remove("on"); }
+  function mark() {
+    frs.forEach(function (f, i) { f.classList.toggle("on", i === k); }); root.classList.toggle("all", k < 0); pin.classList.toggle("on", k === 2); A.press(nav, k + 1);
   }
-  function pathAt(list, t, dflt) { var pos = dflt; for (var i = 0; i < list.length; i++) { var c = list[i]; if (t < c.a) break; pos = c.fn(seg(t, c.a, c.b)); } return pos; }
-  function setType(e, p) {
-    var arr = chars(e.full), n = Math.round(arr.length * p), txt = arr.slice(0, n).join(""), typing = p > 0 && p < 1;
-    var key = txt + "|" + typing;
-    if (e._k !== key) { e._k = key; e.el.textContent = txt; e.caret.classList.toggle("typing", typing); }
-  }
-  function render(t) {
-    var cam = camAt(t);
-    if (focus) { var fp = ez(cl((performance.now() - focus.a) / focus.dur)); cam = lerpCam(focus.from, focus.back ? cam : focus.to(), fp); focus.p = fp; }
-    var ox = L.vw / 2 - cam.cx * cam.z, oy = L.vh / 2 - cam.cy * cam.z;
-    world.style.transform = "translate(" + ox.toFixed(2) + "px," + oy.toFixed(2) + "px) scale(" + cam.z.toFixed(4) + ")";
-    var fade = 1 - seg(t, T - LOOP_FADE, T); world.style.opacity = fade;
-    var c = pathAt(CUR, t, { x: L.pos[0].x + W / 2, y: TITLE_Y - 60 });
-    cur1.style.transform = "translate(" + (ox + c.x * cam.z).toFixed(1) + "px," + (oy + c.y * cam.z).toFixed(1) + "px)";
-    cur1.style.opacity = focus ? 0 : fade;
-    var inClient = CLIENT && t >= CLIENT.a && t < CLIENT.b;
-    var c2 = pathAt(CUR2, t, { x: 0, y: 0 });
-    cur2.style.transform = "translate(" + (ox + c2.x * cam.z).toFixed(1) + "px," + (oy + c2.y * cam.z).toFixed(1) + "px)";
-    cur2.style.opacity = inClient && !focus ? 1 : 0;
-    root.classList.toggle("client-in", !!inClient);
-    var active = -1;
-    for (var i = 0; i < EV.length; i++) {
-      var e = EV[i], p = seg(t, e.a, e.b);
-      switch (e.kind) {
-        case "rect":
-          e.bd.setAttribute("width", Math.max(0.01, W * eo(p))); e.bd.setAttribute("height", Math.max(0.01, 180 * eo(p)));
-          e.f.style.opacity = t < e.a ? 0 : 1; e.f.querySelector(".cv-thirds").style.opacity = p >= 1 ? 1 : 0; break;
-        case "dim": e.f.querySelector(".cv-dim").style.opacity = t >= e.a && t < e.b + 0.5 ? 1 : 0; break;
-        case "dup":
-          var from = L.pos[e.k - 1], to = L.pos[e.k], q = eo(p);
-          e.f.style.transform = p >= 1 ? "" : "translate(" + ((from.x - to.x) * (1 - q)) + "px," + ((from.y - to.y) * (1 - q)) + "px)";
-          e.f.style.opacity = t < e.a ? 0 : 0.5 + 0.5 * q;
-          e.f.querySelector(".cv-bd").setAttribute("width", W); e.f.querySelector(".cv-bd").setAttribute("height", 180);
-          e.f.querySelector(".cv-thirds").style.opacity = 1;
-          e.f.classList.toggle("sel", t >= e.a && t < e.b + 0.3); break;
-        case "link": var ln = L.links[e.i]; if (ln) ln.style.strokeDashoffset = 1 - ez(p); break;
-        case "show": e.el.style.opacity = p; break;
-        case "pop": e.el.style.opacity = p; e.el.style.transform = "scale(" + (0.7 + 0.3 * eo(p)) + ")"; break;
-        case "layer": if (t >= e.a) active = e.k; break;
-        case "stroke": for (var j = 0; j < e.els.length; j++) e.els[j].style.strokeDashoffset = 1 - p; break;
-        case "fill": for (var j2 = 0; j2 < e.els.length; j2++) { e.els[j2].style.opacity = p > 0 ? 1 : 0; e.els[j2].style.transform = "scale(" + (0.3 + 0.7 * eo(p)) + ")"; } break;
-        case "logo": for (var j3 = 0; j3 < e.els.length; j3++) e.els[j3].style.opacity = p; break;
-        case "type": setType(e, p); break;
-      }
-    }
-    for (var fk = 0; fk < frs.length; fk++) frs[fk].style.visibility = t < FRAME_AT[fk] ? "hidden" : "";   // frames not drawn yet are not there
-    layerLis.forEach(function (li, k) { li.classList.toggle("show", k <= active); li.classList.toggle("on", k === active && t < OVER); });
-    root.classList.toggle("over", t >= OVER);
-    var kl = ""; for (var k1 = 0; k1 < KEYS.length; k1++) if (t >= KEYS[k1].a && t < KEYS[k1].b) kl = KEYS[k1].l;
-    if (kl !== lastKey) { lastKey = kl; if (kl) keyEl.textContent = kl; keyEl.classList.toggle("on", !!kl); }
-    var tl = "move"; for (var k2 = 0; k2 < TOOLS.length; k2++) if (t >= TOOLS[k2].a) tl = TOOLS[k2].n;
-    for (var n in tools) tools[n].classList.toggle("on", n === tl);
-    var rp = 0; for (var k3 = 0; k3 < CLICKS.length; k3++) if (t >= CLICKS[k3] && t < CLICKS[k3] + 0.45) rp = (t - CLICKS[k3]) / 0.45;
-    if (rp > 0 && !focus) { ripple.style.opacity = 1 - rp; ripple.style.transform = "translate(" + (ox + c.x * cam.z) + "px," + (oy + c.y * cam.z) + "px) scale(" + (0.4 + rp) + ")"; }
-    else ripple.style.opacity = 0;
-    var s = Math.floor(t); rtc.textContent = pad(Math.floor(s / 60)) + ":" + pad(s % 60);
-  }
-  function pad(n) { return n < 10 ? "0" + n : "" + n; }
-
-  /* ---- clock: plays when on screen, pauses on hover or when zoomed into a frame ---- */
-  var t = 0, playing = false, lastNow = 0, visible = false, hover = false, raf = 0;
-  root._hold = false;
-  /* as a scene: it waits on its last frame, the logo, until the ball has landed there as the O. Then the ball becomes the REC light and the board begins */
-  var lo = root.querySelector(".cv-last .lg-o"), rec = root.querySelector(".cv-rec .dot"), wait = 0;
-  ASKON.scenes.about = { el: document.getElementById("about"), steps: 1, own: root, dot: function () { return root._hold ? ASKON.spot(lo) : ASKON.spot(rec, 16); },
-    before: function () { clearTimeout(wait); root._hold = true; root.classList.add("hold"); t = OVER - 1.65; focus = null; root.classList.remove("focus"); layout(); render(t); },
-    landed: function () { clearTimeout(wait); wait = setTimeout(function () { ASKON.deck.own(false); ASKON.ball.fly(function () { return ASKON.spot(lo); }, function () { return ASKON.spot(rec, 16); }, 700, function () { root._hold = false; root.classList.remove("hold"); ASKON.deck.own(true); kick(); }); }, 1100); },
-    leave: function () { clearTimeout(wait); root._hold = true; } };
-  function want() { return visible && !hover && !focus && !reduce && !root._hold; }
-  function tick(now) {
-    raf = 0;
-    var dt = Math.min(0.1, (now - lastNow) / 1000); lastNow = now;
-    if (want()) { t += dt; if (t >= T) t = 0; }
-    render(t);
-    if (want() || (focus && focus.p < 1)) raf = requestAnimationFrame(tick);
-    else if (focus && focus.back && focus.p >= 1) { focus = null; root.classList.remove("focus"); kick(); }
-  }
-  function kick() { if (!raf) { lastNow = performance.now(); raf = requestAnimationFrame(tick); } root.classList.toggle("paused", hover && !focus && visible && !reduce); }
-
-  function init() { layout(); build(); if (t >= T) t = 0; }
-  root._seek = function (x) { t = x; render(t); return { T: T, OVER: OVER, CLIENT: CLIENT, FRAME_AT: FRAME_AT }; };   // used by tests
-  init();
-  // pause only when the visitor really moves the mouse over the card (scrolling under a still mouse does not count)
-  var lx = -1, ly = -1;
-  view.addEventListener("mousemove", function (e) {
-    var moved = lx >= 0 && (Math.abs(e.clientX - lx) + Math.abs(e.clientY - ly) > 3); lx = e.clientX; ly = e.clientY;
-    if (moved && !hover) { hover = true; kick(); }
-  });
-  view.addEventListener("mouseleave", function () { lx = ly = -1; if (hover) { hover = false; kick(); } });
-  frs.forEach(function (f, k) {
-    f.querySelector(".cv-box").addEventListener("click", function (ev) {
-      ev.stopPropagation();
-      if (t < FRAME_AT[k] && !(t >= OVER)) return;           // only frames already on the board
-      var from = camAt(t); if (focus && !focus.back) from = lerpCam(focus.from, focus.to(), focus.p || 1);
-      frs.forEach(function (x) { x.classList.toggle("cv-zoomed", x === f); });
-      focus = { k: k, from: from, to: function () { return camZoom(k); }, a: performance.now(), dur: 700, back: false, p: 0 };
-      root.classList.add("focus"); kick();
-    });
-  });
-  function unfocus() {
-    if (!focus || focus.back) return;
-    frs.forEach(function (x) { x.classList.remove("cv-zoomed"); });
-    focus = { from: lerpCam(focus.from, focus.to(), focus.p), a: performance.now(), dur: 600, back: true, p: 0 };
+  function show(i, quick) {
+    clearTimeout(wait); done(); D = A.deck; var c0 = cam, from = at, was = k, c1 = look(i), r = rest(i); k = i; mark();
+    if (quick || A.reduce || !c0) { move = null; cam = c1; seat(r); draw(); return; }
+    var dx = c1.cx - c0.cx, dy = c1.cy - c0.cy, dist = Math.sqrt(dx * dx + dy * dy) * Math.min(c0.z, c1.z), T = was < 0 || i < 0 ? 1000 : 760 + Math.min(260, dist * 0.2), dip = was >= 0 && i >= 0 ? Math.min(0.24, dist / 3200) : 0, p1 = r.w ? r.s * c1.z : r.s, bx = r.x - from.x, by = r.y - from.y, ang = Math.atan2(by, bx), far = Math.sqrt(bx * bx + by * by);
+    if (i >= 0 && !quick) { ink = { i: i, x: pos[i].x, y: pos[i].y, parts: null, t: 0 }; ink.parts = parts(i); sketch(i, 0); }
+    move = { t: 0, T: T, f: function (u) {
+      var e = A.io(u), b = A.io(A.clamp(u * 1.18, 0, 1)), w = Math.sin(Math.PI * b), ocx = cam.cx, ocy = cam.cy;
+      cam = { cx: c0.cx + dx * e, cy: c0.cy + dy * e, z: (c0.z + (c1.z - c0.z) * e) * (1 - dip * Math.sin(Math.PI * e)) };
+      at = { x: from.x + bx * b, y: from.y + by * b - w * Math.min(46, far * 0.12), px: from.px + (p1 - from.px) * b + w * 14, a: ang, q: far > 20 ? w * 0.34 : 0 };
+      if (D && D.on) { D.wind.x = A.clamp((ocx - cam.cx) * cam.z * 0.14, -5, 5); D.wind.y = A.clamp((ocy - cam.cy) * cam.z * 0.14, -5, 5); }
+    }, end: function () { if (D) D.wind.x = D.wind.y = 0; cam = look(k); seat(rest(k)); } };
     kick();
   }
-  resumeBtn.addEventListener("click", function (e) { e.stopPropagation(); unfocus(); });
-  view.addEventListener("click", unfocus);
-  var rz = 0;
-  addEventListener("resize", function () { clearTimeout(rz); rz = setTimeout(function () {
-    var cols = L.cols; L.vw = view.clientWidth; L.vh = view.clientHeight;
-    if ((L.vw / L.vh < 1 ? 1 : 3) !== cols) init(); else layout();
-    render(t);
-  }, 150); });
-  if (reduce) { t = OVER + 0.5; render(t); return; }
-  t = L.cols > 1 ? OVER + 0.3 : FRAME_AT[1] - 2; render(t);            // the board (on a phone, its first frame) is already drawn when the visitor arrives; after a moment the session starts again
-  if ("IntersectionObserver" in window) {
-    new IntersectionObserver(function (es) { visible = es[0].isIntersecting; kick(); }, { threshold: 0.35 }).observe(view);
-  } else { visible = true; kick(); }
-})();
+  var last = 0;
+  function frame(now) {
+    raf = 0; var dt = Math.min(48, now - last); last = now;
+    if (move) { var m = move; m.t = Math.min(1, m.t + dt / m.T); m.f(m.t); if (m.t >= 1) { move = null; m.end(); } }
+    if (ink && (!move || move.t > 0.55)) { ink.t = Math.min(1, ink.t + dt / 1500); hand.classList.add("on"); sketch(ink.i, A.ez(ink.t)); if (ink.t >= 1) done(); }
+    draw(); if (move || ink) kick();
+  }
+  function kick() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } }
 
+  /* every control goes through the scroll steps while the page plays as scenes, so the board and the page never disagree */
+  function go(i) { i = A.clamp(i, -1, n - 1); if (i === k && !drag) return; if (A.deck && A.deck.on) A.deck.to("about", i + 1); else show(i); }
+  A.scenes.about = { el: document.getElementById("about"), steps: n + 1, own: root,
+    dot: function () { return A.spot(k === n - 1 || root._intro ? lo : dot); },
+    before: function () { clearTimeout(wait); layout(); },
+    /* the first time in, the room has just closed into the O of the logo; then the view pulls back and the ball goes to the first panel */
+    set: function (i, quick) { if (quick && i === 0) { root._intro = true; show(n - 1, true); k = -1; } else { root._intro = false; show(i - 1, quick); } },
+    landed: function () { if (!root._intro) return; wait = setTimeout(function () { root._intro = false; show(-1); }, 420); },
+    leave: function () { clearTimeout(wait); done(); if (move) { move = null; cam = look(k); seat(rest(k)); draw(); } } };
+
+  nav.forEach(function (b, i) { b.addEventListener("click", function (e) { e.stopPropagation(); go(i - 1); }); });
+  frs.forEach(function (f, i) { f.addEventListener("click", function (e) { e.stopPropagation(); if (!moved) go(i === k ? -1 : i); }); });
+  view.addEventListener("click", function () { if (!moved && k >= 0) go(-1); });
+  addEventListener("keydown", function (e) {
+    if (e.metaKey || e.ctrlKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; var here = A.deck && A.deck.on ? A.deck.state().id === "about" && !A.deck.state().busy : root.contains(document.activeElement); if (!here) return;
+    var d = e.key === "ArrowLeft" ? (A.rtl ? 1 : -1) : e.key === "ArrowRight" ? (A.rtl ? -1 : 1) : 0; if (d) { e.preventDefault(); go(k + d); } else if (e.key === "Escape" && k >= 0) go(-1);
+  });
+  /* the hand: drag the board, let go, and it settles on the panel nearest to the middle */
+  var moved = false;
+  view.addEventListener("pointerdown", function (e) { moved = false; if (e.button || move) return; drag = { id: e.pointerId, x: e.clientX, y: e.clientY, cx: cam.cx, cy: cam.cy, touch: e.pointerType !== "mouse", dx: 0, dy: 0 }; });
+  addEventListener("pointermove", function (e) {
+    if (!drag || e.pointerId !== drag.id) return; drag.dx = e.clientX - drag.x; drag.dy = e.clientY - drag.y; if (!moved && Math.abs(drag.dx) + Math.abs(drag.dy) < 8) return;
+    if (!moved) { moved = true; done(); view.classList.add("grab"); } cam.cx = drag.cx - drag.dx / cam.z; if (!drag.touch) cam.cy = drag.cy - drag.dy / cam.z; draw();
+  });
+  function drop(e) {
+    if (!drag || e.pointerId !== drag.id) return; var d = drag; view.classList.remove("grab"); if (!moved) { drag = null; return; } var to = k;
+    if (e.type === "pointerup" && k >= 0) {
+      if (d.touch) { if (Math.abs(d.dx) > 40) to = A.clamp(k + (d.dx < 0 ? 1 : -1) * (A.rtl ? -1 : 1), 0, n - 1); }
+      else { var best = 1e9, x = cam.cx - d.dx * 0.35 / cam.z, y = cam.cy - d.dy * 0.35 / cam.z; pos.forEach(function (p, i) { var q = Math.pow(p.x + W / 2 - x, 2) + Math.pow(p.y + 156 - y, 2); if (q < best) { best = q; to = i; } }); }
+    }
+    drag = null; if (to === k) show(k); else go(to);
+  }
+  addEventListener("pointerup", drop); addEventListener("pointercancel", drop);
+  var rz = 0; addEventListener("resize", function () { clearTimeout(rz); rz = setTimeout(function () { layout(); show(k, true); }, 160); });
+  layout(); show(-1, true); if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { layout(); if (!move) show(k, true); });
+})();
 /* The film itself: which scene the scroll is in, and the cuts between scenes */
 (function () {
   var A = ASKON, de = document.documentElement, main = document.getElementById("main"), track = document.getElementById("track"), vp = document.getElementById("vp"), D = A.deck = { on: false, flow: 0, tone: "dk", wind: { x: 0, y: 0 }, own: own, to: to };
@@ -634,7 +412,7 @@
 
   /* ---- the scroll says where, never how fast ---- */
   function want() { var y = scrollY, b = 0; for (var j = 1; j < steps.length; j++) if (y >= (steps[j].y + steps[j - 1].y) / 2) b = j; return b; }
-  function onScroll() { if (tick) return; tick = requestAnimationFrame(function () { tick = 0; if (!D.on) return; aim = want(); pump(); }); }
+  function onScroll() { if (tick) return; tick = requestAnimationFrame(function () { tick = 0; if (!D.on) return; aim = busy ? aim : A.gentle(want()); pump(); }); }
   function pump() {
     var n = steps[aim]; if (!cur || !n || n === cur) return;
     if (busy) { busy.rate = 1.9; return; }                         // a cut is playing: hurry it, then go on to wherever the visitor is by now
@@ -700,6 +478,13 @@
     if (Math.abs(d) === 1) j += d; else { var i = steps[aim].i; while (j >= 0 && j <= end && steps[j].i === i) j += d / 2; if (d < 0) while (j > 0 && steps[j - 1].i === steps[j].i) j--; }
     if (j < 0 || j > end) return; e.preventDefault(); aim = j; scrollTo({ top: steps[j].y, behavior: "instant" }); pump();
   });
+  /* ---- the pace of every scene: ms before the next step is possible; more where there is more to read ---- */
+  var REST = { top: 250, why: 750, work: 900, services: 700, formats: 520, process: 620, nums: 1300, about: 1000, contact: 300 };
+  function idx() { return Math.max(0, steps.indexOf(cur)); }
+  A.pace({ on: function () { return D.on && !!cur; }, i: idx, n: function () { return steps.length; }, y: function (i) { return steps[i].y; }, busy: function () { return !!busy; },
+    go: function (i) { aim = i; scrollTo({ top: steps[i].y, behavior: "instant" }); pump(); },
+    need: function (i, d) { var a = steps[i], b = steps[i + d]; return b && b.i !== a.i ? 95 : 50; },
+    rest: function (i) { var s = steps[i]; return (REST[s.s.id] || 500) + (s.s.id === "about" && s.k === 0 ? 700 : 0); } });
   A.see(contact.el, function (on) {      // a contact form taller than the screen follows the scenes as an ordinary section
     below = on; if (D.on && cur) say();
   }, { rootMargin: "-45% 0px -50% 0px" });

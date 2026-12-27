@@ -103,8 +103,8 @@ C = {
  ch="لنبدأ بسؤال.", mail="البريد", tel="الهاتف", addr="المكتب",
  address="مجمع العدوي التجاري ٦٤/٢٦، حي العدوي، دمشق",
  n="الاسم", e="البريد أو الهاتف", m="سؤالك", send="إرسال", wa="واتساب",
- vf=dict(ph="اكتب سؤالك، وشاهده على الشاشة.", hint="نردّ عليك خلال ١٢ ساعة.", ready="جاهز", recording="تسجيل", saved="تم الحفظ", rec="سجّل وأرسل",
-         ok_h="وصلنا سؤالك.", ok_p="نردّ عليك خلال ١٢ ساعة. رقم سؤالك:", again="اطرح سؤالاً آخر", sending="جارٍ التسجيل", you="أنت"),
+ vf=dict(ph="اكتب سؤالك، وشاهده على الشاشة.", hint="نردّ عليك خلال 12 ساعة.", ready="جاهز", recording="تسجيل", saved="تم الحفظ", rec="سجّل وأرسل",
+         ok_h="وصلنا سؤالك.", ok_p="نردّ عليك خلال 12 ساعة. رقم سؤالك:", again="اطرح سؤالاً آخر", sending="جارٍ التسجيل", you="أنت"),
  qt="مشروع جديد | آسكون كرييتف", qd="بضعة أسئلة، ثم نعود إليك بفكرة وعرض.",
  qh="مشروع جديد", qp="بضعة أسئلة، ثم نعود إليك بفكرة وعرض.",
  s1="ما الذي تحتاجه؟", svcs=["فكرة واستراتيجية إبداعية","إعلان أو فيلم علامة","فيلم وثائقي","تصوير فوتوغرافي","ما بعد الإنتاج","شيء آخر"],
@@ -206,26 +206,23 @@ def jsonld(lang):
 
 
 # "From Damascus" as a hand-drawn storyboard: six panels, the About text split across them, the mark sketched last.
-SB = {
-"ar": dict(sheet="ستوري بورد · آسكون · لوحة ٠١", scenes="٦ لقطات", play="شغّل الأنيماتيك",
-  panels=[
-   ("لقطة عامة · دمشق", "PAN →", "آسكون كرييتف وكالة إبداعية في دمشق."),
-   ("لقطة متوسطة · الفريق", "TRACK →", "نعمل مع جهات حكومية ومنظمات وشركات، ونأخذ الموعد على محمل الجد كما نأخذ الفكرة."),
-   ("لقطة قريبة · معك", "OTS", "خلف كل مشروع فريق متخصص، ومدير واحد يبقى معك حتى التسليم."),
-   ("إدراج · تشغيل", "INSERT", "في شعارنا زرّان: التشغيل والتسجيل. المثلث حرف A من Ask،"),
-   ("إدراج · تسجيل", "INSERT", "والدائرة حرف O من On."),
-   ("اللقطة الأخيرة", "HOLD · REC", "نسأل، ثم نضغط تسجيل."),
-  ]),
-"en": dict(sheet="Storyboard · Askon · Sheet 01", scenes="6 shots", play="Play animatic",
-  panels=[
-   ("Wide · Damascus", "PAN →", "Askon Creative is a creative agency in Damascus."),
-   ("Medium · The team", "TRACK →", "We work with government bodies, organisations and companies, and take the deadline as seriously as the idea."),
-   ("Close-up · With you", "OTS", "Behind every project is a specialist team, and one manager who stays with you until delivery."),
-   ("Insert · Play", "INSERT", "Our mark holds two buttons: play and record. The triangle is the A in Ask,"),
-   ("Insert · Record", "INSERT", "the circle is the O in On."),
-   ("Final shot", "HOLD · REC", "We ask, then we press record."),
-  ]),
-}
+SB = {      # the six panels of the canvas: name, sentence
+"ar": [
+ ("دمشق", "آسكون كرييتف وكالة إبداعية في دمشق."),
+ ("الفريق", "نعمل مع جهات حكومية ومنظمات وشركات، ونأخذ الموعد على محمل الجد كما نأخذ الفكرة."),
+ ("معك", "خلف كل مشروع فريق متخصص، ومدير واحد يبقى معك حتى التسليم."),
+ ("تشغيل", "في شعارنا زرّان: التشغيل والتسجيل. المثلث حرف A من Ask،"),
+ ("تسجيل", "والدائرة حرف O من On."),
+ ("الشعار", "نسأل، ثم نضغط تسجيل."),
+],
+"en": [
+ ("Damascus", "Askon Creative is a creative agency in Damascus."),
+ ("The team", "We work with government bodies, organisations and companies, and take the deadline as seriously as the idea."),
+ ("With you", "Behind every project is a specialist team, and one manager who stays with you until delivery."),
+ ("Play", "Our mark holds two buttons: play and record. The triangle is the A in Ask,"),
+ ("Record", "the circle is the O in On."),
+ ("The mark", "We ask, then we press record."),
+]}
 
 def _fig(x, y, s=1.0, cls="sk"):
     r = 11 * s
@@ -290,55 +287,33 @@ def _el(cls, el, i):
     return el[:tag_end] + f' class="{cls} d{i}" pathLength="1"' + el[tag_end:]
 
 CV_UI = {
- "ar": dict(user="آسكون", client="العميل", ci="ع", layers="الطبقات", resume="متابعة التسجيل", paused="متوقف",
-            q="من يتابع معنا المشروع؟", a="مدير واحد، يبقى معك حتى التسليم."),
- "en": dict(user="Askon", client="Client", ci="C", layers="Layers", resume="Resume recording", paused="Paused",
-            q="Who follows our project?", a="One manager, with you until delivery."),
+ "ar": dict(user="آسكون", ci="ع", nav="لوحات القصة", all="كل اللوحات", q="من يتابع معنا المشروع؟", a="مدير واحد، يبقى معك حتى التسليم."),
+ "en": dict(user="Askon", ci="C", nav="Storyboard panels", all="Whole board", q="Who follows our project?", a="One manager, with you until delivery."),
 }
-CV_TOOLS = [
- ("move", '<path d="M6 3l12 7-5 1.6L10.5 17z"/>'),
- ("frame", '<path d="M7 3v18M17 3v18M3 7h18M3 17h18"/>'),
- ("pen", '<path d="M4 20l3-1 11-11-2-2L5 17zM14 6l2 2"/>'),
- ("text", '<path d="M5 5h14M12 5v14M9 19h6"/>'),
- ("fill", '<path d="M5 12l7-7 7 7-7 7zM19 15c1 1.6 1.6 2.6 1.6 3.3a1.6 1.6 0 0 1-3.2 0c0-.7.6-1.7 1.6-3.3z"/>'),
- ("comment", '<path d="M4 5h16v11H9l-5 4z"/>'),
-]
 
 def storyboard_block(l, title):
-    t = SB[l]; u = CV_UI[l]; frs = []; layers = []
-    for k, ((shot, cam, cap), sk) in enumerate(zip(t["panels"], SKETCH)):
+    t = SB[l]; u = CV_UI[l]; frs = []; nav = ""
+    for k, ((shot, cap), sk) in enumerate(zip(t, SKETCH)):
         main = "".join(_el(c, e, i) for i, (c, e) in enumerate(sk))
         ghost = "".join(_el(c, e, i) for i, (c, e) in enumerate(sk) if c in ("sk", "sk-f"))
-        frs.append(f'''<div class="cv-fr{" cv-last" if k == 5 else ""}" data-k="{k}">
-     <div class="cv-lab"><span class="ltr">SC {k+1:02d}</span>{shot}</div>
-     <svg class="cv-box" viewBox="0 0 320 180" width="320" height="180" focusable="false"><rect class="cv-bd" x="0" y="0" width="320" height="180" rx="8"/><path class="cv-thirds" d="M106.7 0V180M213.3 0V180M0 60H320M0 120H320"/><g class="cv-g">{main}</g><g class="cv-ghost">{ghost}</g></svg>
-     <span class="cv-dim ltr">1920 × 1080</span>
-     <p class="cv-cap" data-full="{cap}"></p><span class="cv-cam ltr">{cam}</span></div>''')
-        layers.append(f'<li data-k="{k}"><i></i><span class="ltr">SC {k+1:02d}</span> {shot}</li>')
-    tools = "".join(f'<span class="cv-tool" data-tool="{n}"><svg viewBox="0 0 24 24">{p}</svg></span>' for n, p in CV_TOOLS)
-    plain = title.replace("&rsquo;", "’")
+        frs.append(f'''<div class="cv-fr{" cv-last" if k == 5 else ""}">
+     <div class="cv-lab"><b>{k+1}</b> {shot}</div>
+     <svg class="cv-box" viewBox="0 0 320 180" width="320" height="180" aria-hidden="true" focusable="false"><rect class="cv-bd" x="0" y="0" width="320" height="180" rx="8"/><g class="cv-g">{main}</g><g class="cv-ghost">{ghost}</g></svg>
+     <p class="cv-cap">{cap}</p></div>''')
+        nav += f'<button type="button" aria-pressed="false" aria-label="{k+1}. {shot}"><b>{k+1}</b><span>{shot}</span></button>'
     return f'''<div class="cv" id="cv">
-  <div class="cv-view" id="cv-view" aria-hidden="true">
-   <div class="cv-world" id="cv-world"><svg class="cv-links" id="cv-links" width="10" height="10" focusable="false"></svg>
-    <div class="cv-title" id="cv-title" data-full="{plain}"><span class="tt"></span></div>
+  <div class="cv-view" id="cv-view">
+   <div class="cv-world" id="cv-world"><svg class="cv-links" id="cv-links" width="10" height="10" aria-hidden="true" focusable="false"></svg>
+    <p class="cv-title" id="cv-title" aria-hidden="true">{title}</p>
     {"".join(frs)}
-    <div class="cv-pin" id="cv-pin"><span class="cv-av2">{u["ci"]}</span>
-     <p class="cv-bub q" data-full="{u["q"]}"></p><p class="cv-bub a" data-full="{u["a"]}"></p></div>
+    <div class="cv-pin" id="cv-pin"><span class="cv-av2" aria-hidden="true">{u["ci"]}</span><p class="cv-bub q">{u["q"]}</p><p class="cv-bub a">{u["a"]}</p></div>
    </div>
-   <div class="cv-tb"><span class="cv-tools">{tools}</span><span class="cv-sep"></span>
-    <span class="cv-avs"><span class="cv-av">A</span><span class="cv-av c2">{u["ci"]}</span></span>
-    <span class="cv-rec"><span class="dot"></span><b class="ltr" id="cv-rtc">00:00</b></span></div>
-   <aside class="cv-layers"><b>{u["layers"]}</b><ol id="cv-layers">{"".join(layers)}</ol></aside>
-   <div class="cv-cursor" id="cv-cursor"><svg viewBox="0 0 20 22"><path d="M2 2l15 8.5-6.6 1.6L7.2 19z"/></svg><span>{u["user"]}</span></div>
-   <div class="cv-cursor c2" id="cv-cursor2"><svg viewBox="0 0 20 22"><path d="M2 2l15 8.5-6.6 1.6L7.2 19z"/></svg><span>{u["client"]}</span></div>
-   <span class="cv-ripple" id="cv-ripple"></span>
-   <span class="cv-key ltr" id="cv-key"></span>
-   <span class="cv-paused" id="cv-paused">{u["paused"]}</span>
-   <button type="button" class="cv-resume" id="cv-resume" tabindex="-1">{u["resume"]}</button>
+   <i class="cv-ball" id="cv-ball" aria-hidden="true"></i>
+   <div class="cv-cursor" id="cv-cursor" aria-hidden="true"><svg viewBox="0 0 20 22"><path d="M2 2l15 8.5-6.6 1.6L7.2 19z"/></svg><span>{u["user"]}</span></div>
   </div>
+  <div class="cv-nav" role="group" aria-label="{u["nav"]}"><button type="button" class="cv-all" aria-pressed="true">{u["all"]}</button>{nav}</div>
   <svg class="sb-defs" width="0" height="0" aria-hidden="true" focusable="false"><filter id="pencil"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="1.4"/></filter></svg>
- </div>
- <div class="sr-only"><p>{t["panels"][0][2]} {t["panels"][1][2]} {t["panels"][2][2]}</p><p>{t["panels"][3][2]} {t["panels"][4][2]} {t["panels"][5][2]}</p></div>'''
+ </div>'''
 
 
 # ---------------------------------------------------------------- home page
@@ -949,7 +924,7 @@ SVC_TXT = {
             all_d="خدمات آسكون كرييتف في دمشق: الإنتاج المرئي، الإنتاج السينمائي، التوثيق، التصوير الفوتوغرافي، التصميم، إدارة محتوى السوشيال ميديا، والاستشارات.",
             all_intro="كل ما يحتاجه العمل الإبداعي، من الفكرة إلى التسليم.",
             inc="ماذا تشمل", how="كيف نعمل", work="من أعمالنا", other="خدمات أخرى", start="ابدأ مشروعاً", see="شاهد المشاريع",
-            more="اعرف أكثر", cta_h="أخبرنا بما تفكّر فيه.", cta_p="نردّ عليك خلال ١٢ ساعة.", area="سوريا"),
+            more="اعرف أكثر", cta_h="أخبرنا بما تفكّر فيه.", cta_p="نردّ عليك خلال 12 ساعة.", area="سوريا"),
  "en": dict(home="Home", all="What we make", all_t="Services | Askon Creative Agency",
             all_d="Askon Creative services in Damascus: video production, cinematic production, documentation, photography, design, social media content management and consulting.",
             all_intro="Everything creative work needs, from the idea to delivery.",

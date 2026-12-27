@@ -557,4 +557,43 @@ var ASKON = (function () {
     o.to = function (p, now) { scrollTo({ top: Math.round(o.start() + A.clamp(p, 0.002, 0.998) * o.px), behavior: now ? "instant" : "smooth" }); if (now) o.p = p; };
     A.pins.push(o); o.size(); return o;
   };
+
+  /* The pace. On a pinned stage nothing moves under the finger, so the wheel and the finger are read as intent, not as distance:
+     one push moves one step, however hard it is, and the rest of its momentum is ignored. Leaving a scene asks for a little more than moving inside it,
+     and every step has a rest during which nothing can push past it, longer where there is more to read.
+     o: on(), i() index now, n() how many, go(i), y(i) scroll place of a step, busy(), need(i, dir) pixels to push, rest(i) ms */
+  A.gentle = function (want) { return want; };
+  A.pace = function (o) {
+    var acc = 0, dir = 0, last = 0, size = 0, low = 1e9, spent = false, free = 0, same = 0, touch = null, fromTouch = 0, out = false;
+    function inside(d) { var i = o.i(), n = o.n() - 1; return o.on() && scrollY <= o.y(n) + 2 && scrollY >= o.y(0) - 2 && !(d > 0 && i >= n) && !(d < 0 && i <= 0); }
+    function hold() { free = performance.now() + o.rest(o.i()); }
+    function step(d) { acc = 0; spent = true; low = 1e9; same = 0; o.go(o.i() + d); hold(); }
+    addEventListener("wheel", function (e) {
+      if (e.ctrlKey || e.defaultPrevented || Math.abs(e.deltaX) > Math.abs(e.deltaY) || !e.deltaY) return; var d = e.deltaY > 0 ? 1 : -1, now = performance.now(), v = Math.abs(e.deltaY) * (e.deltaMode === 1 ? 34 : e.deltaMode === 2 ? innerHeight : 1), gap = now - last; last = now;
+      if (!inside(d)) { out = o.on() && (scrollY > o.y(o.n() - 1) + 2 || (d > 0 && o.i() >= o.n() - 1));      // the end of a stage: the push that arrived here does not also carry the visitor out of it
+        if (o.on() && spent && gap < 160 && (d > 0 ? o.i() >= o.n() - 1 && scrollY <= o.y(o.n() - 1) + 2 : false)) { if (v > low * 1.6 + 6 && now > free) spent = false; else { low = Math.min(low, v); e.preventDefault(); } }
+        return;
+      }
+      e.preventDefault();
+      if (out) { out = false; spent = true; dir = d; acc = 0; low = v; hold(); scrollTo({ top: o.y(o.i()), behavior: "instant" }); return; }      // back from below: the push that returns here ends here
+      if (gap > 900 || d !== dir) acc = 0;
+      if (gap > 160 || d !== dir) { spent = false; low = 1e9; if (d !== dir) free = Math.min(free, now + 120); }
+      dir = d; same = v === size ? same + 1 : 0; size = v;
+      if (o.busy()) { hold(); low = Math.min(low, v); return; }
+      if (now < free) { low = Math.min(low, v); return; }
+      if (spent) { if (v > low * 1.6 + 6 || (same > 1 && v >= 50)) spent = false; else { low = Math.min(low, v); return; } }      // momentum only fades: a real new push grows again, or comes in even clicks
+      acc += v; if (acc >= o.need(o.i(), d)) step(d);
+    }, { passive: false });
+    addEventListener("touchstart", function (e) { touch = e.touches.length === 1 && getComputedStyle(e.target).touchAction !== "none" ? { x: e.touches[0].clientX, y: e.touches[0].clientY, way: 0 } : null; }, { passive: true });
+    addEventListener("touchmove", function (e) {
+      if (!touch || !e.cancelable) return; fromTouch = performance.now(); var dx = e.touches[0].clientX - touch.x, dy = touch.y - e.touches[0].clientY;
+      if (!touch.way) { if (Math.abs(dx) < 4 && Math.abs(dy) < 4) return; touch.way = Math.abs(dy) >= Math.abs(dx) ? 1 : 2; }
+      if (touch.way === 2) return; var d = dy > 0 ? 1 : -1; if (!touch.mine && !inside(d)) { touch = null; return; } touch.mine = true; e.preventDefault();
+      if (o.busy() || performance.now() < free) { touch.y = e.touches[0].clientY; return; }
+      if (inside(d) && Math.abs(dy) >= (touch.done ? 220 : 42)) { touch.done = true; touch.y = e.touches[0].clientY; step(d); }
+    }, { passive: false });
+    ["touchend", "touchcancel"].forEach(function (t) { addEventListener(t, function () { if (touch) fromTouch = performance.now(); touch = null; }, { passive: true }); });
+    /* a flick that comes back up from below the stage lands on its last step, not ten steps earlier */
+    A.gentle = function (want) { var i = o.i(); if (performance.now() - Math.max(fromTouch, last) < 1600 && Math.abs(want - i) > 1) { want = i + (want > i ? 1 : -1); scrollTo({ top: o.y(want), behavior: "instant" }); } return want; };
+  };
 })();

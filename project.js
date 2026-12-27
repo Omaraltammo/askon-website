@@ -108,8 +108,10 @@
   }
 
   /* the scroll */
-  var pin = A.pin(main, Math.max(1.6, n * 0.42), function (p) { if (drag === null) show(Math.round(p * (n - 1))); }), drag = null;
+  var pin = A.pin(main, Math.max(1.6, n * 0.42), function (p) { if (drag === null) show(A.gentle(Math.round(p * (n - 1)))); }), drag = null;
   function go(k, held) { k = A.clamp(k, 0, n - 1); if (pin.on) pin.to(k / (n - 1), true); show(k, held); }      // the stage is still, so the page may jump under it
+  var rested = 0; A.pace({ on: function () { return pin.on; }, i: function () { return cur; }, n: function () { return n; }, y: function (i) { return pin.start() + i / (n - 1) * pin.px; }, busy: function () { return performance.now() < rested; },
+    go: function (i) { rested = performance.now() + 1000; go(i); }, need: function () { return 60; }, rest: function () { return 550; } });
   var tick = 0; function frame() { tick = 0; if (pin.on) { var w = pin.want(); if (w !== pin.p) { pin.p = w; pin.fn(w); } } }
   function kick() { if (!tick) tick = requestAnimationFrame(frame); }
 

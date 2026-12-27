@@ -28,7 +28,7 @@
   }
   function settle(k) { imgs.forEach(function (im, i) { im.classList.toggle("on", i === k); }); iris.style.clipPath = "circle(0 at 0 0)"; iris._to = null; }
   function go(k) { k = A.clamp(k, 0, n - 1); if (pin.on) pin.to(k / (n - 1)); else show(k); }
-  pin = A.pin(main, Math.max(2, n * 0.42), function (p) { show(Math.round(p * (n - 1))); });
+  pin = A.pin(main, Math.max(2, n * 0.42), function (p) { show(A.gentle(Math.round(p * (n - 1)))); });
   pts.forEach(function (b, k) { b.addEventListener("click", function () { go(k); }); });
   tabs.forEach(function (b, g) { b.addEventListener("click", function () { go(first[g]); }); });
   A.all(".pm-next").forEach(function (b) { b.addEventListener("click", function (e) { var k = cur === n - 1 ? 0 : cur + 1; go(k); if (!e.detail) setTimeout(function () { art[k].querySelector(".pm-next").focus({ preventScroll: true }); }, 900); }); });      // keyboard users keep their place
@@ -50,6 +50,10 @@
   dot.addEventListener("click", function () { A.ring(dot); open(art[cur].querySelector("a").href); });
   addEventListener("pageshow", function (e) { if (e.persisted) { busy = false; A.all(".pm-fill").forEach(function (c) { c.remove(); }); try { sessionStorage.removeItem("askon-dot"); } catch (x) {} } });
 
+  // one push, one place (main.js, "the pace"); the place itself says how long it takes to read
+  var still = 0;
+  A.pace({ on: function () { return pin.on; }, i: function () { return cur; }, n: function () { return n; }, y: function (i) { return pin.start() + i / (n - 1) * pin.px; }, busy: function () { return performance.now() < still; },
+    go: function (i) { still = performance.now() + 900; pin.to(i / (n - 1), true); show(i); }, need: function () { return 60; }, rest: function () { return 450; } });
   // scroll drives the pin
   var tick = 0; function frame() { tick = 0; if (pin.on) { var w = pin.want(); if (w !== pin.p) { pin.p = w; pin.fn(w); } } }
   function kick() { if (!tick) tick = requestAnimationFrame(frame); }
