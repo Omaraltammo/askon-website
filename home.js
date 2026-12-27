@@ -45,7 +45,7 @@ var ASKON = (function () {
     var p = v.play(); if (p && p.catch) p.catch(function () {});
   }
   function go(k) {
-    cur = k;
+    cur = k; A.src(shots[k]);
     shots.forEach(function (s, i) { s.classList.toggle("on", i === k); });
     vids.forEach(function (v, i) { if (v && i !== k) { v.pause(); v.classList.remove("on"); } });
     A.press(th, k); place.textContent = th[k].getAttribute("aria-label");
@@ -56,7 +56,8 @@ var ASKON = (function () {
   th.forEach(function (b, k) { b.addEventListener("click", function () { auto = false; go(k); }); });
   A.swipe(box.parentNode, function (d) { auto = false; go((cur + d + shots.length) % shots.length); });
   A.see(box, function (on) { seen = on; var v = vids[cur]; if (v && !v.ended) { if (on) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } else v.pause(); } });
-  if (document.readyState === "complete") play(0); else addEventListener("load", function () { play(0); });
+  function rest() { shots.forEach(A.src); play(0); }      // the other shots and the video wait until the page itself is ready
+  if (document.readyState === "complete") rest(); else addEventListener("load", rest);
 })();
 
 /* 2. Why we ask: a tangled line straightens, then bends into a question mark, exactly as far as the page is scrolled */

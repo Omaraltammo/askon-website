@@ -372,8 +372,8 @@ RF = {
 
 def hero_block(l):
     c = C[l]; pre = "/ar" if l == "ar" else ""; places = SHOTS[l]
-    imgs = "".join(f'<img class="hs{" on" if k == 0 else ""}" src="/assets/home/hero-{k+1}.webp" alt="" width="1280" height="720" '
-                   f'{"fetchpriority=high" if k == 0 else "loading=lazy"} data-v="/assets/home/hero-{k+1}.mp4">' for k in range(len(places)))
+    imgs = "".join(f'<img class="hs{" on" if k == 0 else ""}" {"src" if k == 0 else "data-src"}="/assets/home/hero-{k+1}.webp" alt="" width="1280" height="720" '
+                   f'{"fetchpriority=high " if k == 0 else ""}data-v="/assets/home/hero-{k+1}.mp4">' for k in range(len(places)))
     th = "".join(f'<button type="button" aria-label="{p}" aria-pressed="{"true" if k == 0 else "false"}"><img src="/assets/home/hero-{k+1}-t.webp" alt="" width="184" height="104"></button>'
                  for k, p in enumerate(places))
     return f'''<section id="top" data-clip="{c["tl"]}" class="hx on-ink">
