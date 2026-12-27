@@ -31,12 +31,12 @@
   var AR = root.lang === "ar";
   var T = AR ? {
     sending: "جارٍ الإرسال…", ok: "وصلت. سنكون على تواصل قريباً.",
-    errReq: "بعض الحقول ما زالت فارغة.",
+    errReq: "بعض الحقول ما زالت فارغة.", errReach: "اكتب بريداً صحيحاً، أو رقم هاتف.",
     errSvc: "اختر شيئاً واحداً على الأقل.", errBot: "أكّد أنك لست روبوتاً.",
     errSend: "لم تصل الرسالة. حاول مجدداً، أو راسلنا على info@askonltd.com.", wait: "لحظة، قبل الإرسال مجدداً."
   } : {
     sending: "Sending…", ok: "Received. We’ll be in touch soon.",
-    errReq: "A few fields are still empty.",
+    errReq: "A few fields are still empty.", errReach: "Enter a valid email, or a phone number.",
     errSvc: "Choose at least one.", errBot: "Confirm you’re human.",
     errSend: "That didn’t go through. Try again, or email info@askonltd.com.", wait: "One moment before sending again."
   };
@@ -54,6 +54,8 @@
 
   /* Forms: required-field check, honeypot, Turnstile token check, short cooldown, sent through EmailJS */
   var last = 0;
+  function isMail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()); }
+  function reach(v) { return isMail(v) || (/^[+\d\s().\-٠-٩]+$/.test(v.trim()) && v.replace(/[^\d٠-٩]/g, "").length >= 7); }   // an email or a phone number
   function wire(form, tpl) {
     if (!form) return;
     var status = form.querySelector(".status");
@@ -68,12 +70,12 @@
 
       // 1. required fields (the form has novalidate, so we check here). Whitespace-only counts as empty.
       [].forEach.call(form.querySelectorAll("input[required],textarea[required]"), function (el) {
-        if (el.type !== "email" && el.type !== "checkbox") el.setCustomValidity(el.value.trim() ? "" : " ");
+        if (el.type !== "email" && el.type !== "checkbox") el.setCustomValidity(el.value.trim() && (!el.hasAttribute("data-reach") || reach(el.value)) ? "" : " ");
       });
       var bad = [].slice.call(form.querySelectorAll("input:invalid,select:invalid,textarea:invalid"));
       if (bad.length) {
         bad.forEach(function (el) { el.setAttribute("aria-invalid", "true"); });
-        say(T.errReq, "err"); bad[0].focus(); return;
+        say(bad.length === 1 && bad[0].hasAttribute("data-reach") && bad[0].value.trim() ? T.errReach : T.errReq, "err"); bad[0].focus(); return;
       }
 
       // 2. quote form: at least one service; mirror it into project_type for the email template
@@ -98,10 +100,11 @@
       function go() {
         var job;
         if (V) {   // contact: send named fields, with a reference number the client can quote back
-          var ref = V.ref();
+          var ref = V.ref(), to = form.elements.namedItem("email").value.trim();
+          // the template replies to {{email}}: when the visitor leaves a phone number, keep that address valid and put the number in the message
           job = window.emailjs.send(CFG.service, tpl, {
-            name: form.elements.namedItem("name").value.trim(), email: form.elements.namedItem("email").value.trim(), ref: ref,
-            message: form.elements.namedItem("message").value.trim() + "\n\n— Ref: " + ref
+            name: form.elements.namedItem("name").value.trim(), email: isMail(to) ? to : "info@askonltd.com", ref: ref,
+            message: form.elements.namedItem("message").value.trim() + "\n\n— " + to + "\n— Ref: " + ref
           }, { publicKey: CFG.key }).then(function () { return ref; });
         } else job = window.emailjs.sendForm(CFG.service, tpl, form, { publicKey: CFG.key });
         job.then(function (ref) {
@@ -126,47 +129,6 @@
   })();
   wire(document.getElementById("contact-form"), CFG.contactTpl);
   wire(document.getElementById("quote-form"), CFG.quoteTpl);
-
-  /* Contact: a camera viewfinder. What you type appears as a subtitle, your name as a lower third;
-     the record button counts 3-2-1, records while sending, then shows a slate with your reference. */
-  (function () {
-    var form = document.getElementById("contact-form"), vf = document.getElementById("vf"); if (!form || !vf) return;
-    var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-    var sub = document.querySelector("#vf-sub span"), nm = document.getElementById("vf-name"), ml = document.getElementById("vf-mail");
-    var st = document.getElementById("vf-st"), tc = document.getElementById("vf-tc"), cnt = document.getElementById("vf-count");
-    var again = document.getElementById("vf-again"), timer = 0, t0 = 0;
-    function pad(n) { return (n < 10 ? "0" : "") + n; }
-    function upd() {
-      var E = form.elements, m = E.namedItem("message").value.replace(/\s+/g, " ").trim(), n = E.namedItem("name").value.trim(), e = E.namedItem("email").value.trim();
-      var lim = innerWidth < 600 ? 70 : 140;
-      if (m.length > lim) m = "…" + m.slice(-lim).replace(/^\S*\s/, "");
-      sub.textContent = m; vf.classList.toggle("has-sub", !!m);
-      nm.textContent = n; ml.textContent = e; vf.classList.toggle("has-l3", !!(n || e));
-      vf.classList.toggle("typing", !!(m || n || e));
-    }
-    form.addEventListener("input", upd);
-    function clock() { var f = Math.floor((performance.now() - t0) / 40); tc.textContent = "00:00:" + pad(Math.floor(f / 25) % 60) + ":" + pad(f % 25); }
-    function state(s) { vf.classList.remove("stby", "count", "rec", "done"); vf.classList.add(s); st.textContent = s === "rec" ? "REC" : s === "done" ? "SAVED" : "STBY"; }
-    state("stby");
-    form._vf = {
-      ref: function () { var d = new Date(); return "ASK-" + pad(d.getMonth() + 1) + pad(d.getDate()) + "-" + (100 + Math.floor(Math.random() * 900)); },
-      rec: function (go) {
-        function start() { state("rec"); t0 = performance.now(); clearInterval(timer); timer = setInterval(clock, 40); go(); }
-        if (reduce) { start(); return; }
-        state("count"); var n = 3, b = cnt.querySelector("b"); b.textContent = n;
-        var iv = setInterval(function () { n--; if (n < 1) { clearInterval(iv); start(); } else b.textContent = n; }, 550);
-      },
-      done: function (ref) {
-        clearInterval(timer); state("done");
-        document.getElementById("sl-ref").textContent = ref;
-        var d = new Date(); document.getElementById("sl-date").textContent = d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
-        again.hidden = false; setTimeout(upd, 0);
-      },
-      fail: function () { clearInterval(timer); state("stby"); tc.textContent = "00:00:00:00"; }
-    };
-    again.addEventListener("click", function () { state("stby"); tc.textContent = "00:00:00:00"; again.hidden = true; upd(); form.elements.namedItem("name").focus(); });
-    upd();
-  })();
 
   /* The brief: seven questions, one at a time, then a one-page brief to send and keep */
   (function () {
@@ -299,36 +261,48 @@
   })();
 })();
 
-/* Edit timeline: fixed bar, playhead follows scroll, clips follow the page sections */
+/* Edit timeline (home page): one line, eight names, one record dot that travels with the visitor */
 (function () {
   var secs = [].slice.call(document.querySelectorAll("main > section[data-clip]"));
   if (!secs.length) return;
   var bar = document.createElement("nav");
   bar.className = "timeline"; bar.setAttribute("aria-label", document.documentElement.lang === "ar" ? "أقسام الصفحة" : "Page sections");
-  bar.innerHTML = '<span class="tl-tc" aria-hidden="true">00:00:00:00</span><div class="tl-track">' +
-    secs.map(function (s) { return '<a class="tl-clip" href="#' + s.id + '">' + s.getAttribute("data-clip") + '</a>'; }).join("") +
-    '<span class="tl-head" aria-hidden="true"></span></div>';
+  secs.forEach(function (s) { var a = document.createElement("a"); a.href = "#" + s.id; a.textContent = s.getAttribute("data-clip"); bar.appendChild(a); });
+  var now = document.createElement("span"), dot = document.createElement("i");
+  now.className = "tl-now"; now.setAttribute("aria-hidden", "true"); dot.className = "tl-dot"; dot.setAttribute("aria-hidden", "true");
+  bar.appendChild(now); bar.appendChild(dot);
   document.body.appendChild(bar); document.body.classList.add("has-bar");
-  var clips = [].slice.call(bar.querySelectorAll(".tl-clip")), head = bar.querySelector(".tl-head");
-  var tcs = [].slice.call(document.querySelectorAll("[data-tc]")).concat(bar.querySelector(".tl-tc"));
-  var tick = false, FPS = 25, TOTAL = 150;
-  function pad(n) { return (n < 10 ? "0" : "") + n; }
-  function size() { clips.forEach(function (c, i) { c.style.flexGrow = secs[i].offsetHeight; }); }
+  var links = [].slice.call(bar.querySelectorAll("a")), rtl = document.documentElement.dir === "rtl", tick = false, X = [], Y = [], phone = false, was = -1;
+  function size() {
+    var w = bar.clientWidth, st = getComputedStyle(bar), pad = parseFloat(st.paddingLeft);
+    phone = getComputedStyle(links[0]).display === "none";
+    if (phone) { var a = pad + 8, b = w - pad - 8; X = secs.map(function (e, i) { var p = i / (secs.length - 1), L = b - a - 118; return rtl ? b - 118 - L * p : a + 118 + L * p; }); }
+    else X = links.map(function (a) { return a.offsetLeft + a.offsetWidth / 2; });
+    Y = secs.map(function (s) { return s.getBoundingClientRect().top + scrollY; }); Y.push(document.documentElement.scrollHeight);
+    draw();
+  }
   function draw() {
     tick = false;
-    var max = document.documentElement.scrollHeight - innerHeight, p = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
-    head.style.left = (p * 100) + "%";
-    var f = Math.floor(p * TOTAL * FPS), t = pad(Math.floor(f / FPS / 3600)) + ":" + pad(Math.floor(f / FPS / 60) % 60) + ":" + pad(Math.floor(f / FPS) % 60) + ":" + pad(f % FPS);
-    tcs.forEach(function (e) { e.textContent = t; });
-    var y = scrollY + innerHeight * 0.4, cur = 0;
-    secs.forEach(function (s, i) { if (s.offsetTop <= y) cur = i; });
-    clips.forEach(function (c, i) { c.classList.toggle("on", i === cur); });
+    var y = scrollY + innerHeight * 0.4, cur = 0, end = scrollY >= document.documentElement.scrollHeight - innerHeight - 4;
+    for (var i = 0; i < secs.length; i++) if (Y[i] <= y) cur = i;
+    if (end) cur = secs.length - 1;
+    // the dot rests under a name while its section is read, then rides to the next one over the last stretch
+    var p = Math.max(0, Math.min(1, (y - Y[cur]) / Math.max(1, Y[cur + 1] - Y[cur]))), k = Math.max(0, (p - 0.75) / 0.25); k = k * k * (3 - 2 * k);
+    var x = X[cur] + ((cur < secs.length - 1 ? X[cur + 1] : X[cur]) - X[cur]) * k;
+    dot.style.transform = "translateX(" + x.toFixed(1) + "px)";
+    if (cur !== was) {
+      was = cur; now.textContent = links[cur].textContent;
+      links.forEach(function (a, i) { a.classList.toggle("on", i === cur); if (i === cur) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
+      bar.classList.toggle("lt", !secs[cur].classList.contains("on-ink"));
+    }
+    document.body.classList.toggle("at-top", scrollY < 40);
   }
   function req() { if (!tick) { tick = true; requestAnimationFrame(draw); } }
   addEventListener("scroll", req, { passive: true });
-  addEventListener("resize", function () { size(); req(); });
-  addEventListener("load", function () { size(); req(); });
-  size(); draw();
+  addEventListener("resize", size); addEventListener("load", size);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(size);
+  if ("ResizeObserver" in window) new ResizeObserver(size).observe(document.querySelector("main"));
+  size();
 })();
 
 /* Small motion touches: words appear like subtitles, blocks come into focus like a lens pulling focus */
@@ -354,7 +328,7 @@
     })(el);
   });
   // 2. Focus-pull reveal, staggered inside each group
-  var groups = [".makes li", ".common", ".seq", ".contact-grid > div", ".contact-grid form", ".work-grid article"];
+  var groups = [".common"];
   groups.forEach(function (sel) {
     [].forEach.call(document.querySelectorAll(sel), function (el, k) {
       el.classList.add("reveal"); el.style.transitionDelay = Math.min(k, 6) * 90 + "ms";
@@ -680,555 +654,6 @@ function askonLeader(skipLabel, done) {
   });
 })();
 
-/* What we make: an interactive tone curve. Points move in every direction and swap places;
-   the photo is really re-graded (SVG table filter); one photo per service; before/after; presets */
-(function () {
-  var root = document.getElementById("curve"); if (!root) return;
-  var D = JSON.parse(document.getElementById("curve-data").textContent), N = D.items.length;
-  var AR = document.documentElement.lang === "ar";
-  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var panel = document.getElementById("curve-panel"), ptsBox = document.getElementById("pts");
-  var cpath = document.getElementById("cpath"), hist = document.getElementById("hist");
-  var funcs = root.querySelectorAll("feFuncR,feFuncG,feFuncB"), photo = document.getElementById("curve-photo");
-  var imgO = photo.querySelector(".orig"), imgG = photo.querySelector(".graded");
-  var legend = document.getElementById("legend"), card = document.getElementById("svc-card"), title = document.getElementById("svc-title");
-  var roIn = document.getElementById("ro-in"), roOut = document.getElementById("ro-out");
-  var SX = [], Y0 = [], Y = [], order = [], dragX = null, dragSlot = -1, sel = 0, H = null, raf = 0, AVG = null;
-  var ambi = root.closest(".ambi");
-  for (var i = 0; i < N; i++) { var x = 0.08 + i * (0.84 / (N - 1)); SX.push(x); Y0.push(x - 0.07 * Math.sin(2 * Math.PI * x)); order.push(i); }
-  Y = Y0.slice();
-  var PRESETS = {
-    cine: function (x) { return x - 0.12 * Math.sin(2 * Math.PI * x); },
-    doc: function (x) { return 0.09 + 0.82 * x - 0.03 * Math.sin(2 * Math.PI * x); },
-    social: function (x) { return Math.min(0.97, x + 0.16 * Math.sin(Math.PI * x)); }
-  };
-  function slotX(k) { return k === dragSlot && dragX !== null ? dragX : SX[k]; }
-
-  function spline() {   // monotone cubic (Fritsch-Carlson) through (0,0), the points, (1,1)
-    var xs = [0], ys = [0]; for (var k = 0; k < N; k++) { xs.push(slotX(k)); ys.push(Y[k]); } xs.push(1); ys.push(1);
-    var n = xs.length, d = [], m = [];
-    for (k = 0; k < n - 1; k++) d.push((ys[k + 1] - ys[k]) / Math.max(1e-4, xs[k + 1] - xs[k]));
-    m[0] = d[0]; m[n - 1] = d[n - 2];
-    for (k = 1; k < n - 1; k++) m[k] = d[k - 1] * d[k] <= 0 ? 0 : (d[k - 1] + d[k]) / 2;
-    for (k = 0; k < n - 1; k++) {
-      if (d[k] === 0) { m[k] = m[k + 1] = 0; continue; }
-      var a = m[k] / d[k], b = m[k + 1] / d[k], s = a * a + b * b;
-      if (s > 9) { var t = 3 / Math.sqrt(s); m[k] = t * a * d[k]; m[k + 1] = t * b * d[k]; }
-    }
-    return function (x) {
-      var k = 0; while (k < n - 2 && x > xs[k + 1]) k++;
-      var h = Math.max(1e-4, xs[k + 1] - xs[k]), t = (x - xs[k]) / h, t2 = t * t, t3 = t2 * t;
-      var v = (2 * t3 - 3 * t2 + 1) * ys[k] + (t3 - 2 * t2 + t) * h * m[k] + (-2 * t3 + 3 * t2) * ys[k + 1] + (t3 - t2) * h * m[k + 1];
-      return Math.max(0, Math.min(1, v));
-    };
-  }
-
-  function readHist() {
-    try {
-      var c = document.createElement("canvas"), w = 160, h = 90; c.width = w; c.height = h;
-      var g = c.getContext("2d"); g.drawImage(imgO, 0, 0, w, h);
-      var px = g.getImageData(0, 0, w, h).data, b = new Array(64).fill(0);
-      for (var p = 0; p < px.length; p += 4) b[Math.min(63, Math.floor((0.2126 * px[p] + 0.7152 * px[p + 1] + 0.0722 * px[p + 2]) / 4))]++;
-      var sr = 0, sg = 0, sb = 0, cnt = px.length / 4;
-      for (var q = 0; q < px.length; q += 4) { sr += px[q]; sg += px[q + 1]; sb += px[q + 2]; }
-      AVG = [sr / cnt / 255, sg / cnt / 255, sb / cnt / 255];
-      H = b; draw();
-    } catch (e) { H = null; }
-  }
-
-  function draw() {
-    raf = 0; var f = spline(), path = "", tbl = [];
-    for (var s = 0; s <= 100; s++) { var x = s / 100; path += (s ? "L" : "M") + (x * 1000).toFixed(1) + " " + ((1 - f(x)) * 560).toFixed(1); }
-    cpath.setAttribute("d", path);
-    for (s = 0; s < 33; s++) tbl.push(f(s / 32).toFixed(4));
-    [].forEach.call(funcs, function (fn) { fn.setAttribute("tableValues", tbl.join(" ")); });
-    if (H) {
-      var o = new Array(64).fill(0), mx = 1;
-      for (var k = 0; k < 64; k++) o[Math.min(63, Math.floor(f((k + 0.5) / 64) * 64))] += H[k];
-      var sm = o.map(function (v, k) { return (o[k - 1] || v) * 0.25 + v * 0.5 + (o[k + 1] || v) * 0.25; });
-      sm.forEach(function (v) { if (v > mx) mx = v; });
-      var d = "M0 560"; sm.forEach(function (v, k) { d += "L" + (k / 63 * 1000).toFixed(1) + " " + (560 - Math.sqrt(v / mx) * 300).toFixed(1); });
-      hist.setAttribute("d", d + "L1000 560Z");
-    }
-    for (var k2 = 0; k2 < N; k2++) {
-      var b = pts[order[k2]];
-      b.style.left = (slotX(k2) * 100) + "%"; b.style.top = ((1 - Y[k2]) * 100) + "%";
-      b.setAttribute("aria-valuenow", Math.round(Y[k2] * 100));
-      b.querySelector(".lbl").textContent = (k2 < 9 ? "0" : "") + (k2 + 1);
-    }
-    readout();
-    if (AVG && ambi) {   // the section glows with the colour of the graded photo, like ambient TV light
-      var boost = function (v) { return Math.round(Math.min(1, f(v) * 1.35) * 255); };
-      ambi.style.setProperty("--amb", boost(AVG[0]) + "," + boost(AVG[1]) + "," + boost(AVG[2]));
-    }
-  }
-  function schedule() { if (!raf) raf = requestAnimationFrame(draw); }
-  function slotOf(svc) { return order.indexOf(svc); }
-  function readout() { var k = slotOf(sel); roIn.textContent = Math.round(slotX(k) * 100) + "%"; roOut.textContent = Math.round(Y[k] * 100) + "%"; }
-
-  function setPhoto(src) {
-    if (imgO.getAttribute("src") === src) return;
-    if (reduce) { imgO.src = src; imgG.src = src; return; }
-    photo.classList.add("swap");
-    setTimeout(function () { imgO.src = src; imgG.src = src; photo.classList.remove("swap"); }, 220);
-  }
-  function showTitle(k) {
-    var it = D.items[k], slot = slotOf(k);
-    title.innerHTML = ""; var n = document.createElement("span"); n.className = "n ltr"; n.textContent = (slot < 9 ? "0" : "") + (slot + 1);
-    var b = document.createElement("b"); b.textContent = it.name; title.appendChild(n); title.appendChild(b);
-    title.classList.remove("in"); void title.offsetWidth; title.classList.add("in");
-  }
-  function renderLegend() {
-    var items = legend.querySelectorAll("li");
-    order.forEach(function (svc, slot) {
-      var btn = items[slot].querySelector("button"); btn.setAttribute("data-i", svc); btn.classList.toggle("on", svc === sel);
-      btn.innerHTML = ""; var n = document.createElement("span"); n.className = "n ltr"; n.textContent = (slot < 9 ? "0" : "") + (slot + 1);
-      btn.appendChild(n); btn.appendChild(document.createTextNode(D.items[svc].name));
-    });
-  }
-  function select(k, focus, quiet) {
-    var changed = k !== sel; sel = k; var it = D.items[k], slot = slotOf(k);
-    pts.forEach(function (b, j) { b.classList.toggle("on", j === k); });
-    renderLegend(); readout();
-    document.getElementById("sc-n").textContent = (slot < 9 ? "0" : "") + (slot + 1);
-    document.getElementById("sc-name").textContent = it.name; document.getElementById("sc-desc").textContent = it.desc; var scm = document.getElementById("sc-more"); if (scm && it.url) scm.href = it.url;
-    document.getElementById("sc-in").textContent = it.inp; document.getElementById("sc-out").textContent = it.out;
-    var tn = title.querySelector(".n"); if (tn) tn.textContent = (slot < 9 ? "0" : "") + (slot + 1);
-    if (changed || !quiet) { showTitle(k); card.classList.remove("swap"); void card.offsetWidth; card.classList.add("swap"); setPhoto(it.img); }
-    if (focus) pts[k].focus();
-  }
-
-  var pts = D.items.map(function (it, k) {
-    var b = document.createElement("button"); b.type = "button"; b.className = "pt";
-    b.setAttribute("role", "slider"); b.setAttribute("aria-label", it.name);
-    b.setAttribute("aria-valuemin", "0"); b.setAttribute("aria-valuemax", "100");
-    var l = document.createElement("span"); l.className = "lbl ltr"; b.appendChild(l);
-    ptsBox.appendChild(b); return b;
-  });
-
-  function clearPreset() { [].forEach.call(root.querySelectorAll(".preset"), function (p) { p.setAttribute("aria-pressed", "false"); }); }
-  function swapSlots(a, b) { var t = order[a]; order[a] = order[b]; order[b] = t; t = Y[a]; Y[a] = Y[b]; Y[b] = t; }
-
-  // drag: up/down shapes the curve, left/right moves the point and swaps it with its neighbour
-  var moved = false;
-  function posFrom(e) { var r = panel.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width, y: 1 - (e.clientY - r.top) / r.height }; }
-  pts.forEach(function (b, svc) {
-    b.addEventListener("pointerdown", function (e) {
-      e.preventDefault(); b.setPointerCapture(e.pointerId); b.classList.add("drag"); ptsBox.classList.add("live");
-      dragSlot = slotOf(svc); dragX = SX[dragSlot]; moved = false; select(svc, false, true);
-    });
-    b.addEventListener("pointermove", function (e) {
-      if (dragSlot < 0 || order[dragSlot] !== svc) return;
-      var p = posFrom(e); moved = true; clearPreset();
-      Y[dragSlot] = Math.max(0.02, Math.min(0.98, p.y));
-      var x = Math.max(0.02, Math.min(0.98, p.x));
-      if (dragSlot < N - 1 && x > SX[dragSlot + 1] - 0.01) { swapSlots(dragSlot, dragSlot + 1); dragSlot++; select(svc, false, true); }
-      else if (dragSlot > 0 && x < SX[dragSlot - 1] + 0.01) { swapSlots(dragSlot, dragSlot - 1); dragSlot--; select(svc, false, true); }
-      var lo = dragSlot > 0 ? SX[dragSlot - 1] + 0.012 : 0.015, hi = dragSlot < N - 1 ? SX[dragSlot + 1] - 0.012 : 0.985;
-      dragX = Math.max(lo, Math.min(hi, x)); schedule();
-    });
-    function up() {
-      if (dragSlot < 0) return;
-      b.classList.remove("drag"); ptsBox.classList.remove("live"); dragSlot = -1; dragX = null; draw();
-      if (!moved) select(svc);
-    }
-    b.addEventListener("pointerup", up); b.addEventListener("pointercancel", up);
-    b.addEventListener("keydown", function (e) {
-      var k = slotOf(svc), step = e.shiftKey ? 0.1 : 0.02;
-      if (e.key === "ArrowUp") Y[k] = Math.min(0.98, Y[k] + step);
-      else if (e.key === "ArrowDown") Y[k] = Math.max(0.02, Y[k] - step);
-      else if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
-        var dir = e.key === "ArrowRight" ? 1 : -1, j = k + dir; e.preventDefault();
-        if (j < 0 || j >= N) return;
-        if (e.altKey || e.shiftKey) { swapSlots(k, j); select(svc, true); draw(); }   // Shift/Alt + arrow swaps places
-        else select(order[j], true);
-        return;
-      }
-      else if (e.key === "Home") Y[k] = Y0[k];
-      else return;
-      e.preventDefault(); clearPreset(); schedule();
-    });
-    b.addEventListener("focus", function () { if (sel !== svc) select(svc); });
-  });
-  legend.addEventListener("click", function (e) { var b = e.target.closest("button[data-i]"); if (b) select(+b.getAttribute("data-i")); });
-
-  // presets ease the curve into a ready-made look
-  function tweenTo(target) {
-    var from = Y.slice(), t0 = performance.now();
-    if (reduce) { Y = target; draw(); return; }
-    (function step(now) { var p = Math.min(1, (now - t0) / 450), e = 1 - Math.pow(1 - p, 3);
-      Y = from.map(function (y, k) { return y + (target[k] - y) * e; }); draw(); if (p < 1) requestAnimationFrame(step); })(t0);
-  }
-  [].forEach.call(root.querySelectorAll(".preset"), function (btn) {
-    btn.addEventListener("click", function () {
-      var on = btn.getAttribute("aria-pressed") !== "true"; clearPreset();
-      if (on) { btn.setAttribute("aria-pressed", "true"); var f = PRESETS[btn.getAttribute("data-preset")]; tweenTo(SX.map(function (x) { return Math.max(0.02, Math.min(0.98, f(x))); })); }
-      else tweenTo(Y0.slice());
-    });
-  });
-  function reset() { clearPreset(); order = order.map(function (_, k) { return k; }); tweenTo(Y0.slice()); select(sel, false, true); }
-  document.getElementById("curve-reset").addEventListener("click", reset);
-  panel.addEventListener("dblclick", function (e) { if (!e.target.closest(".pt,.ba-h")) reset(); });
-
-  // before / after: drag the divider across the photo
-  var cmp = document.getElementById("curve-compare"), ba = document.getElementById("ba"), baH = ba.querySelector(".ba-h");
-  function setBA(p) { p = Math.max(4, Math.min(96, p)); root.style.setProperty("--ba", p + "%"); }
-  cmp.addEventListener("click", function () {
-    var on = cmp.getAttribute("aria-pressed") !== "true"; cmp.setAttribute("aria-pressed", on ? "true" : "false");
-    root.classList.toggle("compare", on); ba.hidden = !on; if (on) setBA(50);
-  });
-  var baDrag = false;
-  baH.addEventListener("pointerdown", function (e) { baDrag = true; baH.setPointerCapture(e.pointerId); e.preventDefault(); });
-  baH.addEventListener("pointermove", function (e) { if (baDrag) setBA(posFrom(e).x * 100); });
-  baH.addEventListener("pointerup", function () { baDrag = false; });
-  baH.addEventListener("keydown", function (e) {
-    var cur = parseFloat(getComputedStyle(root).getPropertyValue("--ba")) || 50;
-    if (e.key === "ArrowLeft") { setBA(cur - 5); e.preventDefault(); } if (e.key === "ArrowRight") { setBA(cur + 5); e.preventDefault(); }
-  });
-
-  // the curve breathes once when it first comes into view
-  if (!reduce && "IntersectionObserver" in window) {
-    var io = new IntersectionObserver(function (es) {
-      if (!es[0].isIntersecting) return; io.disconnect();
-      var t0 = performance.now();
-      (function anim(now) {
-        var p = Math.min(1, (now - t0) / 1400), a = Math.sin(p * Math.PI) * 0.12;
-        Y = Y0.map(function (y, k) { return Math.max(0.02, Math.min(0.98, y + (k % 2 ? a : -a) * (k === 0 || k === N - 1 ? 0.5 : 1))); });
-        draw(); if (p < 1) requestAnimationFrame(anim); else { Y = Y0.slice(); draw(); }
-      })(t0);
-      showTitle(sel);
-    }, { threshold: 0.5 });
-    io.observe(panel);
-  } else showTitle(sel);
-
-  imgO.addEventListener("load", readHist);
-  if (imgO.complete && imgO.naturalWidth) readHist();
-  select(0, false, true); draw();
-})();
-
-/* Every platform: Auto Reframe. One shot, re-cut live for each screen; drag to reframe; export queue */
-(function () {
-  var root = document.getElementById("reframe"); if (!root) return;
-  var D = JSON.parse(document.getElementById("rf-data").textContent);
-  var stage = document.getElementById("rf-stage"), crop = document.getElementById("rf-crop"), target = document.getElementById("rf-target");
-  var video = stage.querySelector("video"), trackBtn = document.getElementById("rf-track");
-  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var W = { "169": 1, "916": 0.31640625, "11": 0.5625, "tv": 1 };   // crop width as a share of the 16:9 frame
-  var fmt = "169", auto = true, manual = 0.5, t0 = performance.now(), visible = false, hookN = 3;
-  stage.classList.add("tracking");
-
-  function subject(now) { return reduce ? 0.5 : 0.5 + 0.07 * Math.sin((now - t0) / 1600); }   // a gentle tracked move
-  function layout(now) {
-    var w = W[fmt], cx = auto ? subject(now || performance.now()) : manual;
-    var left = Math.max(0, Math.min(1 - w, cx - w / 2));
-    crop.style.left = (left * 100) + "%"; crop.style.width = (w * 100) + "%";
-    target.style.left = ((cx - left) / w * 100) + "%";
-  }
-  var lid = 0;
-  function loop(now) { lid = 0; if (!visible) return; if (auto && W[fmt] < 1) layout(now); kick(); }
-  function kick() { if (!lid) lid = requestAnimationFrame(loop); }
-
-  function setFormat(key) {
-    fmt = key; var f = D.formats.filter(function (x) { return x.key === key; })[0];
-    var sec = document.getElementById("formats"); if (sec) sec.setAttribute("data-f", key);
-    stage.className = "rf-stage f-" + key + (auto ? " tracking" : "");
-    [].forEach.call(root.querySelectorAll(".rf-fmt"), function (b) { var on = b.getAttribute("data-f") === key; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
-    document.getElementById("rf-res").textContent = f.res;
-    document.getElementById("rf-lab").textContent = f.label; document.getElementById("rf-plat").textContent = f.platforms; document.getElementById("rf-rule").textContent = f.rule;
-    var card = document.getElementById("rf-card"); card.classList.remove("swap"); void card.offsetWidth; card.classList.add("swap");
-    hookN = 3; document.getElementById("rf-hook").textContent = 3;
-    layout();
-  }
-  root.querySelector(".rf-fmts").addEventListener("click", function (e) { var b = e.target.closest(".rf-fmt"); if (b) setFormat(b.getAttribute("data-f")); });
-  function setAuto(on) { auto = on; trackBtn.setAttribute("aria-pressed", on ? "true" : "false"); stage.classList.toggle("tracking", on); layout(); }
-  trackBtn.addEventListener("click", function () { setAuto(!auto); });
-
-  // drag the crop window to reframe by hand
-  var drag = null;
-  crop.addEventListener("pointerdown", function (e) {
-    if (W[fmt] >= 1) return; e.preventDefault(); crop.setPointerCapture(e.pointerId); crop.classList.add("drag");
-    var r = stage.getBoundingClientRect(); drag = { x: e.clientX, c: auto ? subject(performance.now()) : manual, w: r.width }; setAuto(false);
-  });
-  crop.addEventListener("pointermove", function (e) {
-    if (!drag) return; var w = W[fmt];
-    manual = Math.max(w / 2, Math.min(1 - w / 2, drag.c + (e.clientX - drag.x) / drag.w)); layout();
-  });
-  function end() { drag = null; crop.classList.remove("drag"); }
-  crop.addEventListener("pointerup", end); crop.addEventListener("pointercancel", end);
-
-  // the 3-second hook counter on the vertical version
-  setInterval(function () { if (!visible || fmt !== "916") return; hookN = hookN <= 1 ? 3 : hookN - 1; document.getElementById("rf-hook").textContent = hookN; }, 1000);
-
-  // export queue, like Media Encoder: each version renders in turn and the frame follows
-  var btn = document.getElementById("rf-export"), rows = [].slice.call(document.querySelectorAll("#rf-q li")), done = document.getElementById("rf-done");
-  btn.addEventListener("click", function () {
-    btn.disabled = true; done.textContent = "";
-    rows.forEach(function (r) { r.className = ""; r.querySelector(".q-bar i").style.width = "0"; r.querySelector(".q-st").textContent = D.waiting; });
-    (function next(i) {
-      if (i >= rows.length) { done.textContent = "✓ " + D.all_done; btn.disabled = false; return; }
-      var r = rows[i], bar = r.querySelector(".q-bar i"), start = performance.now(), dur = reduce ? 200 : 1100;
-      setFormat(r.getAttribute("data-f")); r.className = "run"; r.querySelector(".q-st").textContent = D.rendering;
-      (function step(now) {
-        var p = Math.min(1, (now - start) / dur); bar.style.width = (p * 100) + "%";
-        if (p < 1) requestAnimationFrame(step); else { r.className = "ok"; r.querySelector(".q-st").textContent = "✓ " + D.done; setTimeout(function () { next(i + 1); }, 250); }
-      })(start);
-    })(0);
-  });
-
-  // play only while on screen
-  if ("IntersectionObserver" in window) {
-    new IntersectionObserver(function (es) {
-      visible = es[0].isIntersecting;
-      if (visible) { if (!reduce) video.play().catch(function () {}); kick(); } else video.pause();
-    }, { threshold: 0.2 }).observe(stage);
-  } else { visible = true; video.play().catch(function () {}); }
-  layout();
-})();
-
-/* How we work: a sequence. Drag the playhead along the ruler, or tap a step; it plays through once on first view */
-(function () {
-  var seq = document.getElementById("seq"); if (!seq) return;
-  var reel = document.getElementById("reel"), clips = [].slice.call(reel.children), head = document.getElementById("seq-head");
-  var ruler = document.getElementById("seq-ruler"), tc = document.getElementById("seq-tc"), N = clips.length, cur = -1, timer = null;
-  var RTL = getComputedStyle(reel).direction === "rtl";
-  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  function pad(n) { return (n < 10 ? "0" : "") + n; }
-  function placeHead() {
-    if (cur < 0) return; var s = seq.getBoundingClientRect(), r = clips[cur].getBoundingClientRect();
-    head.style.left = (r.left - s.left + r.width / 2) + "px";
-  }
-  function follow() { var t0 = performance.now(); (function f(now) { placeHead(); if (now - t0 < 650) requestAnimationFrame(f); })(t0); }
-  function activate(i) {
-    if (i === cur) return; cur = i;
-    clips.forEach(function (c, k) { c.classList.toggle("on", k === i); c.setAttribute("aria-current", k === i ? "step" : "false"); });
-    tc.textContent = "00:00:" + pad(12 * i + 4) + ":" + pad((i * 7) % 25);
-    follow();
-  }
-  function stopAuto() { if (timer) { clearInterval(timer); timer = null; } }
-  // zone under the pointer: equal shares of the ruler, in reading order
-  function zone(clientX) {
-    var r = ruler.getBoundingClientRect(), p = (clientX - r.left) / r.width; p = Math.max(0, Math.min(0.999, p));
-    return Math.floor((RTL ? 1 - p : p) * N);
-  }
-  var drag = false;
-  ruler.addEventListener("pointerdown", function (e) { drag = true; stopAuto(); ruler.setPointerCapture(e.pointerId); seq.classList.add("scrub"); move(e); });
-  ruler.addEventListener("pointermove", function (e) { if (drag) move(e); });
-  function move(e) { var s = seq.getBoundingClientRect(); head.style.left = (e.clientX - s.left) + "px"; var z = zone(e.clientX); if (z !== cur) { cur = -1; activate(z); seq.classList.add("scrub"); } }
-  function up() { if (!drag) return; drag = false; seq.classList.remove("scrub"); follow(); }
-  ruler.addEventListener("pointerup", up); ruler.addEventListener("pointercancel", up);
-  clips.forEach(function (c, k) {
-    c.addEventListener("click", function () { stopAuto(); activate(k); });
-    c.addEventListener("keydown", function (e) {
-      var next = RTL ? "ArrowLeft" : "ArrowRight", prev = RTL ? "ArrowRight" : "ArrowLeft";
-      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); stopAuto(); activate(k); }
-      else if (e.key === next && k < N - 1) { e.preventDefault(); stopAuto(); activate(k + 1); clips[k + 1].focus(); }
-      else if (e.key === prev && k > 0) { e.preventDefault(); stopAuto(); activate(k - 1); clips[k - 1].focus(); }
-    });
-  });
-  addEventListener("resize", placeHead);
-  activate(0);
-  // first time it scrolls into view, the playhead plays through every step once
-  if (!reduce && "IntersectionObserver" in window) {
-    var io = new IntersectionObserver(function (es) {
-      if (!es[0].isIntersecting) return; io.disconnect(); var i = 0;
-      timer = setInterval(function () { i++; if (i >= N) { stopAuto(); activate(0); return; } activate(i); }, 1300);
-    }, { threshold: 0.6 });
-    io.observe(seq);
-  }
-})();
-
-/* Start with the problem: a formal presentation. On desktop the stage pins and builds slide by slide as you scroll */
-(function () {
-  var sec = document.getElementById("why"); if (!sec || !sec.classList.contains("pres")) return;
-  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var track = sec.querySelector(".pres-track"), count = document.getElementById("pres-count"), bar = document.getElementById("pres-bar");
-  var h = document.getElementById("pres-h"), step = 0, counted = false;
-  // the headline builds word by word (whole words, so Arabic letters stay joined)
-  var words = h.textContent.split(/(\s+)/); h.textContent = "";
-  var k = 0; words.forEach(function (w) {
-    if (!w) return; if (/^\s+$/.test(w)) { h.appendChild(document.createTextNode(w)); return; }
-    var s = document.createElement("span"); s.className = "pw"; s.textContent = w; s.style.transitionDelay = (k++ * 110) + "ms"; h.appendChild(s);
-  });
-  function countUp() {
-    if (counted) return; counted = true;
-    [].forEach.call(sec.querySelectorAll("[data-n]"), function (b, i) {
-      var raw = b.getAttribute("data-n"), m = /^(\d+)(.*)$/.exec(raw); if (!m) return;
-      var to = +m[1], suf = m[2], t0 = performance.now() + i * 250, dur = 900;
-      b.textContent = "0" + suf;
-      (function f(now) { var p = Math.max(0, Math.min(1, (now - t0) / dur)), e = 1 - Math.pow(1 - p, 3);
-        b.textContent = Math.round(to * e) + suf; if (p < 1) requestAnimationFrame(f); })(performance.now());
-    });
-  }
-  function setStep(n) {
-    if (n === step) return; step = n;
-    for (var i = 1; i <= 4; i++) sec.classList.toggle("s" + i, i <= n);
-    count.textContent = "0" + Math.max(1, n) + " / 04";
-    if (n >= 4) countUp();
-  }
-  function showAll() { sec.classList.remove("on"); setStep(4); removeEventListener("scroll", onScroll); }
-  document.getElementById("pres-all").addEventListener("click", showAll);
-  var wide = window.matchMedia("(min-width: 901px)").matches;
-  if (reduce) { sec.classList.remove("on"); setStep(4); return; }
-  if (!wide) {   // phones: no pinning, each part builds as it scrolls into view
-    sec.classList.add("on"); sec.querySelector(".pres-track").style.height = "auto";
-    sec.querySelector(".pres-stage").style.position = "relative"; sec.querySelector(".pres-stage").style.height = "auto";
-    var parts = [".ps1", ".ps2", ".ps3", ".ps4"].map(function (s) { return sec.querySelector(s); });
-    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) setStep(Math.max(step, parts.indexOf(e.target) + 1)); }); }, { threshold: 0.5 });
-    parts.forEach(function (p) { io.observe(p); }); return;
-  }
-  sec.classList.add("on");
-  function onScroll() {
-    var r = track.getBoundingClientRect(), total = track.offsetHeight - (innerHeight - 72);
-    var p = Math.max(0, Math.min(1, (72 - r.top) / Math.max(1, total)));
-    bar.style.height = (p * 100) + "%";
-    if (r.top < innerHeight * 0.6) setStep(Math.min(4, 1 + Math.floor(p * 4.2)));
-  }
-  addEventListener("scroll", onScroll, { passive: true }); onScroll();
-})();
-
-/* Every platform: the frame guides in the background drift gently with the mouse */
-(function () {
-  var sec = document.getElementById("formats"), bg = document.getElementById("fbg"); if (!sec || !bg) return;
-  if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  var items = [].slice.call(bg.children), raf = 0, mx = 0, my = 0;
-  sec.addEventListener("mousemove", function (e) {
-    var r = sec.getBoundingClientRect(); mx = (e.clientX - r.left) / r.width - 0.5; my = (e.clientY - r.top) / r.height - 0.5;
-    if (!raf) raf = requestAnimationFrame(function () { raf = 0;
-      items.forEach(function (it, k) { var d = (k + 1) * 6; it.style.transform = "translate(" + (mx * d) + "px," + (my * d) + "px)"; }); });
-  });
-})();
-
-/* Start with the problem: an illustrated motion film (brand shapes), driven by one clock so it can be scrubbed */
-(function () {
-  var film = document.getElementById("film"); if (!film) return;
-  var D = JSON.parse(document.getElementById("film-data").textContent);
-  var RTL = document.documentElement.dir === "rtl", T = 16, CH = [0, 3, 6, 9, 12.5];
-  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var $ = function (id) { return document.getElementById(id); };
-  var tangle = $("fm-tangle"), straight = $("fm-straight"), roll = $("fm-roll"), q = $("fm-q"), qdot = $("fm-qdot");
-  var shortP = $("fm-short"), wall = $("fm-wall"), longP = $("fm-long"), target = $("fm-target"), tri = $("fm-tri");
-  var title = $("film-title"), sub = $("film-sub"), stats = [].slice.call($("film-stats").children);
-  var play = $("film-play"), tc = $("film-tc"), track = $("film-track"), fill = $("film-fill"), head = $("film-head");
-  var chBtns = [].slice.call($("film-chapters").children);
-  if (RTL) $("fm-mir").setAttribute("transform", "translate(1600 0) scale(-1 1)");
-  var Lt = tangle.getTotalLength(), Ls = straight.getTotalLength(), Lq = q.getTotalLength(), Lsh = shortP.getTotalLength(), Ll = longP.getTotalLength();
-  [[tangle, Lt], [straight, Ls], [q, Lq]].forEach(function (a) { a[0].style.strokeDasharray = a[1]; });
-  CH.forEach(function (c) { var m = document.createElement("span"); m.className = "mk"; m.style.left = (c / T * 100) + "%"; track.appendChild(m); });
-
-  function cl(x) { return Math.max(0, Math.min(1, x)); }
-  function seg(t, a, b) { return cl((t - a) / (b - a)); }
-  function ez(x) { return 1 - Math.pow(1 - x, 3); }
-  function pad(n) { return (n < 10 ? "0" : "") + n; }
-  function op(el, v) { el.style.opacity = v; }
-
-  // titles: words appear one after another (whole words, so Arabic stays joined)
-  var titleKey = null, titleStart = 0;
-  function setTitle(key, text, start, accentAfterComma) {
-    if (key === titleKey) return; titleKey = key; titleStart = start; title.innerHTML = "";
-    if (!text) return; var after = false;
-    text.split(/(\s+)/).forEach(function (w) {
-      if (!w) return; if (/^\s+$/.test(w)) { title.appendChild(document.createTextNode(w)); return; }
-      var s = document.createElement("span"); s.className = "w" + (after && accentAfterComma ? " acc" : ""); s.textContent = w; title.appendChild(s);
-      if (/[،,]$/.test(w)) after = true;
-    });
-  }
-  var subKey = null;
-  function setSub(key, html) { if (key === subKey) return; subKey = key; sub.classList.remove("in"); if (html) { sub.innerHTML = html; void sub.offsetWidth; sub.classList.add("in"); } }
-
-  function along(path, L, p) { var a = path.getPointAtLength(L * cl(p)), b = path.getPointAtLength(Math.min(L, L * cl(p) + 2)); return { x: a.x, y: a.y, r: Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI }; }
-
-  function render(t) {
-    // 1. the problem: a tangle draws itself
-    var tOut = seg(t, 4.0, 5.2);
-    tangle.style.strokeDashoffset = Lt * (1 - ez(seg(t, 0.3, 2.4)));
-    op(tangle, 1 - tOut);
-    // 2. not the service: the record dot rolls in and untangles it into a calm line
-    var rIn = ez(seg(t, 3.0, 4.2)), rx = -60 + (800 + 60) * rIn, rOut = seg(t, 6.0, 6.4);
-    roll.setAttribute("transform", "translate(" + rx + " 398) rotate(" + (rx / (2 * Math.PI * 38) * 360) + ") scale(" + (1 - rOut) + ")");
-    op(roll, t >= 3 ? 1 - rOut : 0);
-    straight.style.strokeDashoffset = Ls * (1 - ez(seg(t, 4.0, 5.4)));
-    op(straight, (t >= 4 ? 1 : 0) * (1 - seg(t, 6.0, 6.5)));
-    // 3. the question: the line becomes a question mark
-    q.style.strokeDashoffset = Lq * (1 - ez(seg(t, 6.3, 7.8)));
-    var qOut = seg(t, 9.0, 9.4);
-    op(q, (t >= 6.3 ? 1 : 0) * (1 - qOut));
-    var qd = ez(seg(t, 7.7, 8.1)); qdot.setAttribute("transform", "translate(800 556) scale(" + qd + ") translate(-800 -556)"); op(qdot, qd * (1 - qOut));
-    // 4. after the first answer: the play triangle hits a wall, turns back, and takes the longer road
-    var s4 = seg(t, 9.0, 9.4) * (1 - seg(t, 12.3, 12.7));
-    [shortP, longP, wall, target].forEach(function (e) { op(e, s4); }); op(tri, s4);
-    var pos;
-    if (t < 10.4) pos = along(shortP, Lsh, 0.92 * ez(seg(t, 9.4, 10.4)));
-    else if (t < 10.7) { pos = along(shortP, Lsh, 0.92); pos.x += Math.sin((t - 10.4) * 60) * 6 * (1 - seg(t, 10.4, 10.7)); }
-    else if (t < 11.1) { pos = along(shortP, Lsh, 0.92 * (1 - ez(seg(t, 10.7, 11.1)))); pos.r += 180 * (1 - seg(t, 10.7, 10.85)) * 0; }
-    else pos = along(longP, Ll, ez(seg(t, 11.1, 12.3)));
-    tri.setAttribute("transform", "translate(" + pos.x + " " + pos.y + ") rotate(" + pos.r + ")");
-    wall.style.fill = (t > 10.35 && t < 10.75) ? "var(--fuchsia)" : "";
-    var pulse = t > 12.1 ? 1 + 0.35 * Math.sin((t - 12.1) * 9) * (1 - seg(t, 12.1, 12.7)) : 1;
-    target.setAttribute("transform", "translate(1260 370) scale(" + pulse + ") translate(-1260 -370)");
-    // 5. in numbers: each figure arrives as a small animated drawing
-    stats.forEach(function (li, k) {
-      var a = 12.9 + k * 0.45; li.classList.toggle("in", t > a);
-      var b = li.querySelector("b"), m = /^(\d+)(.*)$/.exec(b.getAttribute("data-n"));
-      if (m) b.textContent = Math.round(+m[1] * ez(seg(t, a, a + 0.8))) + m[2];
-    });
-    var hand = film.querySelector(".hand"); if (hand) hand.style.transform = "rotate(" + (720 * ez(seg(t, 13.4, 15.2))) + "deg)";
-    // titles and captions
-    if (t < 3) setTitle("t1", D.t1, 0.4, false); else if (t < 6) setTitle("t2", D.t2, 3.0, true);
-    else if (t < 12.5) setTitle(null, "", 0); else setTitle("n", D.nums, 12.6, false);
-    [].forEach.call(title.querySelectorAll(".w"), function (w, i) { w.classList.toggle("in", t > titleStart + i * 0.12); });
-    if (t >= 6.3 && t < 9.1) setSub("q", D.q); else if (t >= 9.3 && t < 12.4) setSub("k", D.k); else setSub(null, "");
-    // player chrome
-    var f = Math.floor(t * 25); tc.textContent = "00:00:" + pad(Math.floor(f / 25)) + ":" + pad(f % 25);
-    fill.style.width = (t / T * 100) + "%"; head.style.left = (t / T * 100) + "%"; track.setAttribute("aria-valuenow", Math.round(t));
-    var ch = 0; CH.forEach(function (c, i) { if (t >= c) ch = i; });
-    chBtns.forEach(function (b, i) { b.classList.toggle("on", i === ch); });
-  }
-
-  var t = 0, playing = false, last = 0, started = false, visible = false, autoPaused = false;
-  function setBtn() {
-    var ended = t >= T && !playing;
-    play.classList.toggle("playing", playing); play.classList.toggle("ended", ended);
-    play.setAttribute("aria-label", play.getAttribute(ended ? "data-replay" : playing ? "data-pause" : "data-play"));
-  }
-  var fid = 0;
-  function next() { if (!fid) fid = requestAnimationFrame(tick); }        // never more than one loop at a time
-  function tick(now) {
-    fid = 0; if (!playing) return;
-    t = Math.min(T, t + Math.max(0, now - last) / 1000); last = now; render(t);
-    if (t >= T) { playing = false; setBtn(); return; }
-    next();
-  }
-  function start() { if (t >= T) t = 0; playing = true; started = true; last = performance.now(); setBtn(); next(); }
-  function stop() { playing = false; setBtn(); }
-  function seek(x) { t = Math.max(0, Math.min(T, x)); render(t); setBtn(); }
-  play.addEventListener("click", function () { autoPaused = false; playing ? stop() : start(); });
-
-  var drag = false;
-  function fromEvent(e) { var r = track.getBoundingClientRect(); return (e.clientX - r.left) / r.width * T; }
-  track.addEventListener("pointerdown", function (e) { drag = true; track.setPointerCapture(e.pointerId); var was = playing; stop(); seek(fromEvent(e)); track.dataset.was = was ? "1" : ""; });
-  track.addEventListener("pointermove", function (e) { if (drag) seek(fromEvent(e)); });
-  function drop() { if (!drag) return; drag = false; if (track.dataset.was) start(); }
-  track.addEventListener("pointerup", drop); track.addEventListener("pointercancel", drop);
-  track.addEventListener("keydown", function (e) {
-    if (e.key === "ArrowRight") { seek(t + 1); e.preventDefault(); } else if (e.key === "ArrowLeft") { seek(t - 1); e.preventDefault(); }
-    else if (e.key === " " || e.key === "Enter") { e.preventDefault(); playing ? stop() : start(); }
-  });
-  chBtns.forEach(function (b, i) { b.addEventListener("click", function () {
-    var end = i < CH.length - 1 ? CH[i + 1] - 0.05 : T;
-    if (reduce) seek(end); else { seek(CH[i]); start(); }
-  }); });
-
-  if (reduce) { seek(T); return; }
-  seek(0);
-  if ("IntersectionObserver" in window) {
-    new IntersectionObserver(function (es) {
-      visible = es[0].isIntersecting;
-      if (visible) { if (!started || autoPaused) { autoPaused = false; start(); } }
-      else if (playing) { autoPaused = true; stop(); }
-    }, { threshold: 0.55 }).observe(film);
-  } else start();
-})();
-
 /* Site-wide background: a few small filled brand shapes (the A triangle, the record dot, the mark),
    far away and out of focus, drifting slowly in layers of depth. They take the tone of the section
    behind them. Shapes are pre-blurred once into sprites, so each frame is only a handful of image draws. */
@@ -1322,322 +747,4 @@ function askonLeader(skipLabel, done) {
   function kick() { if (!rid) rid = requestAnimationFrame(loop); }      // never more than one loop at a time
   frame(0); kick();
   document.addEventListener("visibilitychange", function () { run = !document.hidden; if (run) { last = performance.now(); kick(); } });
-})();
-
-/* About: the whole card is a live canvas. The title is typed, then the storyboard is drawn frame by frame;
-   a client drops a comment and Askon answers; then everything zooms to fit and the session starts again.
-   Hover pauses it. Click a drawn frame to zoom in; "resume" carries on. Everything is a function of one clock. */
-(function () {
-  var root = document.getElementById("cv"); if (!root) return;
-  var view = document.getElementById("cv-view"), world = document.getElementById("cv-world"), links = document.getElementById("cv-links");
-  var cur1 = document.getElementById("cv-cursor"), cur2 = document.getElementById("cv-cursor2"), ripple = document.getElementById("cv-ripple");
-  var keyEl = document.getElementById("cv-key"), rtc = document.getElementById("cv-rtc"), resumeBtn = document.getElementById("cv-resume");
-  var titleEl = document.getElementById("cv-title"), titleSpan = titleEl.querySelector(".tt"), pin = document.getElementById("cv-pin");
-  var bubQ = pin.querySelector(".q"), bubA = pin.querySelector(".a");
-  var tools = {}; [].forEach.call(root.querySelectorAll(".cv-tool"), function (e) { tools[e.getAttribute("data-tool")] = e; });
-  var layerLis = [].slice.call(document.querySelectorAll("#cv-layers li"));
-  var frs = [].slice.call(world.querySelectorAll(".cv-fr"));
-  var rtl = document.documentElement.dir === "rtl";
-  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var W = 320, BOX_Y = 22, H = 350, TITLE_Y = -150;
-  function cl(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
-  function ez(p) { return p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; }
-  function eo(p) { return 1 - Math.pow(1 - p, 3); }
-  function seg(t, a, b) { return b <= a ? (t >= a ? 1 : 0) : cl((t - a) / (b - a)); }
-  function chars(s) { return Array.from ? Array.from(s) : s.split(""); }
-
-  /* ---- layout ---- */
-  var L = { pos: [], vw: 0, vh: 0, cols: 3, bounds: null };
-  function layout() {
-    L.vw = view.clientWidth; L.vh = view.clientHeight;
-    L.cols = L.vw / L.vh < 1 ? 1 : 3;
-    var gx = 90, gy = 60, cols = L.cols, rows = Math.ceil(frs.length / cols);
-    L.pos = frs.map(function (f, k) { var c = k % cols, r = Math.floor(k / cols); if (rtl) c = cols - 1 - c; return { x: c * (W + gx), y: r * (H + gy) }; });
-    frs.forEach(function (f, k) { f.style.left = L.pos[k].x + "px"; f.style.top = L.pos[k].y + "px"; });
-    L.bounds = { w: cols * W + (cols - 1) * gx, y0: TITLE_Y - 10, y1: rows * H + (rows - 1) * gy };
-    // the title sits above the first frame, aligned to the reading side
-    titleEl.style.top = TITLE_Y + "px";
-    titleEl.style.fontSize = (cols === 1 ? 46 : 60) + "px";
-    if (rtl) { titleEl.style.left = (L.pos[0].x + W) + "px"; titleEl.style.transform = "translateX(-100%)"; }
-    else titleEl.style.left = L.pos[0].x + "px";
-    var keep = titleSpan.textContent; titleSpan.textContent = titleEl.getAttribute("data-full");
-    L.titleW = titleSpan.offsetWidth; titleSpan.textContent = keep;
-    // client comment pin on frame 3; bubbles open outward on the board, inward on a phone
-    var p2 = L.pos[2], outward = cols > 1;
-    var px = rtl ? p2.x + 12 : p2.x + W - 12, py = p2.y + BOX_Y + 14;
-    pin.style.left = px + "px"; pin.style.top = py + "px";
-    var toLeft = rtl ? outward : !outward;
-    [bubQ, bubA].forEach(function (b) { b.style.left = toLeft ? "auto" : "22px"; b.style.right = toLeft ? "22px" : "auto"; });
-    L.pin = { x: px, y: py, side: toLeft ? -1 : 1 };
-    links.setAttribute("width", L.bounds.w); links.setAttribute("height", L.bounds.y1);
-    var d = [];
-    for (var k = 1; k < frs.length; k++) {
-      var a = L.pos[k - 1], b = L.pos[k], p;
-      if (cols === 1) p = "M" + (W / 2) + " " + (a.y + H - 6) + " V" + (b.y - 6) + " m-6 -8 l6 8 l6 -8";
-      else if (a.y === b.y) {
-        var x1 = rtl ? a.x - 12 : a.x + W + 12, x2 = rtl ? b.x + W + 14 : b.x - 14, y = a.y + BOX_Y + 90, s = rtl ? 1 : -1;
-        p = "M" + x1 + " " + y + " C" + ((x1 + x2) / 2) + " " + (y - 18) + " " + ((x1 + x2) / 2) + " " + (y + 18) + " " + x2 + " " + y + " m" + (s * 8) + " -6 l" + (-s * 8) + " 6 l" + (s * 8) + " 6";
-      } else {
-        var sx = a.x + W / 2, sy = a.y + H - 4, ex = b.x + W / 2, ey = b.y - 4;
-        p = "M" + sx + " " + sy + " C" + sx + " " + (sy + 40) + " " + ex + " " + (ey - 40) + " " + ex + " " + ey + " m-6 -8 l6 8 l6 -8";
-      }
-      d.push('<path pathLength="1" d="' + p + '"/>');
-    }
-    links.innerHTML = d.join(""); L.links = [].slice.call(links.querySelectorAll("path"));
-    root.classList.toggle("one-col", cols === 1);
-  }
-  function zFit(w, h) { return Math.min(L.vw / w, L.vh / h, 1.8); }
-  function camFor(k) { var p = L.pos[k]; return { cx: p.x + W / 2, cy: p.y + H / 2 - 4, z: zFit(W + 130, H + 70) }; }
-  function camZoom(k) { var c = camFor(k); c.z *= 1.12; c.cy -= 30; return c; }
-  function camTitle() {
-    var p = L.pos[0], tw = Math.max(W, L.titleW || W);
-    return { cx: rtl ? p.x + W - tw / 2 : p.x + tw / 2, cy: (TITLE_Y + p.y + H * 0.6) / 2, z: zFit(tw + 160, (p.y + H * 0.6 - TITLE_Y) + 120) };
-  }
-  function camClient() { var c = camFor(2); c.cx += L.pin.side * (L.cols > 1 ? 120 : 0); c.z *= L.cols > 1 ? 0.86 : 1; return c; }
-  function camAll() { var h = L.bounds.y1 - L.bounds.y0; return { cx: L.bounds.w / 2, cy: L.bounds.y0 + h / 2, z: Math.min(L.vw / (L.bounds.w + 140), L.vh / (h + 120)) }; }
-
-  /* ---- the script ---- */
-  var EV, CUR, CUR2, CAM, KEYS, CLICKS, TOOLS, FRAME_AT, T, OVER, LOOP_FADE = 0.7, CLIENT;
-  function pt(k, x, y) { var p = L.pos[k]; return { x: p.x + x, y: p.y + BOX_Y + y }; }
-  function elPoint(k, el, f) {
-    try { var len = el.getTotalLength(), q = el.getPointAtLength(len * f); return pt(k, q.x, q.y); }
-    catch (e) { var bb = el.getBBox(); return pt(k, bb.x + bb.width / 2, bb.y + bb.height / 2); }
-  }
-  function build() {
-    EV = []; CUR = []; CUR2 = []; CAM = []; KEYS = []; CLICKS = []; TOOLS = []; FRAME_AT = [];
-    var t = 0.6, last = function () { return { x: L.pos[0].x + W / 2, y: TITLE_Y - 60 }; };
-    function curTo(dur, target) {
-      var from = last, a = t, b = t + dur;
-      CUR.push({ a: a, b: b, fn: function (p) { var s = from(), e = target(); p = ez(p); return { x: s.x + (e.x - s.x) * p, y: s.y + (e.y - s.y) * p }; } });
-      last = target; t = b;
-    }
-    function hold(fn, a, b) { CUR.push({ a: a, b: b, fn: fn }); last = function () { return fn(1); }; }
-    function camTo(a, dur, target) { CAM.push({ a: a, b: a + dur, to: target }); }
-    function key(lbl, a, dur) { KEYS.push({ a: a, b: a + (dur || 0.8), l: lbl }); }
-    function tool(n, a) { TOOLS.push({ a: a, n: n }); }
-    CAM.push({ a: 0, b: 0, to: camTitle });
-    tool("move", 0);
-
-    // 0. the title, typed
-    key("T", t); tool("text", t);
-    curTo(0.7, function () { var w = titleEl.offsetWidth; return { x: rtl ? L.pos[0].x + W : L.pos[0].x, y: TITLE_Y + 40 }; });
-    CLICKS.push(t);
-    var tchars = chars(titleEl.getAttribute("data-full")).length, td = Math.max(1.2, tchars * 0.11);
-    EV.push({ a: t, b: t + td, kind: "type", el: titleSpan, full: titleEl.getAttribute("data-full"), caret: titleEl });
-    hold(function () { var w = titleSpan.offsetWidth; return { x: rtl ? L.pos[0].x + W - w - 6 : L.pos[0].x + w + 6, y: TITLE_Y + 58 }; }, t, t + td);
-    t += td + 0.9;
-
-    frs.forEach(function (f, k) {
-      var svg = f.querySelector(".cv-box"), bd = f.querySelector(".cv-bd");
-      // 1. the frame
-      if (k === 0) {
-        camTo(t, 1.3, function () { return camFor(0); });
-        key("F", t + 0.4); tool("frame", t + 0.4); curTo(0.9, function () { return pt(0, 0, 0); });
-        CLICKS.push(t); var a0 = t; curTo(1.3, function () { return pt(0, W, 180); });
-        EV.push({ a: a0, b: t, kind: "rect", f: f, bd: bd });
-        EV.push({ a: a0, b: t + 0.5, kind: "dim", f: f });
-        FRAME_AT[k] = a0;
-      } else {
-        camTo(t, 1.2, (function (k) { return function () { return camFor(k); }; })(k));
-        key("Ctrl D", t); tool("move", t); FRAME_AT[k] = t;
-        EV.push({ a: t, b: t + 0.9, kind: "dup", f: f, k: k });
-        EV.push({ a: t + 0.3, b: t + 1.1, kind: "link", i: k - 1 });
-        curTo(0.9, (function (k) { return function () { return pt(k, W - 10, 170); }; })(k));
-        t += 0.3;
-      }
-      EV.push({ a: t, b: t + 0.3, kind: "show", el: f.querySelector(".cv-lab") });
-      EV.push({ a: t, b: 1e9, kind: "layer", k: k });
-      // 2. the sketch, stroke by stroke
-      key("P", t + 0.1); tool("pen", t + 0.1); t += 0.35;
-      [].slice.call(f.querySelectorAll(".cv-g > *")).forEach(function (m) {
-        var cls = m.getAttribute("class") || "", i = (cls.match(/d(\d+)/) || [0, 0])[1];
-        var all = [].slice.call(svg.querySelectorAll(".d" + i));
-        if (/\bfill\b|\blogo\b/.test(cls)) {
-          var isLogo = /logo/.test(cls);
-          if (isLogo) key(rtl ? "تعبئة" : "Fill", t + 0.2);
-          tool("fill", t);
-          curTo(0.55, function () { var bb = m.getBBox(); return pt(k, bb.x + bb.width * 0.55, bb.y + bb.height * 0.6); });
-          CLICKS.push(t); EV.push({ a: t, b: t + (isLogo ? 1.1 : 0.6), kind: isLogo ? "logo" : "fill", els: all });
-          t += isLogo ? 1.5 : 0.7; tool("pen", t); return;
-        }
-        var len = 300; try { len = m.getTotalLength(); } catch (e) {}
-        var dur = Math.max(0.35, Math.min(1.05, len / 290)) * (/sk-h/.test(cls) ? 0.7 : 1);
-        curTo(0.22, function () { return elPoint(k, m, 0); });
-        var a = t;
-        CUR.push({ a: a, b: a + dur, fn: function (p) { return elPoint(k, m, ez(p)); } });
-        last = function () { return elPoint(k, m, 1); }; t = a + dur;
-        EV.push({ a: a, b: t, kind: "stroke", els: all });
-      });
-      // 3. the caption, typed
-      var cap = f.querySelector(".cv-cap"), full = cap.getAttribute("data-full");
-      t += 0.2; key("T", t); tool("text", t);
-      curTo(0.55, function () { return pt(k, rtl ? W - 4 : 4, 196); });
-      CLICKS.push(t);
-      var cd = Math.min(4.2, chars(full).length * 0.042);
-      EV.push({ a: t, b: t + cd, kind: "type", el: cap, full: full, caret: cap });
-      hold(function () { return pt(k, rtl ? W + 20 : -20, 206); }, t, t + cd);
-      t += cd + 0.3;
-      // 4. the camera note
-      var cam = f.querySelector(".cv-cam");
-      tool("move", t);
-      curTo(0.5, function () { return { x: L.pos[k].x + cam.offsetLeft + cam.offsetWidth / 2, y: L.pos[k].y + cam.offsetTop + 10 }; });
-      CLICKS.push(t); EV.push({ a: t, b: t + 0.35, kind: "pop", el: cam });
-      t += 0.9 + (k === 5 ? 0.8 : 0);
-
-      // after the third frame: the client drops a comment, Askon answers
-      if (k === 2) {
-        var c0 = t; CLIENT = { a: c0 };
-        camTo(t, 1.0, camClient);
-        var enter = function () { return { x: L.pin.x + L.pin.side * 260, y: L.pin.y - 90 }; };
-        var atPin = function () { return { x: L.pin.x + 4, y: L.pin.y + 4 }; };
-        CUR2.push({ a: t, b: t + 1.2, fn: function (p) { var s = enter(), e = atPin(); p = ez(p); return { x: s.x + (e.x - s.x) * p, y: s.y + (e.y - s.y) * p }; } });
-        t += 1.2; CLICKS.push(t); EV.push({ a: t, b: t + 0.3, kind: "show", el: pin });
-        EV.push({ a: t + 0.2, b: t + 0.4, kind: "show", el: bubQ });
-        var qd = Math.max(1, chars(bubQ.getAttribute("data-full")).length * 0.05);
-        EV.push({ a: t + 0.3, b: t + 0.3 + qd, kind: "type", el: bubQ, full: bubQ.getAttribute("data-full"), caret: bubQ });
-        var aside = function () { return { x: L.pin.x + L.pin.side * 150, y: L.pin.y - 40 }; };
-        CUR2.push({ a: t + 0.4 + qd, b: t + 1.2 + qd, fn: function (p) { var s = atPin(), e = aside(); p = ez(p); return { x: s.x + (e.x - s.x) * p, y: s.y + (e.y - s.y) * p }; } });
-        t += 0.6 + qd;
-        key("C", t); tool("comment", t);
-        curTo(0.8, function () { return { x: L.pin.x + L.pin.side * 30, y: L.pin.y + 52 }; });
-        CLICKS.push(t);
-        EV.push({ a: t, b: t + 0.2, kind: "show", el: bubA });
-        var ad = Math.min(3.2, chars(bubA.getAttribute("data-full")).length * 0.045);
-        EV.push({ a: t + 0.1, b: t + 0.1 + ad, kind: "type", el: bubA, full: bubA.getAttribute("data-full"), caret: bubA });
-        hold(function () { return { x: L.pin.x + L.pin.side * 30 + (rtl ? -14 : 14), y: L.pin.y + 72 }; }, t, t + ad + 0.1);
-        t += ad + 1.2;
-        var leave = t;
-        CUR2.push({ a: leave, b: leave + 1.0, fn: function (p) { var s = aside(), e = enter(); p = ez(p); return { x: s.x + (e.x - s.x) * p, y: s.y + (e.y - s.y) * p }; } });
-        CLIENT.b = leave + 1.0; tool("move", t);
-      }
-    });
-    // finale: zoom to fit, hold, start again
-    key("Shift 1", t, 1.1); camTo(t, 1.6, camAll); OVER = t + 1.6;
-    curTo(1.6, function () { return { x: L.bounds.w + 60, y: L.bounds.y1 + 40 }; });
-    t += 4.4; T = t + LOOP_FADE;
-  }
-
-  /* ---- render ---- */
-  var lastKey = null, focus = null;   // focus: {k, from, to, a, dur, back}
-  function lerpCam(a, b, p) { return { cx: a.cx + (b.cx - a.cx) * p, cy: a.cy + (b.cy - a.cy) * p, z: a.z + (b.z - a.z) * p }; }
-  function camAt(t) {
-    var prev = CAM[0].to(), cur = prev;
-    for (var i = 1; i < CAM.length; i++) {
-      var c = CAM[i]; if (t < c.a) break;
-      var to = c.to(); cur = lerpCam(prev, to, ez(seg(t, c.a, c.b))); prev = to;
-      if (t < c.b) return cur; cur = to;
-    }
-    return cur;
-  }
-  function pathAt(list, t, dflt) { var pos = dflt; for (var i = 0; i < list.length; i++) { var c = list[i]; if (t < c.a) break; pos = c.fn(seg(t, c.a, c.b)); } return pos; }
-  function setType(e, p) {
-    var arr = chars(e.full), n = Math.round(arr.length * p), txt = arr.slice(0, n).join(""), typing = p > 0 && p < 1;
-    var key = txt + "|" + typing;
-    if (e._k !== key) { e._k = key; e.el.textContent = txt; e.caret.classList.toggle("typing", typing); }
-  }
-  function render(t) {
-    var cam = camAt(t);
-    if (focus) { var fp = ez(cl((performance.now() - focus.a) / focus.dur)); cam = lerpCam(focus.from, focus.back ? cam : focus.to(), fp); focus.p = fp; }
-    var ox = L.vw / 2 - cam.cx * cam.z, oy = L.vh / 2 - cam.cy * cam.z;
-    world.style.transform = "translate(" + ox.toFixed(2) + "px," + oy.toFixed(2) + "px) scale(" + cam.z.toFixed(4) + ")";
-    var fade = 1 - seg(t, T - LOOP_FADE, T); world.style.opacity = fade;
-    var c = pathAt(CUR, t, { x: L.pos[0].x + W / 2, y: TITLE_Y - 60 });
-    cur1.style.transform = "translate(" + (ox + c.x * cam.z).toFixed(1) + "px," + (oy + c.y * cam.z).toFixed(1) + "px)";
-    cur1.style.opacity = focus ? 0 : fade;
-    var inClient = CLIENT && t >= CLIENT.a && t < CLIENT.b;
-    var c2 = pathAt(CUR2, t, { x: 0, y: 0 });
-    cur2.style.transform = "translate(" + (ox + c2.x * cam.z).toFixed(1) + "px," + (oy + c2.y * cam.z).toFixed(1) + "px)";
-    cur2.style.opacity = inClient && !focus ? 1 : 0;
-    root.classList.toggle("client-in", !!inClient);
-    var active = -1;
-    for (var i = 0; i < EV.length; i++) {
-      var e = EV[i], p = seg(t, e.a, e.b);
-      switch (e.kind) {
-        case "rect":
-          e.bd.setAttribute("width", Math.max(0.01, W * eo(p))); e.bd.setAttribute("height", Math.max(0.01, 180 * eo(p)));
-          e.f.style.opacity = t < e.a ? 0 : 1; e.f.querySelector(".cv-thirds").style.opacity = p >= 1 ? 1 : 0; break;
-        case "dim": e.f.querySelector(".cv-dim").style.opacity = t >= e.a && t < e.b + 0.5 ? 1 : 0; break;
-        case "dup":
-          var from = L.pos[e.k - 1], to = L.pos[e.k], q = eo(p);
-          e.f.style.transform = p >= 1 ? "" : "translate(" + ((from.x - to.x) * (1 - q)) + "px," + ((from.y - to.y) * (1 - q)) + "px)";
-          e.f.style.opacity = t < e.a ? 0 : 0.5 + 0.5 * q;
-          e.f.querySelector(".cv-bd").setAttribute("width", W); e.f.querySelector(".cv-bd").setAttribute("height", 180);
-          e.f.querySelector(".cv-thirds").style.opacity = 1;
-          e.f.classList.toggle("sel", t >= e.a && t < e.b + 0.3); break;
-        case "link": var ln = L.links[e.i]; if (ln) ln.style.strokeDashoffset = 1 - ez(p); break;
-        case "show": e.el.style.opacity = p; break;
-        case "pop": e.el.style.opacity = p; e.el.style.transform = "scale(" + (0.7 + 0.3 * eo(p)) + ")"; break;
-        case "layer": if (t >= e.a) active = e.k; break;
-        case "stroke": for (var j = 0; j < e.els.length; j++) e.els[j].style.strokeDashoffset = 1 - p; break;
-        case "fill": for (var j2 = 0; j2 < e.els.length; j2++) { e.els[j2].style.opacity = p > 0 ? 1 : 0; e.els[j2].style.transform = "scale(" + (0.3 + 0.7 * eo(p)) + ")"; } break;
-        case "logo": for (var j3 = 0; j3 < e.els.length; j3++) e.els[j3].style.opacity = p; break;
-        case "type": setType(e, p); break;
-      }
-    }
-    for (var fk = 0; fk < frs.length; fk++) frs[fk].style.visibility = t < FRAME_AT[fk] ? "hidden" : "";   // frames not drawn yet are not there
-    layerLis.forEach(function (li, k) { li.classList.toggle("show", k <= active); li.classList.toggle("on", k === active && t < OVER); });
-    root.classList.toggle("over", t >= OVER);
-    var kl = ""; for (var k1 = 0; k1 < KEYS.length; k1++) if (t >= KEYS[k1].a && t < KEYS[k1].b) kl = KEYS[k1].l;
-    if (kl !== lastKey) { lastKey = kl; if (kl) keyEl.textContent = kl; keyEl.classList.toggle("on", !!kl); }
-    var tl = "move"; for (var k2 = 0; k2 < TOOLS.length; k2++) if (t >= TOOLS[k2].a) tl = TOOLS[k2].n;
-    for (var n in tools) tools[n].classList.toggle("on", n === tl);
-    var rp = 0; for (var k3 = 0; k3 < CLICKS.length; k3++) if (t >= CLICKS[k3] && t < CLICKS[k3] + 0.45) rp = (t - CLICKS[k3]) / 0.45;
-    if (rp > 0 && !focus) { ripple.style.opacity = 1 - rp; ripple.style.transform = "translate(" + (ox + c.x * cam.z) + "px," + (oy + c.y * cam.z) + "px) scale(" + (0.4 + rp) + ")"; }
-    else ripple.style.opacity = 0;
-    var s = Math.floor(t); rtc.textContent = pad(Math.floor(s / 60)) + ":" + pad(s % 60);
-  }
-  function pad(n) { return n < 10 ? "0" + n : "" + n; }
-
-  /* ---- clock: plays when on screen, pauses on hover or when zoomed into a frame ---- */
-  var t = 0, playing = false, lastNow = 0, visible = false, hover = false, raf = 0;
-  function want() { return visible && !hover && !focus && !reduce; }
-  function tick(now) {
-    raf = 0;
-    var dt = Math.min(0.1, (now - lastNow) / 1000); lastNow = now;
-    if (want()) { t += dt; if (t >= T) t = 0; }
-    render(t);
-    if (want() || (focus && focus.p < 1)) raf = requestAnimationFrame(tick);
-    else if (focus && focus.back && focus.p >= 1) { focus = null; root.classList.remove("focus"); kick(); }
-  }
-  function kick() { if (!raf) { lastNow = performance.now(); raf = requestAnimationFrame(tick); } root.classList.toggle("paused", hover && !focus && visible && !reduce); }
-
-  function init() { layout(); build(); if (t >= T) t = 0; }
-  root._seek = function (x) { t = x; render(t); return { T: T, OVER: OVER, CLIENT: CLIENT, FRAME_AT: FRAME_AT }; };   // used by tests
-  init();
-  // pause only when the visitor really moves the mouse over the card (scrolling under a still mouse does not count)
-  var lx = -1, ly = -1;
-  view.addEventListener("mousemove", function (e) {
-    var moved = lx >= 0 && (Math.abs(e.clientX - lx) + Math.abs(e.clientY - ly) > 3); lx = e.clientX; ly = e.clientY;
-    if (moved && !hover) { hover = true; kick(); }
-  });
-  view.addEventListener("mouseleave", function () { lx = ly = -1; if (hover) { hover = false; kick(); } });
-  frs.forEach(function (f, k) {
-    f.querySelector(".cv-box").addEventListener("click", function (ev) {
-      ev.stopPropagation();
-      if (t < FRAME_AT[k] && !(t >= OVER)) return;           // only frames already on the board
-      var from = camAt(t); if (focus && !focus.back) from = lerpCam(focus.from, focus.to(), focus.p || 1);
-      frs.forEach(function (x) { x.classList.toggle("cv-zoomed", x === f); });
-      focus = { k: k, from: from, to: function () { return camZoom(k); }, a: performance.now(), dur: 700, back: false, p: 0 };
-      root.classList.add("focus"); kick();
-    });
-  });
-  function unfocus() {
-    if (!focus || focus.back) return;
-    frs.forEach(function (x) { x.classList.remove("cv-zoomed"); });
-    focus = { from: lerpCam(focus.from, focus.to(), focus.p), a: performance.now(), dur: 600, back: true, p: 0 };
-    kick();
-  }
-  resumeBtn.addEventListener("click", function (e) { e.stopPropagation(); unfocus(); });
-  view.addEventListener("click", unfocus);
-  var rz = 0;
-  addEventListener("resize", function () { clearTimeout(rz); rz = setTimeout(function () {
-    var cols = L.cols; L.vw = view.clientWidth; L.vh = view.clientHeight;
-    if ((L.vw / L.vh < 1 ? 1 : 3) !== cols) init(); else layout();
-    render(t);
-  }, 150); });
-  if (reduce) { t = OVER + 0.5; render(t); return; }
-  render(0);
-  if ("IntersectionObserver" in window) {
-    new IntersectionObserver(function (es) { visible = es[0].isIntersecting; kick(); }, { threshold: 0.35 }).observe(view);
-  } else { visible = true; kick(); }
 })();
