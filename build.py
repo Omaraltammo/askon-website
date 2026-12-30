@@ -734,47 +734,78 @@ def proj_count(n, l):
     p = PJ[l]; return p["one_proj"] if n == 1 else p["count_proj"].format(n=n)
 def place_line(c, l): return f'{c[l]["place"]}، {c[l]["region"]}' if l == "ar" else f'{c[l]["place"]}, {c[l]["region"]}'
 
-# Where each coverage sits on the projects page, in % of the field (left, top). A loose geography, not a map: nudged so names never touch.
-SPOTS = {"kanaf-idlib": (27, 13), "kanaf-busra": (36, 95), "kanaf-latakia": (15, 28), "kanaf-sweida": (54, 83), "kanaf-musayfira": (17, 83),
-         "kanaf-andan": (47, 3), "kanaf-deir-asafir": (33, 63), "kiswa-deir-ez-zor": (88, 28), "kiswa-aleppo": (50, 4), "kiswa-daraa": (24, 88),
-         "kiswa-idlib": (33, 15), "kiswa-latakia": (14, 30), "kiswa-rif-dimashq": (47, 61)}
-PM = {"ar": dict(open="افتح المشروع", next="المكان التالي", places="أماكن التصوير", tabs="المشاريع", go="افتح المشروع"),
-      "en": dict(open="Open the project", next="Next place", places="Places we filmed", tabs="Projects", go="Open the project")}
+# ---------------------------------------------------------------- the projects map (projects.js draws it from map-data.js)
+# Where each coverage was filmed is in tools/map/places.json: [longitude, latitude, governorate]. After changing it run tools/map/gen.js.
+# Governorates in the order the bar shows them, north to south; those without work stay quiet on the map and are named under the list.
+GOVS = [("al", "حلب", "Aleppo"), ("id", "إدلب", "Idlib"), ("lt", "اللاذقية", "Latakia"), ("dz", "دير الزور", "Deir ez-Zor"), ("rd", "ريف دمشق", "Rural Damascus"),
+        ("qn", "القنيطرة", "Quneitra"), ("dr", "درعا", "Daraa"), ("sw", "السويداء", "Sweida"),
+        ("hs", "الحسكة", "Al-Hasakah"), ("rq", "الرقة", "Raqqa"), ("ha", "حماة", "Hama"), ("hm", "حمص", "Homs"), ("tr", "طرطوس", "Tartus"), ("dm", "دمشق", "Damascus")]
+PLACES = json.load(open(os.path.join(HERE, "tools/map/places.json"), encoding="utf-8"))
+MAP_IMG = {("kiswa-daraa", "qn"): "kiswa-daraa-qn"}      # a coverage in two governorates can show another frame in the second one
+MONTHS = {"ar": ["كانون الثاني", "شباط", "آذار", "نيسان", "أيار", "حزيران", "تموز", "آب", "أيلول", "تشرين الأول", "تشرين الثاني", "كانون الأول"],
+          "en": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]}
+PM = {"ar": dict(open="افتح المشروع", bar="خريطة المشاريع", earth="الأرض", syria="سوريا", where="موقعك على الخريطة", projects="المشاريع", govs="المحافظات",
+                 credit='حدود المحافظات: <span class="ltr">OCHA</span> عبر <a href="https://www.geoboundaries.org" rel="noopener" target="_blank" class="ltr">geoBoundaries</a>، مبسّطة، برخصة <a href="https://creativecommons.org/licenses/by/3.0/igo/" rel="noopener" target="_blank" class="ltr">CC BY 3.0 IGO</a>.'),
+      "en": dict(open="Open the project", bar="Projects map", earth="Earth", syria="Syria", where="Where you are on the map", projects="Projects", govs="Governorates",
+                 credit='Governorate boundaries: OCHA via <a href="https://www.geoboundaries.org" rel="noopener" target="_blank">geoBoundaries</a>, simplified, <a href="https://creativecommons.org/licenses/by/3.0/igo/" rel="noopener" target="_blank">CC BY 3.0 IGO</a>.')}
+UNITS = {"cov": ("تغطية واحدة", "تغطيتان", "تغطيات", "تغطية", "coverage", "coverages"), "proj": ("مشروع واحد", "مشروعان", "مشاريع", "مشروعاً", "project", "projects"),
+         "gov": ("محافظة واحدة", "محافظتان", "محافظات", "محافظة", "governorate", "governorates")}
+def units(n, u, l):
+    a = UNITS[u]
+    if l == "en": return f"{n} {a[4] if n == 1 else a[5]}"
+    return a[0] if n == 1 else a[1] if n == 2 else f"{n} {a[2] if n % 100 in range(3, 11) else a[3]}"
+def day(iso, l): y, m, d = iso.split("-"); return f"{int(d)} {MONTHS[l][int(m) - 1]} {y}"
 
 def projects_index(l):
-    c = C[l]; p = PJ[l]; pm = PM[l]; ar = l == "ar"; pre = "/ar" if ar else ""
-    tabs = ph = tx = fields = ""; k = 0
-    for g, pr in enumerate(PROJECTS):
-        n = len(pr["coverages"]); url = f'{pre}/projects/{pr["slug"]}.html'
-        tabs += f'<button type="button" data-k="{k}" aria-pressed="{"true" if g == 0 else "false"}">{pr[l]["title"]}</button>'
-        pts = ""
+    c = C[l]; p = PJ[l]; pm = PM[l]; ar = l == "ar"; pre = "/ar" if ar else ""; nm = 1 if ar else 2; sep = "، " if ar else ", "
+    by = {g[0]: [] for g in GOVS}
+    for pr in PROJECTS:
         for cv in pr["coverages"]:
-            x, y = SPOTS[cv["slug"]]; on = " on" if k == 0 else ""
-            ph += f'<img class="{on.strip()}" {"src" if k == 0 else "data-src"}="/assets/home/{cv["slug"]}.webp" alt="" width="1280" height="720">'
-            note = re.split(r"(?<=[.؟?])\s", cv[l]["note"])[0]
-            tx += (f'<article class="pm-a{on}" data-g="{g}"><h2>{cv[l]["place"]}</h2><p class="pm-r">{cv[l]["region"]}</p><p class="pm-n">{note}</p>'
-                   f'<p class="pm-c">{pr[l]["title"]} <span aria-hidden="true">·</span> {cov_count(n, l)} <span aria-hidden="true">·</span> {CLIENTS[pr["client"]][l]}</p>'
-                   f'<a class="btn" href="{url}">{pm["open"]}<span class="sr-only">: {pr[l]["title"]}</span></a><button type="button" class="btn ghost pm-next">{pm["next"]}</button></article>')
-            pts += f'<button type="button" data-k="{k}" data-x="{x}" data-y="{y}" aria-pressed="{"true" if k == 0 else "false"}"><i></i><span>{cv[l]["place"]}</span></button>'
-            k += 1
-        fields += f'<div class="pm-f{" on" if g == 0 else ""}" data-g="{g}" role="group" aria-label="{pm["places"]}: {pr[l]["title"]}">{pts}</div>'
+            for pt, (_, _, g) in enumerate(PLACES[cv["slug"]]): by[g].append((cv["date"], pr, cv, pt))
+    work = [g for g in GOVS if by[g[0]]]; quiet = [g for g in GOVS if not by[g[0]]]
+    rows = ticks = secs = ""; data = []
+    for i, g in enumerate(work):
+        cvs = sorted(by[g[0]], key=lambda x: x[0]); name = g[nm]; np = len({x[1]["slug"] for x in cvs}); places = []; items = ""; ds = []
+        for k, (_, pr, cv, pt) in enumerate(cvs):
+            img = MAP_IMG.get((cv["slug"], g[0]), cv["slug"]); place = cv[l]["place"]; title = pr[l]["title"]; note = re.split(r"(?<=[.؟?])\s", cv[l]["note"])[0]
+            if place not in places: places.append(place)
+            ds.append(dict(s=cv["slug"], i=img, p=pt, n=place, v=cv.get("loop", "")))
+            items += (f'<li{ON if k == 0 else ""}><button type="button" data-c="{k}" aria-pressed="{"true" if k == 0 else "false"}"><img src="/assets/map/{img}-s.webp" alt="" width="640" height="360" loading="lazy">'
+                      f'<span class="t"><b>{place}</b><span>{title}</span><span>{CLIENTS[pr["client"]][l]}</span><time datetime="{cv["date"]}">{day(cv["date"], l)}</time></span></button>'
+                      f'<p class="note">{note}</p><div class="go"><p>{pr[l].get("support", "")}</p><a class="btn" href="{pre}/projects/{pr["slug"]}.html#{cv["slug"]}">{pm["open"]}<span class="sr-only">: {title}{sep}{place}</span></a></div></li>')
+        data.append(dict(g=g[0], c=ds))
+        rows += (f'<li><button type="button" data-g="{i}"><span class="t"><b>{name}</b><span>{sep.join(places)}</span></span><img src="/assets/map/{ds[0]["i"]}-s.webp" alt="" width="640" height="360"></button></li>')
+        ticks += f'<button type="button" data-g="{i}"><i></i><span>{name}</span></button>'
+        secs += f'<section class="pb-g" data-g="{i}"><h2>{name}</h2><p class="n">{units(len(cvs), "cov", l)}{sep}{units(np, "proj", l)}</p><ul{" class=few" if len(cvs) < 3 else ""}>{items}</ul></section>'
+    total = sum(len(pr["coverages"]) for pr in PROJECTS)
+    projs = "".join(f'<li><a href="{pre}/projects/{pr["slug"]}.html"><img src="/assets/map/{pr["coverages"][-1]["slug"]}-s.webp" alt="" width="640" height="360" loading="lazy"><span class="t"><b>{pr[l]["title"]}</b>'
+                    f'<span>{CLIENTS[pr["client"]][l]}</span><span>{pr[l].get("support", "")}</span><span>{units(len(pr["coverages"]), "cov", l)}</span></span></a></li>' for pr in PROJECTS)
+    labels = "".join(f'<span data-g="{g[0]}"{"" if by[g[0]] else " class=q"}>{g[nm]}</span>' for g in GOVS)
     h = head(l, p["t"], p["d"], "/projects.html", "/ar/projects.html").replace("</head>", f'<link rel="stylesheet" href="{ver("projects.css")}">\n</head>', 1)
     return h + f'''<body class="page-map">
 <a class="skip" href="#main">{c["skip"]}</a>
 {header(l, "/projects.html", "/ar/projects.html")}
-<main id="main" class="pm on-ink">
- <div class="pn"><div class="stg" id="pm">
-  <div class="pm-ph" id="pm-ph" aria-hidden="true">{ph}<div class="pm-iris" id="pm-iris"><img alt=""></div></div>
-  <div class="wrap">
-   <h1 class="sr-only">{p["h"]}</h1>
-   <div class="pm-tabs" role="group" aria-label="{pm["tabs"]}">{tabs}</div>
-   <div class="pm-t" id="pm-t">{tx}</div>
+<main id="main" class="mp on-ink">
+ <div class="pn"><div class="stg" id="mp" data-lv="1">
+  <h1 class="sr-only">{p["h"]}</h1>
+  <canvas id="mp-c" aria-hidden="true"></canvas>
+  <div class="mp-l" id="mp-l" aria-hidden="true">{labels}<span class="mp-e" id="mp-e">{pm["syria"]}</span></div>
+  <div class="pb" id="pb" role="region" aria-label="{pm["bar"]}">
+   <nav class="pb-n" aria-label="{pm["where"]}"><button type="button" data-s="0">{pm["earth"]}</button><button type="button" data-s="1">{pm["syria"]}</button><b id="pb-at" aria-live="polite"></b></nav>
+   <div class="pb-s" id="pb-s" role="group" aria-label="{pm["govs"]}">{ticks}</div>
+   <div class="pb-0"><button type="button" class="ctry" data-s="1"><img src="/assets/map/{data[1]["c"][0]["i"]}-s.webp" alt="" width="640" height="360"><span class="t"><b>{pm["syria"]}</b><span>{units(len(work), "gov", l)}{sep}{units(len(PROJECTS), "proj", l)}{sep}{units(total, "cov", l)}</span></span></button><h2>{pm["projects"]}</h2><ul>{projs}</ul></div>
+   <ol class="pb-1">{rows}</ol>
+   <p class="pb-q">{sep.join(g[nm] for g in quiet)}</p>
+   <div class="pb-2">{secs}</div>
   </div>
-  <div class="pm-map" id="pm-map">{fields}<button type="button" class="pm-dot" id="pm-dot" aria-label="{pm["go"]}"></button></div>
+  <button type="button" class="pm-dot" id="mp-dot" tabindex="-1" aria-hidden="true"></button>
  </div></div>
+ <p class="mp-cr wrap">{pm["credit"]}</p>
+ <script type="application/json" id="mp-data">{json.dumps(data, ensure_ascii=False)}</script>
 </main>
 {footer(l)}
 <script src="{ver("main.js")}" defer></script>
+<script src="{ver("map-data.js")}" defer></script>
 <script src="{ver("projects.js")}" defer></script>
 </body>
 </html>

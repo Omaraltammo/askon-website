@@ -2,5 +2,6 @@
 exclude:
   - README.md
   - build.py
+  - tools
   - vendor/LICENSE-emailjs.txt
   - assets/work/kanaf/contact-sheet.jpg

@@ -548,9 +548,10 @@ var ASKON = (function () {
   A.pin = function (sec, room, fn, tell) {
     var box = sec.querySelector(".pn"), stage = box.firstElementChild, o = { box: box, on: false, p: -1, px: 1, fn: fn };
     o.size = function () {
-      box.classList.remove("pinned"); box.style.height = "";
+      var y = scrollY; box.classList.remove("pinned"); box.style.height = "";
       var was = o.on, w = stage.querySelector(".wrap"); if (w) w.style.transform = w.style.marginBlock = ""; o.on = A.dotted && (stage.offsetHeight <= A.stage() + 2 || (!!w && A.shrink(w, A.stage()) && stage.offsetHeight <= A.stage() + 2)); if (w && !o.on) w.style.transform = w.style.marginBlock = "";
       if (o.on) { o.px = Math.round(innerHeight * room); box.classList.add("pinned"); box.style.height = A.stage() + o.px + "px"; }
+      if (o.on && Math.abs(scrollY - y) > 1) scrollTo({ top: y, behavior: "instant" });      // measuring makes the page short for a moment: the visitor stays where he was
       if (was !== o.on || !o.told) { o.told = 1; if (tell) tell(o.on); } o.p = -1;
     };
     o.start = function () { return A.top(box) - A.hd(); };
@@ -565,7 +566,7 @@ var ASKON = (function () {
      o: on(), i() index now, n() how many, go(i), y(i) scroll place of a step, busy(), need(i, dir) pixels to push, rest(i) ms */
   A.gentle = function (want) { return want; };
   A.pace = function (o) {
-    var acc = 0, dir = 0, last = 0, size = 0, low = 1e9, spent = false, free = 0, same = 0, touch = null, fromTouch = 0, out = false;
+    var acc = 0, dir = 0, last = -1e4, size = 0, low = 1e9, spent = false, free = 0, same = 0, touch = null, fromTouch = -1e4, out = false;
     function inside(d) { var i = o.i(), n = o.n() - 1; return o.on() && scrollY <= o.y(n) + 2 && scrollY >= o.y(0) - 2 && !(d > 0 && i >= n) && !(d < 0 && i <= 0); }
     function hold() { free = performance.now() + o.rest(o.i()); }
     function step(d) { acc = 0; spent = true; low = 1e9; same = 0; o.go(o.i() + d); hold(); }

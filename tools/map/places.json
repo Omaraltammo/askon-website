@@ -1,0 +1,15 @@
+{
+ "kanaf-idlib": [[36.2, 35.9, "id"]],
+ "kanaf-busra": [[36.4817, 32.5175, "dr"]],
+ "kanaf-latakia": [[36.13, 35.72, "lt"]],
+ "kanaf-sweida": [[36.6, 32.78, "sw"]],
+ "kanaf-musayfira": [[36.339, 32.632, "dr"]],
+ "kanaf-andan": [[37.045, 36.293, "al"]],
+ "kanaf-deir-asafir": [[36.42, 33.455, "rd"]],
+ "kiswa-deir-ez-zor": [[40.14, 35.336, "dz"]],
+ "kiswa-aleppo": [[37.16, 36.2, "al"]],
+ "kiswa-daraa": [[36.42, 32.55, "dr"], [35.86, 33.1, "qn"]],
+ "kiswa-idlib": [[36.63, 35.93, "id"]],
+ "kiswa-latakia": [[36.02, 35.6, "lt"]],
+ "kiswa-rif-dimashq": [[36.95, 33.72, "rd"]]
+}

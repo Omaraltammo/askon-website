@@ -154,4 +154,6 @@
   });
 
   mark(0); size(); main.classList.add("ready"); if (n > 1) { load(full(1)); load(thumb(1)); }
+  /* coming from a place on the projects map (…#kanaf-andan): the project opens on that place */
+  var from = P.map(function (p) { return p.slug; }).indexOf(location.hash.slice(1)); if (from > 0 && scrollY < 40) go(from);
 })();
