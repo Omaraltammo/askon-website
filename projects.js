@@ -8,7 +8,9 @@
     D = JSON.parse($("mp-data").textContent), N = D.length + 2, rows = A.all(".pb-1 li"), ticks = A.all(".pb-s button"), secs = A.all(".pb-g"), crumbs = A.all(".pb-n button"), eLab = $("mp-e");
   var INK = "#211029", FU = "#AD2074", PA = "#F7F4F5", EMPTY = "#3a2446", G = {}, ids = Object.keys(M.g), idx = {};
   D.forEach(function (d, i) { idx[d.g] = i; d.c.forEach(function (c) { c.xy = M.p[c.s][c.p].slice(1); }); });
-  ids.forEach(function (k) { var b = M.g[k].b; G[k] = { p: new Path2D(M.g[k].d), b: b, m: [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2], lift: 0, dim: 0, w: k in idx }; });
+  ids.forEach(function (k) { var b = M.g[k].b; G[k] = { p: new Path2D(M.g[k].d), b: b, m: [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2], n: M.g[k].n, tw: [], lift: 0, dim: 0, w: k in idx }; });
+
+  var DL = new Path2D(M.d), RV = new Path2D(M.r), LK = new Path2D(M.l), NB = new Path2D(M.nb); M.t.forEach(function (t) { if (G[t[0]]) G[t[0]].tw.push({ xy: [t[1], t[2]], n: A.rtl ? t[3] : t[4] }); });
 
   /* pictures: the small ones for the whole map, the full one when we are inside */
   var pics = {}; function pic(n, big) { var s = "/assets/map/" + n + (big ? "" : "-s") + ".webp", p = pics[s]; if (!p) { p = pics[s] = new Image(); p.onload = function () { p.ok = 1; wake(); }; p.src = s; } return p; }
@@ -22,16 +24,16 @@
 
   /* state */
   var cur = 1, c = 0, hot = -1, last = 0, W = 0, H = 0, dpr = 1, area, small = false, tickAt = [], home = { x: 0, y: 0 }, cam = { k: 1, x: 500, y: 440 }, fly = null, inn = 0, thr = 0, spin = 0, sway = 0, held = null, raf = 0, then = 0, seen = true;
-  var media = null, was = null, mix = 1, vid = null, vt = 0, pins = [], ball = null;
+  var media = null, was = null, mix = 1, vid = null, vt = 0, pins = [], towns = [], ball = null;
   function lv() { return cur < 2 ? cur : 2; }
   function gov() { return cur - 2; }
 
   /* camera */
   function fit(b, a, m) { var k = Math.min(a.w * m / (b[2] - b[0]), a.h * m / (b[3] - b[1])); return { k: k, x: (b[0] + b[2]) / 2, y: (b[1] + b[3]) / 2 }; }
   function aim(i) {
-    if (i === 0) return { k: Math.min(area.w, area.h) * (small ? 0.47 : 0.465) * Math.cos(21 * R0) / M.km, x: FAR[0], y: FAR[1] };
-    if (i === 1) return fit(small ? [-150, 20, 962, 860] : [-52, 20, 966, 862], area, small ? 0.97 : 0.96);
-    var t = fit(G[D[i - 2].g].b, area, small ? 0.84 : 0.8); t.k = Math.min(t.k, small ? 3.4 : 6.5); return t;
+    if (i === 0) return { k: Math.min(area.w, area.h) * (small ? 0.45 : 0.4) * Math.cos(21 * R0) / M.km, x: FAR[0], y: FAR[1] };
+    if (i === 1) return fit([30, 14, 970, 866], area, small ? 0.95 : 0.84);
+    var t = fit(G[D[i - 2].g].b, area, small ? 0.8 : 0.68); t.k = Math.min(t.k, small ? 3 : 5.2); return t;
   }
   function goCam(i) {
     var a = { k: cam.k, x: cam.x, y: cam.y }, b = aim(i); if (A.reduce) { cam = b; fly = null; return; }
@@ -75,17 +77,26 @@
     if (g.w) {
       g2.save(); g2.clip(g.p); var base = pic(D[idx[k]].c[0].i), mine = idx[k] === last && (lv() === 2 || inn > 0.02);
       if (usable(base)) cover(base, g.b); if (mine) { if (usable(was) && mix < 1) cover(was, g.b); if (usable(media)) { g2.globalAlpha *= mix; cover(media, g.b); g2.globalAlpha = n; } }
-      g2.restore(); var sh = 0.26 * (1 - up) + 0.1 * inn * up + g.dim * 0.62; g2.globalAlpha = n * Math.min(0.9, sh); g2.fillStyle = INK; g2.fill(g.p); g2.globalAlpha = n;
+      g2.restore(); var sh = 0.36 * (1 - up) + 0.12 * up * (1 - inn) + 0.1 * inn * up + g.dim * 0.62; g2.globalAlpha = n * Math.min(0.9, sh); g2.fillStyle = INK; g2.fill(g.p); g2.globalAlpha = n;
     } else if (g.dim > 0.01) { g2.globalAlpha = n * g.dim * 0.6; g2.fillStyle = INK; g2.fill(g.p); g2.globalAlpha = n; }
     g2.lineJoin = "round"; g2.strokeStyle = g.w ? PA : "#8d7a98"; g2.globalAlpha = n * (g.w ? 1 - up : 1) * (1 - g.dim * 0.65); g2.lineWidth = (g.w ? 1.6 : 1) * e; g2.stroke(g.p);
     if (up > 0.01) { g2.globalAlpha = n * up; g2.strokeStyle = FU; g2.lineWidth = (3 + 2 * inn) * e; g2.stroke(g.p); }
     g2.restore();
   }
-  function land(alpha) {
-    var o = px(0, 0); g2.save(); g2.globalAlpha = alpha; g2.translate(o[0], o[1]); g2.scale(cam.k, cam.k);
-    g2.save(); g2.translate(0, 13 / cam.k); g2.fillStyle = "#130918"; ids.forEach(function (k) { g2.fill(G[k].p); }); g2.restore();
-    var top = ids.slice().sort(function (a, b) { return G[a].lift - G[b].lift; }); top.forEach(function (k) { one(k, alpha); }); g2.restore();
+  function detail(n, inside) {      // districts, lakes and rivers
+    var e = 1 / cam.k; g2.lineJoin = g2.lineCap = "round"; g2.globalAlpha = n * (inside ? 0.5 : 0.3); g2.strokeStyle = PA; g2.lineWidth = (inside ? 1.2 : 0.8) * e; g2.stroke(DL);
+    g2.globalAlpha = n * (inside ? 0.9 : 0.75); g2.strokeStyle = g2.fillStyle = "#8f88d8"; g2.lineWidth = (inside ? 3 : 1.7) * e; g2.stroke(RV); g2.fill(LK); g2.globalAlpha = n;
   }
+  function land(alpha) {
+    var o = px(0, 0); g2.save(); g2.globalAlpha = alpha; g2.fillStyle = "#1a0d22"; g2.fillRect(0, 0, W, H); g2.translate(o[0], o[1]); g2.scale(cam.k, cam.k);
+    g2.fillStyle = "#2b1a36"; g2.fill(NB); g2.strokeStyle = "#544062"; g2.lineWidth = 1 / cam.k; g2.lineJoin = "round"; g2.stroke(NB);
+    g2.save(); g2.globalAlpha = alpha * 0.75; g2.strokeStyle = g2.fillStyle = "#5b5599"; g2.lineWidth = 1.5 / cam.k; g2.stroke(RV); g2.fill(LK); g2.restore();
+    g2.save(); g2.translate(0, 11 / cam.k); g2.fillStyle = "#110817"; ids.forEach(function (k) { g2.fill(G[k].p); }); g2.restore();
+    var top = ids.slice().sort(function (a, b) { return G[a].lift - G[b].lift; }), low = top.filter(function (k) { return G[k].lift < 0.01; }), up = top.filter(function (k) { return G[k].lift >= 0.01; }), dim = low.length ? G[low[0]].dim : 0;
+    low.forEach(function (k) { one(k, alpha); }); g2.save(); g2.clip(every); detail(alpha * (1 - dim * 0.55), false); g2.restore();
+    up.forEach(function (k) { one(k, alpha); if (inn > 0.5) { g2.save(); g2.clip(G[k].p); detail(alpha * (inn - 0.5) * 2 * G[k].lift, true); g2.restore(); } }); g2.restore();
+  }
+  var every = new Path2D(); ids.forEach(function (k) { every.addPath(G[k].p); });
 
   /* the thread between the bar and the place */
   function thread(a, b, t) {
@@ -95,13 +106,19 @@
     if (t > 0.97) { g2.beginPath(); g2.arc(b[0], b[1], 8, 0, 7); g2.fillStyle = FU; g2.fill(); g2.strokeStyle = PA; g2.lineWidth = 3; g2.stroke(); }
   }
 
-  /* names on the map. Small governorates carry theirs outside: [x, y, side] in map units */
-  var AT = { al: [315, 200, 0], id: [184, 284, 0], lt: [46, 318, -1], dz: [690, 392, 0], rd: [318, 655, 0], qn: [34, 728, -1], dr: [52, 800, -1], sw: [262, 836, 1], hs: [771, 183, 0], rq: [499, 244, 0], ha: [270, 385, 0], hm: [430, 515, 0], tr: [64, 428, -1], dm: [60, 655, -1] }, names = A.all("span[data-g]", lab).map(function (e) { return { e: e, g: e.getAttribute("data-g") }; });
+  /* names on the map: each governorate carries its own in the middle; the neighbours, the sea and the river have theirs too */
+  var names = A.all("span[data-g]", lab).map(function (e) { return { e: e, g: e.getAttribute("data-g") }; }), geo = A.all(".geo", lab).map(function (e) { return { e: e, xy: e.getAttribute("data-at").split(",").map(Number), sea: e.classList.contains("sea") }; });
+  function sizes() { names.forEach(function (n) { var b = G[n.g].b, w = (b[2] - b[0]) * aim1.k; n.e.style.fontSize = (small ? A.clamp(w / 5.2, 10, 13) : A.clamp(w / 4.6, 12, 16)).toFixed(1) + "px"; });
+    var took = []; function fits(e, xy, tight) { var w = e.offsetWidth / 2 - tight, h = e.offsetHeight / 2 - tight, x = xy[0] * aim1.k, y = xy[1] * aim1.k, b = [x - w, y - h, x + w, y + h], ok = !took.some(function (q) { return b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1]; }); if (ok) took.push(b); return ok; }      // on a tiny map a name that would sit on another one waits
+    names.slice().sort(function (a, b) { return (b.g in idx) - (a.g in idx) || G[b.g].b[2] - G[b.g].b[0] - G[a.g].b[2] + G[a.g].b[0]; }).forEach(function (n) { n.no = !fits(n.e, G[n.g].n, 3); n.w = n.e.offsetWidth / 2 + 8; }); geo.forEach(function (g) { g.no = !fits(g.e, g.xy, 1); });
+  }
   function put(e, p, side, o) { if (o < 0.02) { if (e._o !== 0) { e.style.opacity = 0; e._o = 0; } return; } e._o = o; e.style.opacity = o.toFixed(2); e.style.transform = "translate(" + p[0].toFixed(1) + "px," + p[1].toFixed(1) + "px) translate(" + (side < 0 ? "-100%" : side > 0 ? "0" : "-50%") + ",-50%)"; }
   function words(map) {
-    var a = map * (1 - st(inn, 0, 0.35)) * st(cam.k / aim1.k, 0.62, 0.95);
-    names.forEach(function (n) { var t = AT[n.g], i = idx[n.g], h = i === hot && lv() === 1, p = px(t[0], t[1]); if (h && !t[2]) p[1] -= small ? 26 : 40; put(n.e, p, t[2], a * (hot > -1 && !h && lv() === 1 ? 0.45 : 1)); });
-    var here = st(inn, 0.7, 1) * (fly ? 0 : 1); pins.forEach(function (p, i) { var q = px(p.xy[0], p.xy[1]), left = q[0] > area.x + area.w * 0.62 || q[0] + 24 + p.w > (small ? W : area.x + area.w); if (left && q[0] - 24 - p.w < 0) left = false; q[0] += left ? -18 : 18; q[1] += p.dy; put(p.e, q, left ? -1 : 1, here); if (here > 0.02 && i !== c) { var o = px(p.xy[0], p.xy[1]); g2.beginPath(); g2.arc(o[0], o[1], 6.5, 0, 7); g2.fillStyle = INK; g2.globalAlpha = here; g2.fill(); g2.strokeStyle = PA; g2.lineWidth = 3; g2.stroke(); g2.globalAlpha = 1; } });
+    var z = st(cam.k / aim1.k, 0.62, 0.95), a = map * (1 - st(inn, 0, 0.35)) * z, L = lv(), here = st(inn, 0.7, 1) * (fly ? 0 : 1), x1 = area.x + area.w;
+    names.forEach(function (n) { var t = G[n.g], i = idx[n.g], h = i === hot && L === 1, p = px(t.n[0], t.n[1]), o = n.no && !h ? 0 : a * (hot > -1 && !h && L === 1 ? 0.5 : 1); if (h) p[1] -= 12; if (here > 0 && !small && i !== gov() && p[0] > Math.max(area.x, n.w) && p[0] < Math.min(x1, W - n.w) && p[1] > 20 && p[1] < H - 20) o = here * 0.6; put(n.e, p, 0, o); });
+    geo.forEach(function (g) { var p = px(g.xy[0], g.xy[1]); put(g.e, p, 0, a * (g.no || g.sea && p[0] < area.x + 40 ? 0 : 0.95)); });
+    pins.forEach(function (p, i) { var q = px(p.xy[0], p.xy[1]), left = q[0] > area.x + area.w * 0.62 || q[0] + 24 + p.w > (small ? W : x1); if (left && q[0] - 24 - p.w < 0) left = false; q[0] += left ? -18 : 18; q[1] += p.dy; put(p.e, q, left ? -1 : 1, here); if (here > 0.02 && i !== c) { var o = px(p.xy[0], p.xy[1]); g2.beginPath(); g2.arc(o[0], o[1], 6, 0, 7); g2.fillStyle = INK; g2.globalAlpha = here; g2.fill(); g2.strokeStyle = PA; g2.lineWidth = 3; g2.stroke(); g2.globalAlpha = 1; } });
+    towns.forEach(function (t) { var q = px(t.xy[0], t.xy[1]); put(t.e, [q[0], q[1] - 15], 0, here); if (here > 0.02) { g2.globalAlpha = here; g2.beginPath(); g2.arc(q[0], q[1], 3.2, 0, 7); g2.fillStyle = PA; g2.fill(); g2.strokeStyle = INK; g2.lineWidth = 1.5; g2.stroke(); g2.globalAlpha = 1; } });
   }
 
   /* where the dot wants to be */
@@ -121,7 +138,7 @@
     var m1 = A.reduce ? 1 : Math.min(1, mix + dt / 420); if (m1 !== mix) { mix = m1; busy = true; }
     g2.setTransform(dpr, 0, 0, dpr, 0, 0); g2.clearRect(0, 0, W, H); look();
     var ga = 1 - st(cam.k / aim1.k, 0.3, 0.72), ma = st(cam.k / aim1.k, 0.12, 0.34); if (ga > 0.01) globe(ga); if (ma > 0.01) land(ma);
-    var tgt = rest(), wantT = 0, end = null; if (L === 1 && hot > -1 && !small) { wantT = 1; end = px.apply(null, G[D[hot].g].m); end[1] -= 12; } else if (L === 2 && !fly) { wantT = 1; end = px.apply(null, D[gov()].c[c].xy); }
+    var tgt = rest(), wantT = 0, end = null; if (L === 1 && hot > -1 && !small) { wantT = 1; end = px.apply(null, G[D[hot].g].n); end[1] += 10; } else if (L === 2 && !fly) { wantT = 1; end = px.apply(null, D[gov()].c[c].xy); }
     if (!end) thr = 0; else { var t1 = near(thr, wantT, dt, 120); if (t1 > 0.985) t1 = 1; if (t1 !== thr) { thr = t1; busy = true; } }
     if (!ball) ball = { x: tgt.x, y: tgt.y }; var bx = near(ball.x, tgt.x, dt, 105), by = near(ball.y, tgt.y, dt, 105); if (Math.abs(tgt.x - bx) < 0.4 && Math.abs(tgt.y - by) < 0.4) { bx = tgt.x; by = tgt.y; } var vx = bx - ball.x, vy = by - ball.y, v = Math.sqrt(vx * vx + vy * vy); if (v > 0.01) busy = true;
     ball.x = bx; ball.y = by; var sq = A.reduce ? 0 : Math.min(0.45, v / 70); dot.style.transform = "translate(" + bx.toFixed(1) + "px," + by.toFixed(1) + "px)" + (sq > 0.02 ? " rotate(" + Math.atan2(vy, vx).toFixed(3) + "rad) scale(" + (1 + sq).toFixed(3) + "," + (1 - sq * 0.5).toFixed(3) + ")" : ""); dot.style.opacity = tgt.back ? 0 : "";
@@ -157,8 +174,16 @@
   function enter() {
     if (lv() !== 2) return; pins.forEach(function (p) { p.e.remove(); }); var g = gov();
     pins = D[g].c.map(function (x) { var e = document.createElement("span"); e.className = "pin"; e.textContent = x.n; lab.appendChild(e); return { e: e, xy: x.xy, dy: 0, w: e.offsetWidth }; });
-    var by = pins.slice().sort(function (a, b) { return a.xy[1] - b.xy[1]; }), k = aim(cur).k; for (var j = 1; j < by.length; j++) { var gap = (by[j].xy[1] - by[j - 1].xy[1]) * k + by[j].dy - by[j - 1].dy; if (gap < 36) by[j].dy += 36 - gap; } var mid = by.length > 1 ? by[by.length - 1].dy / 2 : 0; by.forEach(function (q) { q.dy -= mid; });      // names that would touch stand one under the other
+    var by = pins.slice().sort(function (a, b) { return a.xy[1] - b.xy[1]; }), k = aim(cur).k; for (var j = 1; j < by.length; j++) { var gap = (by[j].xy[1] - by[j - 1].xy[1]) * k + by[j].dy - by[j - 1].dy; if (gap < 36) by[j].dy += 36 - gap; } var mid = by.length > 1 ? by[by.length - 1].dy / 2 : 0; by.forEach(function (q) { q.dy -= mid; }); near2(g, k);      // names that would touch stand one under the other
     media = null; pick(0, true); [g + 1, g - 1].forEach(function (n) { if (D[n]) pic(D[n].c[0].i, true); });
+  }
+  /* the towns of the governorate we are in: only those with room for their name beside the places we filmed */
+  function near2(g, k) {
+    towns.forEach(function (t) { t.e.remove(); }); var taken = []; pins.forEach(function (p) { var x = p.xy[0] * k, y = p.xy[1] * k; taken.push([x - 12, y - 12, x + 12, y + 12]); taken.push([x - p.w - 26, y + p.dy - 17, x + p.w + 26, y + p.dy + 17]); });
+    towns = []; G[D[g].g].tw.forEach(function (t) {
+      if (pins.some(function (p) { return p.e.textContent === t.n; })) return; var e = document.createElement("span"); e.className = "tw"; e.textContent = t.n; lab.appendChild(e); var w = e.offsetWidth / 2 + 3, x = t.xy[0] * k, y = t.xy[1] * k, b = [x - w, y - 25, x + w, y + 5];
+      if (taken.some(function (q) { return b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1]; })) { e.remove(); return; } taken.push(b); towns.push({ e: e, xy: t.xy });
+    });
   }
   function go(i, now) { i = A.clamp(i, 0, N - 1); if (pin.on) pin.to(i / (N - 1), true); show(i); }
 
@@ -189,8 +214,8 @@
   ["pointerup", "pointercancel"].forEach(function (t) { cv.addEventListener(t, function (e) { cv.classList.remove("held"); var h = held; held = null; if (h && t === "pointerup" && !h.far) go(1); else if (h) spin -= Math.sin(performance.now() / 5200) * 7; cv._h = Date.now(); }); });
   cv.addEventListener("click", function (e) { if (Date.now() - (cv._h || 0) < 60 && lv() < 2 && fly) return; if (lv() === 0 || fly) return; var k = under(e); if (k && G[k].w) { if (!(lv() === 2 && idx[k] === gov())) go(idx[k] + 2); } });
   function opened(a, e) { A.leave(e, a.href, dot); }
-  A.all(".pb-g .go a,.pb-0 ul a").forEach(function (a) { a.addEventListener("click", function (e) { opened(a, e); }); });
-  dot.addEventListener("click", function (e) { A.ring(dot); if (lv() === 0) go(1); else if (lv() === 1) go((hot > -1 ? hot : last) + 2); else { var a = secs[gov()].querySelector("li.on .go a"); if (A.reduce) location.href = a.href; else opened(a, e); } });
+  A.all(".pb-g li>a,.pb-0 ul a").forEach(function (a) { a.addEventListener("click", function (e) { opened(a, e); }); });
+  dot.addEventListener("click", function (e) { A.ring(dot); if (lv() === 0) go(1); else if (lv() === 1) go((hot > -1 ? hot : last) + 2); else { var a = secs[gov()].querySelector("li.on>a"); if (A.reduce) location.href = a.href; else opened(a, e); } });
   A.swipe(pb, function (d) { if (lv() === 2) go(cur + d); });
   addEventListener("keydown", function (e) {
     if (e.metaKey || e.ctrlKey || e.altKey) return; if (e.key === "Escape" && cur) { if (document.querySelector(".nav.open")) return; go(lv() === 2 ? 1 : 0); return; } var d = e.key === "ArrowLeft" ? (A.rtl ? 1 : -1) : e.key === "ArrowRight" ? (A.rtl ? -1 : 1) : 0; if (d) { e.preventDefault(); go(cur + d); }
@@ -198,10 +223,10 @@
 
   /* sizes */
   function size() {
-    pin.size(); small = A.small(); var s = stage.getBoundingClientRect(), b = pb.getBoundingClientRect(), pad = small ? 10 : 34; W = stage.clientWidth; H = stage.clientHeight; dpr = de.classList.contains("lite") ? 1 : Math.min(small ? 2.5 : 2, devicePixelRatio || 1); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-    if (small) area = { x: pad, y: 12, w: W - pad * 2, h: b.top - s.top - 38 }; else { var gap = 118; area = b.left - s.left > W / 2 ? { x: pad, y: 26, w: b.left - s.left - pad - gap, h: H - 58 } : { x: b.right - s.left + gap, y: 26, w: W - (b.right - s.left) - gap - pad, h: H - 58 }; }
+    pin.size(); small = A.small(); var s = stage.getBoundingClientRect(), b = pb.getBoundingClientRect(), pad = small ? 10 : 30; W = stage.clientWidth; H = stage.clientHeight; dpr = de.classList.contains("lite") ? 1 : Math.min(small ? 2.5 : 2, devicePixelRatio || 1); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    if (small) area = { x: pad, y: 12, w: W - pad * 2, h: b.top - s.top - 38 }; else { var gap = 112; area = b.left - s.left > W / 2 ? { x: pad, y: 26, w: b.left - s.left - pad - gap, h: H - 58 } : { x: b.right - s.left + gap, y: 26, w: W - (b.right - s.left) - gap - pad, h: H - 58 }; }
     tickAt = ticks.map(function (t) { var r = t.getBoundingClientRect(); return { x: r.left + r.width / 2 - s.left, y: r.top + r.height / 2 - s.top }; }); home = { x: tickAt[0].x, y: small ? tickAt[0].y : 31 };
-    aim1 = aim(1); fly = null; cam = aim(cur); inn = cur > 1 ? 1 : 0; ball = null; wake(); kick();
+    aim1 = aim(1); sizes(); fly = null; cam = aim(cur); inn = cur > 1 ? 1 : 0; ball = null; wake(); kick();
   }
   A.see(stage, function (on) { seen = on; if (vid) { if (on) vid.play().catch(function () {}); else vid.pause(); } if (on) wake(); });
   document.addEventListener("visibilitychange", function () { then = 0; if (!document.hidden) wake(); });

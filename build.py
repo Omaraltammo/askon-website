@@ -737,17 +737,17 @@ def place_line(c, l): return f'{c[l]["place"]}، {c[l]["region"]}' if l == "ar" 
 # ---------------------------------------------------------------- the projects map (projects.js draws it from map-data.js)
 # Where each coverage was filmed is in tools/map/places.json: [longitude, latitude, governorate]. After changing it run tools/map/gen.js.
 # Governorates in the order the bar shows them, north to south; those without work stay quiet on the map and are named under the list.
-GOVS = [("al", "حلب", "Aleppo"), ("id", "إدلب", "Idlib"), ("lt", "اللاذقية", "Latakia"), ("dz", "دير الزور", "Deir ez-Zor"), ("rd", "ريف دمشق", "Rural Damascus"),
+GOVS = [("al", "حلب", "Aleppo"), ("id", "إدلب", "Idlib"), ("lt", "اللاذقية", "Latakia"), ("dz", "دير الزور", "Deir ez-Zor"), ("rd", "دمشق وريفها", "Damascus"),
         ("qn", "القنيطرة", "Quneitra"), ("dr", "درعا", "Daraa"), ("sw", "السويداء", "Sweida"),
-        ("hs", "الحسكة", "Al-Hasakah"), ("rq", "الرقة", "Raqqa"), ("ha", "حماة", "Hama"), ("hm", "حمص", "Homs"), ("tr", "طرطوس", "Tartus"), ("dm", "دمشق", "Damascus")]
+        ("hs", "الحسكة", "Al-Hasakah"), ("rq", "الرقة", "Raqqa"), ("ha", "حماة", "Hama"), ("hm", "حمص", "Homs"), ("tr", "طرطوس", "Tartus")]      # Damascus and its countryside are one governorate here
 PLACES = json.load(open(os.path.join(HERE, "tools/map/places.json"), encoding="utf-8"))
 MAP_IMG = {("kiswa-daraa", "qn"): "kiswa-daraa-qn"}      # a coverage in two governorates can show another frame in the second one
 MONTHS = {"ar": ["كانون الثاني", "شباط", "آذار", "نيسان", "أيار", "حزيران", "تموز", "آب", "أيلول", "تشرين الأول", "تشرين الثاني", "كانون الأول"],
           "en": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]}
-PM = {"ar": dict(open="افتح المشروع", bar="خريطة المشاريع", earth="الأرض", syria="سوريا", where="موقعك على الخريطة", projects="المشاريع", govs="المحافظات",
-                 credit='حدود المحافظات: <span class="ltr">OCHA</span> عبر <a href="https://www.geoboundaries.org" rel="noopener" target="_blank" class="ltr">geoBoundaries</a>، مبسّطة، برخصة <a href="https://creativecommons.org/licenses/by/3.0/igo/" rel="noopener" target="_blank" class="ltr">CC BY 3.0 IGO</a>.'),
-      "en": dict(open="Open the project", bar="Projects map", earth="Earth", syria="Syria", where="Where you are on the map", projects="Projects", govs="Governorates",
-                 credit='Governorate boundaries: OCHA via <a href="https://www.geoboundaries.org" rel="noopener" target="_blank">geoBoundaries</a>, simplified, <a href="https://creativecommons.org/licenses/by/3.0/igo/" rel="noopener" target="_blank">CC BY 3.0 IGO</a>.')}
+PM = {"ar": dict(open="افتح المشروع", f_proj="المشروع", f_gov="المحافظة", f_place="الموقع", f_client="العميل", f_sup="الداعم", f_kind="نوع العمل", f_date="التاريخ", bar="خريطة المشاريع", earth="الأرض", syria="سوريا", where="موقعك على الخريطة", projects="المشاريع", govs="المحافظات",
+                 credit='حدود المحافظات: <span class="ltr">OCHA</span> عبر <a href="https://www.geoboundaries.org" rel="noopener" target="_blank" class="ltr">geoBoundaries</a>، مبسّطة، برخصة <a href="https://creativecommons.org/licenses/by/3.0/igo/" rel="noopener" target="_blank" class="ltr">CC BY 3.0 IGO</a>. أسماء المدن: <a href="https://www.geonames.org" rel="noopener" target="_blank" class="ltr">GeoNames</a>.'),
+      "en": dict(open="Open the project", f_proj="Project", f_gov="Governorate", f_place="Place", f_client="Client", f_sup="Supporter", f_kind="Work", f_date="Date", bar="Projects map", earth="Earth", syria="Syria", where="Where you are on the map", projects="Projects", govs="Governorates",
+                 credit='Governorate boundaries: OCHA via <a href="https://www.geoboundaries.org" rel="noopener" target="_blank">geoBoundaries</a>, simplified, <a href="https://creativecommons.org/licenses/by/3.0/igo/" rel="noopener" target="_blank">CC BY 3.0 IGO</a>. Towns: <a href="https://www.geonames.org" rel="noopener" target="_blank">GeoNames</a>.')}
 UNITS = {"cov": ("تغطية واحدة", "تغطيتان", "تغطيات", "تغطية", "coverage", "coverages"), "proj": ("مشروع واحد", "مشروعان", "مشاريع", "مشروعاً", "project", "projects"),
          "gov": ("محافظة واحدة", "محافظتان", "محافظات", "محافظة", "governorate", "governorates")}
 def units(n, u, l):
@@ -755,6 +755,9 @@ def units(n, u, l):
     if l == "en": return f"{n} {a[4] if n == 1 else a[5]}"
     return a[0] if n == 1 else a[1] if n == 2 else f"{n} {a[2] if n % 100 in range(3, 11) else a[3]}"
 def day(iso, l): y, m, d = iso.split("-"); return f"{int(d)} {MONTHS[l][int(m) - 1]} {y}"
+
+# names around the map, in map units (tools/map/gen.js): kind, x, y
+GEO = [("ld", 345, 42, "تركيا", "Türkiye"), ("ld", 905, 480, "العراق", "Iraq"), ("ld", 430, 850, "الأردن", "Jordan"), ("ld", 58, 585, "لبنان", "Lebanon"), ("sea", -70, 420, "البحر المتوسط", "Mediterranean"), ("riv", 508, 324, "نهر الفرات", "Euphrates")]
 
 def projects_index(l):
     c = C[l]; p = PJ[l]; pm = PM[l]; ar = l == "ar"; pre = "/ar" if ar else ""; nm = 1 if ar else 2; sep = "، " if ar else ", "
@@ -767,12 +770,14 @@ def projects_index(l):
     for i, g in enumerate(work):
         cvs = sorted(by[g[0]], key=lambda x: x[0]); name = g[nm]; np = len({x[1]["slug"] for x in cvs}); places = []; items = ""; ds = []
         for k, (_, pr, cv, pt) in enumerate(cvs):
-            img = MAP_IMG.get((cv["slug"], g[0]), cv["slug"]); place = cv[l]["place"]; title = pr[l]["title"]; note = re.split(r"(?<=[.؟?])\s", cv[l]["note"])[0]
+            img = MAP_IMG.get((cv["slug"], g[0]), cv["slug"]); place = cv[l]["place"]; title = pr[l]["title"]
             if place not in places: places.append(place)
             ds.append(dict(s=cv["slug"], i=img, p=pt, n=place, v=cv.get("loop", "")))
+            sup = re.sub(r"^(بدعم من|Supported by) ", "", pr[l].get("support", "")); rows_ = [("f_proj", title), ("f_place", place), ("f_gov", name), ("f_client", CLIENTS[pr["client"]][l]), ("f_sup", sup), ("f_kind", kind_label(pr["kind"], l)), ("f_date", f'<time datetime="{cv["date"]}">{day(cv["date"], l)}</time>')]
+            facts = "".join(f'<div class="{f}"><dt>{pm[f]}</dt><dd>{v}</dd></div>' for f, v in rows_ if v)
             items += (f'<li{ON if k == 0 else ""}><button type="button" data-c="{k}" aria-pressed="{"true" if k == 0 else "false"}"><img src="/assets/map/{img}-s.webp" alt="" width="640" height="360" loading="lazy">'
-                      f'<span class="t"><b>{place}</b><span>{title}</span><span>{CLIENTS[pr["client"]][l]}</span><time datetime="{cv["date"]}">{day(cv["date"], l)}</time></span></button>'
-                      f'<p class="note">{note}</p><div class="go"><p>{pr[l].get("support", "")}</p><a class="btn" href="{pre}/projects/{pr["slug"]}.html#{cv["slug"]}">{pm["open"]}<span class="sr-only">: {title}{sep}{place}</span></a></div></li>')
+                      f'<span class="t"><b>{place}</b><span>{title}</span><span>{CLIENTS[pr["client"]][l]}</span></span></button>'
+                      f'<dl>{facts}</dl><a class="btn" href="{pre}/projects/{pr["slug"]}.html#{cv["slug"]}">{pm["open"]}<span class="sr-only">: {title}{sep}{place}</span></a></li>')
         data.append(dict(g=g[0], c=ds))
         rows += (f'<li><button type="button" data-g="{i}"><span class="t"><b>{name}</b><span>{sep.join(places)}</span></span><img src="/assets/map/{ds[0]["i"]}-s.webp" alt="" width="640" height="360"></button></li>')
         ticks += f'<button type="button" data-g="{i}"><i></i><span>{name}</span></button>'
@@ -781,6 +786,7 @@ def projects_index(l):
     projs = "".join(f'<li><a href="{pre}/projects/{pr["slug"]}.html"><img src="/assets/map/{pr["coverages"][-1]["slug"]}-s.webp" alt="" width="640" height="360" loading="lazy"><span class="t"><b>{pr[l]["title"]}</b>'
                     f'<span>{CLIENTS[pr["client"]][l]}</span><span>{pr[l].get("support", "")}</span><span>{units(len(pr["coverages"]), "cov", l)}</span></span></a></li>' for pr in PROJECTS)
     labels = "".join(f'<span data-g="{g[0]}"{"" if by[g[0]] else " class=q"}>{g[nm]}</span>' for g in GOVS)
+    labels += "".join(f'<span class="geo {k}" data-at="{x},{y}">{a if ar else e}</span>' for k, x, y, a, e in GEO)
     h = head(l, p["t"], p["d"], "/projects.html", "/ar/projects.html").replace("</head>", f'<link rel="stylesheet" href="{ver("projects.css")}">\n</head>', 1)
     return h + f'''<body class="page-map">
 <a class="skip" href="#main">{c["skip"]}</a>
