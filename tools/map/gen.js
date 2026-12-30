@@ -1,7 +1,7 @@
 /* Builds /map-data.js for the projects page: Syria's governorates + the world for the globe.
-   Run:  npm i d3-geo topojson-client world-atlas   then   node gen.js <geoBoundaries SYR ADM1 geojson> <SYR ADM2 topojson> <ne_10m_rivers_lake_centerlines.geojson> <ne_10m_lakes.geojson>
-   Sources: governorates OCHA via geoBoundaries gbOpen (CC BY 3.0 IGO), world, rivers and lakes Natural Earth (public domain), towns GeoNames (CC BY 4.0). */
-const fs = require("fs"), path = require("path"); if (process.env.MODS) module.paths.push(process.env.MODS);
+   Run:  npm i d3-geo topojson-client world-atlas   then   node gen.js <geoBoundaries SYR ADM1 geojson> <SYR ADM2 topojson> <ne_10m_rivers_lake_centerlines.geojson> <ne_10m_lakes.geojson> <ne_10m_admin_0_countries.geojson> (and npm i all-the-cities)
+   Sources: governorates OCHA via geoBoundaries gbOpen (CC BY 3.0 IGO), world, rivers and lakes Natural Earth (public domain), towns and city lights GeoNames (CC BY 4.0). */
+const fs = require("fs"), path = require("path"); if (process.env.MODS) module.paths.unshift(process.env.MODS);
 const d3 = require("d3-geo"), tp = require("topojson-client"), sy = JSON.parse(fs.readFileSync(process.argv[2]));
 sy.features.forEach(f => (f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates).forEach(p => p.forEach(r => { if (d3.geoArea({ type: "Polygon", coordinates: [r] }) > 2 * Math.PI) r.reverse(); })));
 const pr = d3.geoMercator().fitExtent([[24, 24], [976, 856]], sy);
@@ -22,9 +22,10 @@ sy.features.forEach(f => { let d = ""; (f.geometry.type === "Polygon" ? [f.geome
 /* where each coverage was filmed: [lon, lat, governorate]. The name on the page comes from build.py */
 const PT = require("./places.json"), P = {};
 for (const k in PT) P[k] = PT[k].map(([lon, lat, g]) => { if (!d3.geoContains(F[g], [lon, lat])) console.warn("outside its governorate:", k, g); return [g, ...pr([lon, lat]).map(v => +v.toFixed(1))]; });
-/* world: 110 m, tenths of a degree, delta coded, longest rings first */
+/* world: 110 m, tenths of a degree, delta coded; WI says which country each ring belongs to */
+const WI = [];
 const wa = JSON.parse(fs.readFileSync(require.resolve("world-atlas/countries-110m.json"))), W = [], S = [];
-tp.feature(wa, wa.objects.countries).features.forEach(f => { if (f.properties.name === "Antarctica") return; (f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates).forEach(p => { const r = p[0].slice(0, -1).map(c => c.map(v => Math.round(v * 10))), o = []; let x = 0, y = 0; r.forEach(c => { o.push(c[0] - x, c[1] - y); x = c[0]; y = c[1]; }); (f.properties.name === "Syria" ? S : W).push(o); }); });
+tp.feature(wa, wa.objects.countries).features.forEach(f => { (f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates).forEach(p => { const r = p[0].slice(0, -1).map(c => c.map(v => Math.round(v * 10))), o = []; let x = 0, y = 0; r.forEach(c => { o.push(c[0] - x, c[1] - y); x = c[0]; y = c[1]; }); if (f.properties.name === "Syria") S.push(o); else { W.push(o); WI.push(+f.id || 0); } }); });
 /* detail: district lines, rivers and lakes, towns, and the neighbours around */
 const line = (cs, e) => { const q = dp(cs.map(c => pr(c)), e); return "M" + q.map(c => c.map(v => +v.toFixed(1)).join(" ")).join("L"); };
 const a2 = JSON.parse(fs.readFileSync(process.argv[3])), o2 = a2.objects[Object.keys(a2.objects)[0]], bigDam = g => ["Damascus", "Rural Damascus"].includes(g.properties.shapeName);
@@ -37,7 +38,14 @@ function clip(r, b) { const cut = (p, ins, x) => { const o = []; for (let i = 0;
 const w10 = JSON.parse(fs.readFileSync(require.resolve("world-atlas/countries-10m.json"))), NB = [];
 tp.feature(w10, w10.objects.countries).features.forEach(f => (f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates).forEach(p => { if (!p[0].some(near(BB))) return; const r = clip(p[0].slice(0, -1).filter(c => Math.abs(c[1]) < 80).map(c => pr(c)), [-1000, -800, 2000, 1750]); if (r.length < 4) return; const xs = r.map(q => q[0]), ys = r.map(q => q[1]); if (Math.max(...xs) - Math.min(...xs) < 12) return; const s = ring(r, 0.8); if (s.length > 2) NB.push("M" + s.map(c => c.map(v => Math.round(v * 2) / 2).join(" ")).join("L") + "Z"); }));
 const TW = require("./towns.json").map(([lon, lat, ar, en]) => { const g = Object.keys(F).find(k => d3.geoContains(F[k], [lon, lat])); if (!g) console.warn("town outside:", en); return [g || "", ...pr([lon, lat]).map(v => +v.toFixed(1)), ar, en]; });
+/* country names: [id, lon, lat, rank, Arabic, English], most visible first. Left out on purpose: see README */
+const SKIP = ["Israel", "Somaliland", "N. Cyprus"], EXTRA = ["China", "France", "Finland", "Denmark", "United Kingdom", "Netherlands", "United States of America", "Australia", "New Zealand", "Greenland", "Kazakhstan", "Cuba", "Kosovo", "Palestine", "W. Sahara"];
+const FIXA = { "جمهورية أيرلندا": "أيرلندا", "سلطنة عمان": "عُمان", "الإمارات العربية المتحدة": "الإمارات", "جرينلاند": "غرينلاند", "ولايات ميكرونيسيا المتحدة": "ميكرونيسيا" };
+const FIXE = { "United States of America": "United States", "Dem. Rep. Congo": "DR Congo", "Central African Rep.": "Central African Republic", "S. Sudan": "South Sudan", "Dominican Rep.": "Dominican Republic", "Bosnia and Herz.": "Bosnia and Herzegovina", "Eq. Guinea": "Equatorial Guinea", "Marshall Is.": "Marshall Islands", "St. Vin. and Gren.": "Saint Vincent and the Grenadines", "Antigua and Barb.": "Antigua and Barbuda", "St. Kitts and Nevis": "Saint Kitts and Nevis", "Solomon Is.": "Solomon Islands", "W. Sahara": "Western Sahara", "eSwatini": "Eswatini", "Turkey": "Türkiye", "Côte d'Ivoire": "Côte d’Ivoire" };
+const NM = JSON.parse(fs.readFileSync(process.argv[6])).features.map(f => f.properties).filter(p => !SKIP.includes(p.NAME) && p.NAME !== "Syria" && (p.TYPE === "Sovereign country" || EXTRA.includes(p.NAME))).sort((a, b) => a.MIN_LABEL - b.MIN_LABEL || b.POP_EST - a.POP_EST).map(p => [+(p.ISO_N3_EH > 0 ? p.ISO_N3_EH : p.ISO_N3 > 0 ? p.ISO_N3 : 0), +p.LABEL_X.toFixed(1), +p.LABEL_Y.toFixed(1), Math.round(p.MIN_LABEL * 10), FIXA[p.NAME_AR] || p.NAME_AR, FIXE[p.NAME] || p.NAME]);
+/* the lights of the night side: the largest cities, tenths of a degree */
+const CT = require("all-the-cities").sort((a, b) => b.population - a.population).slice(0, 2600).flatMap(x => x.loc.coordinates.map(v => Math.round(v * 10)));
 const c = pr.invert([500, 440]);
-const out = { c: c.map(v => +v.toFixed(3)), km: +pr.scale().toFixed(1), g: G, p: P, w: W, s: S, d: DL, r: RV, l: LK, nb: NB.join(""), t: TW };
+const out = { c: c.map(v => +v.toFixed(3)), km: +pr.scale().toFixed(1), g: G, p: P, w: W, wi: WI, s: S, nm: NM, ct: CT, d: DL, r: RV, l: LK, nb: NB.join(""), t: TW };
 fs.writeFileSync(path.join(__dirname, "../../map-data.js"), "/* made by tools/map/gen.js. Governorates: OCHA via geoBoundaries (CC BY 3.0 IGO). World, rivers: Natural Earth. Towns: GeoNames (CC BY 4.0). */\nvar ASKON_MAP=" + JSON.stringify(out) + ";\n");
-console.log("km", out.km, "centre", out.c, JSON.stringify(P), "g", JSON.stringify(G).length, "w", JSON.stringify(W).length, "districts", DL.length, "rivers", RV.length, LK.length, "neighbours", out.nb.length, JSON.stringify(Object.fromEntries(Object.entries(G).map(([k, v]) => [k, v.n]))));
+console.log("km", out.km, "centre", out.c, JSON.stringify(P), "g", JSON.stringify(G).length, "w", JSON.stringify(W).length, "districts", DL.length, "rivers", RV.length, LK.length, "neighbours", out.nb.length, "names", NM.length, "zero", NM.filter(n => !n[0]).map(n => n[5]).join(), "rings", W.length, JSON.stringify(Object.fromEntries(Object.entries(G).map(([k, v]) => [k, v.n]))));

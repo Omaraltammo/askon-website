@@ -744,9 +744,9 @@ PLACES = json.load(open(os.path.join(HERE, "tools/map/places.json"), encoding="u
 MAP_IMG = {("kiswa-daraa", "qn"): "kiswa-daraa-qn"}      # a coverage in two governorates can show another frame in the second one
 MONTHS = {"ar": ["كانون الثاني", "شباط", "آذار", "نيسان", "أيار", "حزيران", "تموز", "آب", "أيلول", "تشرين الأول", "تشرين الثاني", "كانون الأول"],
           "en": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]}
-PM = {"ar": dict(open="افتح المشروع", f_proj="المشروع", f_gov="المحافظة", f_place="الموقع", f_client="العميل", f_sup="الداعم", f_kind="نوع العمل", f_date="التاريخ", bar="خريطة المشاريع", earth="الأرض", syria="سوريا", where="موقعك على الخريطة", projects="المشاريع", govs="المحافظات",
+PM = {"ar": dict(open="افتح المشروع", f_proj="المشروع", f_gov="المحافظة", f_place="الموقع", f_client="العميل", f_sup="الداعم", f_kind="نوع العمل", f_date="التاريخ", bar="خريطة المشاريع", zoom="تقريب الخريطة", z_in="تقريب", z_out="إبعاد", z_back="إعادة الخريطة إلى مكانها", earth="الأرض", syria="سوريا", where="موقعك على الخريطة", projects="المشاريع", govs="المحافظات",
                  credit='حدود المحافظات: <span class="ltr">OCHA</span> عبر <a href="https://www.geoboundaries.org" rel="noopener" target="_blank" class="ltr">geoBoundaries</a>، مبسّطة، برخصة <a href="https://creativecommons.org/licenses/by/3.0/igo/" rel="noopener" target="_blank" class="ltr">CC BY 3.0 IGO</a>. أسماء المدن: <a href="https://www.geonames.org" rel="noopener" target="_blank" class="ltr">GeoNames</a>.'),
-      "en": dict(open="Open the project", f_proj="Project", f_gov="Governorate", f_place="Place", f_client="Client", f_sup="Supporter", f_kind="Work", f_date="Date", bar="Projects map", earth="Earth", syria="Syria", where="Where you are on the map", projects="Projects", govs="Governorates",
+      "en": dict(open="Open the project", f_proj="Project", f_gov="Governorate", f_place="Place", f_client="Client", f_sup="Supporter", f_kind="Work", f_date="Date", bar="Projects map", zoom="Map zoom", z_in="Zoom in", z_out="Zoom out", z_back="Reset the map", earth="Earth", syria="Syria", where="Where you are on the map", projects="Projects", govs="Governorates",
                  credit='Governorate boundaries: OCHA via <a href="https://www.geoboundaries.org" rel="noopener" target="_blank">geoBoundaries</a>, simplified, <a href="https://creativecommons.org/licenses/by/3.0/igo/" rel="noopener" target="_blank">CC BY 3.0 IGO</a>. Towns: <a href="https://www.geonames.org" rel="noopener" target="_blank">GeoNames</a>.')}
 UNITS = {"cov": ("تغطية واحدة", "تغطيتان", "تغطيات", "تغطية", "coverage", "coverages"), "proj": ("مشروع واحد", "مشروعان", "مشاريع", "مشروعاً", "project", "projects"),
          "gov": ("محافظة واحدة", "محافظتان", "محافظات", "محافظة", "governorate", "governorates")}
@@ -794,6 +794,7 @@ def projects_index(l):
 <main id="main" class="mp on-ink">
  <div class="pn"><div class="stg" id="mp" data-lv="1">
   <h1 class="sr-only">{p["h"]}</h1>
+  <canvas id="mp-s" aria-hidden="true"></canvas>
   <canvas id="mp-c" aria-hidden="true"></canvas>
   <div class="mp-l" id="mp-l" aria-hidden="true">{labels}<span class="mp-e" id="mp-e">{pm["syria"]}</span></div>
   <div class="pb" id="pb" role="region" aria-label="{pm["bar"]}">
@@ -804,6 +805,7 @@ def projects_index(l):
    <p class="pb-q">{sep.join(g[nm] for g in quiet)}</p>
    <div class="pb-2">{secs}</div>
   </div>
+  <div class="mp-z" role="group" aria-label="{pm["zoom"]}"><button type="button" data-z="+" aria-label="{pm["z_in"]}">+</button><button type="button" data-z="-" aria-label="{pm["z_out"]}">−</button><button type="button" data-z="0" aria-label="{pm["z_back"]}"><i></i></button></div>
   <button type="button" class="pm-dot" id="mp-dot" tabindex="-1" aria-hidden="true"></button>
  </div></div>
  <p class="mp-cr wrap">{pm["credit"]}</p>
@@ -812,6 +814,7 @@ def projects_index(l):
 {footer(l)}
 <script src="{ver("main.js")}" defer></script>
 <script src="{ver("map-data.js")}" defer></script>
+<script src="{ver("space.js")}" defer></script>
 <script src="{ver("projects.js")}" defer></script>
 </body>
 </html>

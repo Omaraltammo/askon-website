@@ -4,7 +4,7 @@
    Places: 0 = the Earth, 1 = Syria, 2.. = the governorates with work, north to south. One push of the scroll = one place. */
 (function () {
   var A = ASKON, M = window.ASKON_MAP, stage = document.getElementById("mp"); if (!stage || !M) return;
-  var $ = function (i) { return document.getElementById(i); }, main = $("main"), cv = $("mp-c"), g2 = cv.getContext("2d"), pb = $("pb"), dot = $("mp-dot"), lab = $("mp-l"), de = document.documentElement, at = $("pb-at"),
+  var $ = function (i) { return document.getElementById(i); }, main = $("main"), cv = $("mp-c"), sk = $("mp-s"), g2 = cv.getContext("2d"), pb = $("pb"), dot = $("mp-dot"), lab = $("mp-l"), de = document.documentElement, at = $("pb-at"),
     D = JSON.parse($("mp-data").textContent), N = D.length + 2, rows = A.all(".pb-1 li"), ticks = A.all(".pb-s button"), secs = A.all(".pb-g"), crumbs = A.all(".pb-n button"), eLab = $("mp-e");
   var INK = "#211029", FU = "#AD2074", PA = "#F7F4F5", EMPTY = "#3a2446", G = {}, ids = Object.keys(M.g), idx = {};
   D.forEach(function (d, i) { idx[d.g] = i; d.c.forEach(function (c) { c.xy = M.p[c.s][c.p].slice(1); }); });
@@ -19,11 +19,12 @@
   var R0 = Math.PI / 180, my = function (la) { return Math.log(Math.tan(Math.PI / 4 + la * R0 / 2)); }, y0 = my(M.c[1]);
   function toMap(lo, la) { return [500 + M.km * (lo - M.c[0]) * R0, 440 - M.km * (my(la) - y0)]; }
   function toGeo(x, y) { return [M.c[0] + (x - 500) / M.km / R0, (2 * Math.atan(Math.exp(y0 + (440 - y) / M.km)) - Math.PI / 2) / R0]; }
+  var R_1 = 1;
   function rings(list) { return list.map(function (r) { var o = new Float32Array(r.length * 1.5), x = 0, y = 0; for (var i = 0, j = 0; i < r.length; i += 2) { x += r[i]; y += r[i + 1]; var la = y / 10 * R0; o[j++] = x / 10 * R0; o[j++] = Math.sin(la); o[j++] = Math.cos(la); } return o; }); }
   var world = rings(M.w), syr = rings(M.s), FAR = toMap(30, 21);
 
   /* state */
-  var cur = 1, c = 0, hot = -1, last = 0, W = 0, H = 0, dpr = 1, area, small = false, tickAt = [], home = { x: 0, y: 0 }, cam = { k: 1, x: 500, y: 440 }, fly = null, inn = 0, thr = 0, spin = 0, sway = 0, held = null, raf = 0, then = 0, seen = true;
+  var cur = 1, c = 0, hot = -1, last = 0, W = 0, H = 0, dpr = 1, area, room, small = false, tickAt = [], home = { x: 0, y: 0 }, cam = { k: 1, x: 500, y: 440 }, fly = null, inn = 0, thr = 0, spin = 0, tilt = 0, sway = 0, idle = 0, free = 0, vlo = 0, vla = 0, turn = null, land0 = -1, mouse = { x: 0, y: 0, vx: 0, vy: 0, on: false }, par = [0, 0], held = null, touch2 = null, raf = 0, then = 0, seen = true;
   var media = null, was = null, mix = 1, vid = null, vt = 0, pins = [], towns = [], ball = null;
   function lv() { return cur < 2 ? cur : 2; }
   function gov() { return cur - 2; }
@@ -54,17 +55,43 @@
   function shapes(list) {
     g2.beginPath(); for (var i = 0; i < list.length; i++) { var o = list[i], vis = false, P = []; for (var j = 0; j < o.length; j += 3) { var p = sphere(o[j], o[j + 1], o[j + 2]); if (view.z > 0) vis = true; P.push(p); } if (!vis) continue; for (j = 0; j < P.length; j++) { if (j) g2.lineTo(P[j][0], P[j][1]); else g2.moveTo(P[j][0], P[j][1]); } g2.closePath(); }
   }
-  function look() { var f = toGeo(cam.x, cam.y), loose = 1 - st(cam.k, 0.05, 0.16); view.lo = (f[0] - (spin + sway) * loose) * R0; view.s = Math.sin(f[1] * R0); view.c = Math.cos(f[1] * R0); view.r = cam.k * M.km / view.c; view.x = area.x + area.w / 2; view.y = area.y + area.h / 2; }
-  function globe(alpha) {
-    var r = view.r, x = view.x, y = view.y, gr, i, j, p; g2.save(); g2.globalAlpha = alpha;
-    gr = g2.createRadialGradient(x - r * 0.25, y - r * 0.4, 0, x - r * 0.25, y - r * 0.4, r * 1.5); gr.addColorStop(0, "#432d50"); gr.addColorStop(0.55, "#2a1833"); gr.addColorStop(1, "#160b1d");
-    g2.beginPath(); g2.arc(x, y, r, 0, 7); g2.fillStyle = gr; g2.fill();
-    if (r < 1400) { g2.beginPath(); for (i = -180; i < 180; i += 20) { var on = false; for (j = -80; j <= 80; j += 5) { p = sphere(i * R0, Math.sin(j * R0), Math.cos(j * R0)); if (view.z > 0) { if (on) g2.lineTo(p[0], p[1]); else g2.moveTo(p[0], p[1]); on = true; } else on = false; } }
-      for (j = -60; j <= 60; j += 20) { on = false; for (i = -180; i <= 180; i += 5) { p = sphere(i * R0, Math.sin(j * R0), Math.cos(j * R0)); if (view.z > 0) { if (on) g2.lineTo(p[0], p[1]); else g2.moveTo(p[0], p[1]); on = true; } else on = false; } } g2.strokeStyle = "rgba(247,244,245,.1)"; g2.lineWidth = 1; g2.stroke(); }
-    shapes(world); g2.fillStyle = "#5b4268"; g2.fill(); g2.strokeStyle = "#2a1833"; g2.lineWidth = 0.9; g2.stroke();
-    if (r < 3000) { gr = g2.createRadialGradient(x - r * 0.3, y - r * 0.42, r * 0.5, x - r * 0.3, y - r * 0.42, r * 1.55); gr.addColorStop(0, "rgba(22,11,29,0)"); gr.addColorStop(1, "rgba(22,11,29,.82)"); g2.beginPath(); g2.arc(x, y, r, 0, 7); g2.fillStyle = gr; g2.fill(); }
-    shapes(syr); g2.fillStyle = FU; g2.fill(); g2.strokeStyle = PA; g2.lineWidth = 1.2; g2.stroke();
-    g2.beginPath(); g2.arc(x, y, r, 0, 7); g2.strokeStyle = "#8d7a98"; g2.lineWidth = 1.5; g2.stroke(); g2.restore();
+  function look() {
+    var f = toGeo(cam.x, cam.y), e = A.ez(free); view.lo = (f[0] - (spin + sway) * e) * R0; view.la = A.clamp(f[1] + tilt * e, -80, 82) * R0; view.s = Math.sin(view.la); view.c = Math.cos(view.la); view.r = cam.k * M.km / Math.cos(f[1] * R0); view.x = area.x + area.w / 2; view.y = area.y + area.h / 2;
+  }
+  var space = null, spaceOn = 1, slow = 0, frames = 0;
+  if (!de.classList.contains("lite")) try { space = ASKON.space ? ASKON.space(sk, M) : null; } catch (e) { space = null; }
+  if (space) sk.addEventListener("webglcontextlost", function (e) { e.preventDefault(); space = null; sk.style.opacity = 0; wake(); });
+  /* without 3D the stars are still ours: small dots and triangles */
+  var stars2 = []; (function () { var s = 7; function r() { s = (s * 9301 + 49297) % 233280; return s / 233280; } for (var i = 0; i < 150; i++) stars2.push([r(), r(), 0.5 + r() * r() * 2.4, r(), r() * 6]); })();
+  function sky2(a, now) { g2.save(); stars2.forEach(function (s) { var x = ((s[0] * W + (spin + sway) * s[2] * 2) % W + W) % W, y = s[1] * H, k = 0.55 + 0.45 * Math.sin(now / 900 * s[3] + s[4]); g2.globalAlpha = a * k; g2.fillStyle = s[3] > 0.92 ? "#E7C173" : s[3] > 0.84 ? "#d9408f" : PA; g2.beginPath(); if (s[3] > 0.8) { var q = s[2] + 2.4; g2.moveTo(x, y - q); g2.lineTo(x + q * 0.92, y + q * 0.62); g2.lineTo(x - q * 0.92, y + q * 0.62); } else g2.arc(x, y, s[2] * 0.7, 0, 7); g2.fill(); }); g2.restore(); }
+  /* the drawn globe: borders and names over the lit Earth, and the whole of it while the camera flies in (or where 3D is not available) */
+  function globe(alpha, solid) {
+    var r = view.r, x = view.x, y = view.y, gr; g2.save();
+    if (solid > 0.01) {
+      g2.globalAlpha = alpha * solid; if (!space) { gr = g2.createRadialGradient(x, y, r * 0.96, x, y, r * 1.16); gr.addColorStop(0, "rgba(96,110,255,.55)"); gr.addColorStop(1, "rgba(96,110,255,0)"); g2.beginPath(); g2.arc(x, y, r * 1.16, 0, 7); g2.fillStyle = gr; g2.fill(); }
+      gr = g2.createRadialGradient(x - r * 0.35, y - r * 0.4, 0, x - r * 0.35, y - r * 0.4, r * 1.6); gr.addColorStop(0, "#1b2a5c"); gr.addColorStop(0.55, "#0e1638"); gr.addColorStop(1, "#04050f"); g2.beginPath(); g2.arc(x, y, r, 0, 7); g2.fillStyle = gr; g2.fill();
+      shapes(world); g2.fillStyle = "#5b4b70"; g2.fill();
+      if (r < 3000) { gr = g2.createRadialGradient(x - r * 0.35, y - r * 0.42, r * 0.5, x - r * 0.35, y - r * 0.42, r * 1.6); gr.addColorStop(0, "rgba(4,5,15,0)"); gr.addColorStop(1, "rgba(4,5,15,.85)"); g2.beginPath(); g2.arc(x, y, r, 0, 7); g2.fillStyle = gr; g2.fill(); }
+    }
+    g2.globalAlpha = alpha; shapes(world); g2.strokeStyle = "rgba(247,244,245,.26)"; g2.lineWidth = 0.8; g2.stroke();
+    if (over && free > 0.5) { shapes(world.filter(function (_, i) { return M.wi[i] === over; })); g2.fillStyle = "rgba(247,244,245,.26)"; g2.fill(); g2.strokeStyle = PA; g2.lineWidth = 1.4; g2.stroke(); }
+    shapes(syr); g2.fillStyle = FU; g2.fill(); g2.strokeStyle = PA; g2.lineWidth = 1.2; g2.stroke(); g2.restore();
+  }
+  /* every country's name, the largest first; when two would touch, the smaller one waits until the globe is turned or brought closer */
+  var lang = A.rtl ? 4 : 5, NM = M.nm.map(function (n) { return { id: n[0], lo: n[1] * R0, s: Math.sin(n[2] * R0), c: Math.cos(n[2] * R0), at: n, t: n[lang], rank: n[3], a: 0, w: 0, f: 0 }; }), over = 0;
+  function countries(alpha, dt) {
+    if (alpha < 0.02) return false; var took = [], busy = false, z = view.r / R_1, base = small ? 10.5 : 11.5, face = getComputedStyle(document.body).fontFamily; g2.save(); g2.textAlign = "center"; g2.textBaseline = "middle"; g2.lineJoin = "round"; if (ball) took.push([ball.x - 16, ball.y - 16, ball.x + 26 + eLab.offsetWidth, ball.y + 18]);
+    NM.forEach(function (n) {
+      var p = sphere(n.lo, n.s, n.c), z0 = view.z, big = n.rank <= 20 ? 2.5 : n.rank <= 30 ? 1.2 : 0, f = Math.min(17, (base + big) * (1 + (z - 1) * 0.16)), hit = n.id && n.id === over; if (Math.abs(f - n.f) > 0.2) { n.f = f; g2.font = (big ? 700 : 500) + " " + f.toFixed(1) + "px " + face; n.w = g2.measureText(n.t).width; }
+      var edge = st(z0, 0.16, 0.42), w = n.w / 2 * (0.55 + 0.45 * z0) + 3, h = f * 0.62, b = [p[0] - w, p[1] - h, p[0] + w, p[1] + h], ok = edge > 0.02 && p[0] > 0 && p[0] < W && (hit || !took.some(function (q) { return b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1]; })); if (ok) took.push(b);
+      var a = near(n.a, ok ? edge : 0, dt, 130); if (a !== n.a) busy = true; n.a = a; if (a < 0.03) return; g2.globalAlpha = alpha * a * (hit ? 1 : 0.92); g2.font = (big || hit ? 700 : 500) + " " + n.f.toFixed(1) + "px " + face; g2.strokeStyle = "rgba(4,5,14,.78)"; g2.lineWidth = 3.2; g2.fillStyle = hit ? "#fff" : "#ece7f2"; g2.strokeText(n.t, p[0], p[1]); g2.fillText(n.t, p[0], p[1]);
+    }); g2.restore(); return busy;
+  }
+  /* which country is under the pointer */
+  function geoAt(x, y) { var a = (x - view.x) / view.r, b = (view.y - y) / view.r, d = a * a + b * b; if (d > 1) return null; var z = Math.sqrt(1 - d), s = view.c * b + view.s * z, q = view.c * z - view.s * b; return [view.lo + Math.atan2(a, q), Math.asin(A.clamp(s, -1, 1))]; }
+  function countryAt(x, y) {
+    var g = geoAt(x, y); if (!g) return -1; var lo = (g[0] / R0 + 540) % 360 - 180, la = g[1] / R0, r = 0; function inside(list, i) { var o = list[i], h = false, n = o.length / 3; for (var a = 0, b = n - 1; a < n; b = a++) { var x1 = o[a * 3] / R0, y1 = Math.asin(o[a * 3 + 1]) / R0, x2 = o[b * 3] / R0, y2 = Math.asin(o[b * 3 + 1]) / R0; if ((y1 > la) !== (y2 > la) && lo < (x2 - x1) * (la - y1) / (y2 - y1) + x1) h = !h; } return h; }
+    for (var i = 0; i < syr.length; i++) if (inside(syr, i)) return 760; for (i = 0; i < world.length; i++) if (inside(world, i)) { r = M.wi[i]; break; } return r;
   }
 
   /* Syria */
@@ -123,7 +150,7 @@
 
   /* where the dot wants to be */
   function rest() {
-    if (lv() === 0 || (lv() === 1 && cam.k < aim1.k * 0.35)) { var p = sphere(38.3 * R0, Math.sin(35 * R0), Math.cos(35 * R0)); return { x: p[0], y: p[1], back: view.z < 0.05 }; }
+    if (lv() === 0 || (lv() === 1 && cam.k < aim1.k * 0.35)) { look(); var p = sphere(38.3 * R0, Math.sin(35 * R0), Math.cos(35 * R0)); return { x: p[0], y: p[1], back: view.z < 0.05 }; }
     if (lv() === 2) return tickAt[gov()]; return hot > -1 && !small ? tickAt[hot] : home;
   }
 
@@ -134,15 +161,24 @@
     raf = 0; var dt = Math.min(50, now - (then || now - 16)); then = now; var L = lv(), busy = !!fly; moveCam(dt);
     var i1 = near(inn, L === 2 ? 1 : 0, dt, 230); if (i1 !== inn) { inn = i1; busy = true; }
     ids.forEach(function (k) { var g = G[k], me = g.w && ((L === 1 && idx[k] === hot) || (L === 2 && idx[k] === gov())), l = me ? 1 : 0, d = me || L === 0 || (L === 1 && hot < 0) ? 0 : L === 2 ? 1 : 0.6, a = near(g.lift, l, dt, 110), b = near(g.dim, d, dt, 150); if (a !== g.lift || b !== g.dim) busy = true; g.lift = a; g.dim = b; });
-    if (L === 0 && !A.reduce) { if (!held) { spin = near(spin, 0, dt, 2600); sway = Math.sin(now / 5200) * 7; } busy = busy || seen; } else if (cam.k > 0.2) spin = 0;
+    var f1 = near(free, L === 0 ? 1 : 0, dt, 260); if (f1 !== free) { free = f1; busy = true; } if (L !== 0 && free < 0.02) { spin = tilt = sway = 0; turn = null; }
+    if (L === 0) {
+      if (turn) { turn.t += dt; var tu = A.ez(Math.min(1, turn.t / 700)); spin = turn.a + (turn.b - turn.a) * tu; tilt = turn.c + (turn.d - turn.c) * tu; if (tu >= 1) turn = null; busy = true; }
+      else if (!held && !A.reduce) { spin += vlo * dt; tilt = A.clamp(tilt + vla * dt, -95, 55); vlo *= Math.exp(-dt / 420); vla *= Math.exp(-dt / 420); idle += dt; var s0 = sway; sway = near(sway, Math.sin(now / 5200) * 6, dt, 900); if (idle > 14000 && !over) { spin = near(spin, Math.round(spin / 360) * 360, dt, 2600); tilt = near(tilt, 0, dt, 2600); } }
+      if (!A.reduce) busy = busy || seen;
+    } else if (!held && (Math.abs(vlo) > 0.02 || Math.abs(vla) > 0.02) && !fly) { cam.x -= vlo * dt / cam.k; cam.y -= vla * dt / cam.k; hold(); vlo *= Math.exp(-dt / 260); vla *= Math.exp(-dt / 260); busy = true; }
+    var pa = L === 0 && !A.reduce && !small ? [near(par[0], mouse.on ? (0.5 - mouse.x / W) * 2 : 0, dt, 420), near(par[1], mouse.on ? (mouse.y / H - 0.5) * 2 : 0, dt, 420)] : par; par = pa; mouse.vx *= Math.exp(-dt / 90); mouse.vy *= Math.exp(-dt / 90);
     var m1 = A.reduce ? 1 : Math.min(1, mix + dt / 420); if (m1 !== mix) { mix = m1; busy = true; }
     g2.setTransform(dpr, 0, 0, dpr, 0, 0); g2.clearRect(0, 0, W, H); look();
-    var ga = 1 - st(cam.k / aim1.k, 0.3, 0.72), ma = st(cam.k / aim1.k, 0.12, 0.34); if (ga > 0.01) globe(ga); if (ma > 0.01) land(ma);
+    var rel = cam.k / aim1.k, ga = 1 - st(rel, 0.3, 0.72), ma = st(rel, 0.12, 0.34) * (1 - A.ez(free)), sa = space ? Math.max(A.ez(free) * 0.999, 1 - st(rel, 0.10, 0.24)) : 0; if (L !== 0 && rel > 0.24) sa = 0;
+    if (space) { if (sa > 0.01) { if (sk._o !== sa) { sk.style.opacity = sa.toFixed(3); sk._o = sa; } space.draw(A.reduce ? 0 : dt, { x: view.x, y: view.y, r: view.r, lo: view.lo, la: view.la }, mouse, par, [spin * R0 * R_1 * 0.55, tilt * R0 * R_1 * 0.55], room.w, small, room.x); if (dt > 42 && !space.forced) slow++; if (++frames === 90) { if (slow > 45) { space.size(W, H, 0.75); } } else if (frames === 220 && slow > 130) { space = null; sk.style.opacity = 0; } } else if (sk._o !== 0) { sk.style.opacity = 0; sk._o = 0; } }
+    if (!space && L === 0) sky2(A.ez(free) * ga, now);
+    if (ga > 0.01) { globe(ga, space ? 1 - sa : 1); if (countries(st(ga, 0.8, 1) * (1 - st(rel, 0.2, 0.3)) * Math.max(A.ez(free), 0), dt)) busy = true; } if (ma > 0.01) land(ma);
     var tgt = rest(), wantT = 0, end = null; if (L === 1 && hot > -1 && !small) { wantT = 1; end = px.apply(null, G[D[hot].g].n); end[1] += 10; } else if (L === 2 && !fly) { wantT = 1; end = px.apply(null, D[gov()].c[c].xy); }
     if (!end) thr = 0; else { var t1 = near(thr, wantT, dt, 120); if (t1 > 0.985) t1 = 1; if (t1 !== thr) { thr = t1; busy = true; } }
     if (!ball) ball = { x: tgt.x, y: tgt.y }; var bx = near(ball.x, tgt.x, dt, 105), by = near(ball.y, tgt.y, dt, 105); if (Math.abs(tgt.x - bx) < 0.4 && Math.abs(tgt.y - by) < 0.4) { bx = tgt.x; by = tgt.y; } var vx = bx - ball.x, vy = by - ball.y, v = Math.sqrt(vx * vx + vy * vy); if (v > 0.01) busy = true;
     ball.x = bx; ball.y = by; var sq = A.reduce ? 0 : Math.min(0.45, v / 70); dot.style.transform = "translate(" + bx.toFixed(1) + "px," + by.toFixed(1) + "px)" + (sq > 0.02 ? " rotate(" + Math.atan2(vy, vx).toFixed(3) + "rad) scale(" + (1 + sq).toFixed(3) + "," + (1 - sq * 0.5).toFixed(3) + ")" : ""); dot.style.opacity = tgt.back ? 0 : "";
-    if (end) thread(ball, end, thr); words(ma); var e = rest(); put(eLab, [e.x + 26, e.y], 1, L === 0 && !e.back ? st(ga, 0.8, 1) * (1 - st(cam.k / aim1.k, 0.06, 0.2)) : 0);
+    if (end) thread(ball, end, thr); words(ma); var e = rest(); put(eLab, [e.x + 26, e.y], 1, L === 0 && !e.back ? st(ga, 0.8, 1) * A.ez(free) : 0);
     if (vid && !vid.paused && seen) busy = true; if (busy) wake(); else then = 0;
   }
   function wake() { if (!raf && W) raf = requestAnimationFrame(draw); }
@@ -169,7 +205,7 @@
     pins.forEach(function (p, i) { p.e.classList.toggle("on", i === k); }); shoot(); if (!quiet) { thr = 0; landed(); }
   }
   function show(i) {
-    if (i === cur) return; light(-1); cur = i; if (i > 1) last = gov(); if (vid) { vid.pause(); vid = null; } clearTimeout(vt); mark(); enter(); goCam(i); wake();
+    if (i === cur) return; light(-1); vlo = vla = 0; held = null; over = 0; cur = i; if (i > 1) last = gov(); if (vid) { vid.pause(); vid = null; } clearTimeout(vt); mark(); enter(); goCam(i); wake();
   }
   function enter() {
     if (lv() !== 2) return; pins.forEach(function (p) { p.e.remove(); }); var g = gov();
@@ -205,14 +241,42 @@
   function under(e) {
     var r = cv.getBoundingClientRect(), o = px(0, 0), x = (e.clientX - r.left - o[0]) / cam.k, y = (e.clientY - r.top - o[1]) / cam.k; g2.save(); g2.setTransform(1, 0, 0, 1, 0, 0); var f = null; ids.forEach(function (k) { if (g2.isPointInPath(G[k].p, x, y)) f = k; }); g2.restore(); return f;
   }
+  /* the mouse on the map: hold and move to turn the Earth or slide the map, pinch or + and - to come closer, double click to jump in */
+  function hold() { var t = cur === 1 ? [30, 14, 970, 866] : G[D[gov()].g].b, mx = (t[2] - t[0]) * 0.5 + 40 / cam.k, my2 = (t[3] - t[1]) * 0.5 + 40 / cam.k, a = aim(cur); cam.x = A.clamp(cam.x, a.x - mx, a.x + mx); cam.y = A.clamp(cam.y, a.y - my2, a.y + my2); }
+  function zoom(f, x, y) {
+    if (fly) return; var a = aim(cur), lo = lv() === 0 ? 0.75 : lv() === 1 ? 0.7 : 0.55, hi = lv() === 0 ? 2.5 : 4, k = A.clamp(cam.k * f, a.k * lo, a.k * hi); if (lv() && x != null) { var u = (x - area.x - area.w / 2), v = (y - area.y - area.h / 2); cam.x += u / cam.k - u / k; cam.y += v / cam.k - v / k; } cam.k = k; idle = 0; if (lv()) hold(); if (lv() === 2 && pins.length) near2(gov(), cam.k); wake();
+  }
+  function glide(f) { var n = 0, s = Math.pow(f, 1 / 14); if (A.reduce) { zoom(f); return; } (function q() { zoom(s); if (++n < 14) requestAnimationFrame(q); })(); }
+  function spot(e) { var r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+  stage.addEventListener("pointermove", function (e) { if (e.pointerType !== "mouse") return; var q = spot(e); if (mouse.on) { mouse.vx += (q.x - mouse.x) * 0.35; mouse.vy += (q.y - mouse.y) * 0.35; } mouse.x = q.x; mouse.y = q.y; mouse.on = true; });
+  stage.addEventListener("pointerleave", function () { mouse.on = false; });
   cv.addEventListener("pointermove", function (e) {
-    if (held) { spin = held.s + (e.clientX - held.x) / view.r / R0; if (Math.abs(e.clientX - held.x) > 6) held.far = true; wake(); return; }
-    if (e.pointerType !== "mouse" || lv() === 0 || fly) return; var k = under(e), w = k && G[k].w && !(lv() === 2 && idx[k] === gov()); cv.classList.toggle("hand", !!w); if (lv() === 1) light(w ? idx[k] : -1);
+    var q = spot(e), t = performance.now();
+    if (held) {
+      var dx = q.x - held.x, dy = q.y - held.y, dt = Math.max(8, t - held.t); if (!held.far && Math.abs(q.x - held.x0) + Math.abs(q.y - held.y0) < 6) return; held.far = true; cv.classList.add("held"); idle = 0; turn = null; over = 0;
+      if (lv() === 0) { var g = 1 / view.r / R0; spin += dx * g; tilt = A.clamp(tilt + dy * g, -95, 55); vlo = vlo * 0.4 + dx * g / dt * 0.6; vla = vla * 0.4 + dy * g / dt * 0.6; } else if (!fly) { cam.x -= dx / cam.k; cam.y -= dy / cam.k; hold(); vlo = vlo * 0.4 + dx / dt * 0.6; vla = vla * 0.4 + dy / dt * 0.6; }
+      held.x = q.x; held.y = q.y; held.t = t; wake(); return;
+    }
+    if (e.pointerType !== "mouse" || fly) return;
+    if (lv() === 0) { var c0 = countryAt(q.x, q.y), v = c0 > 0 ? c0 : 0; cv.classList.toggle("hand", v === 760); if (v !== over) { over = v; idle = 0; wake(); } return; }
+    var k = under(e), w = k && G[k].w && !(lv() === 2 && idx[k] === gov()); cv.classList.toggle("hand", !!w); if (lv() === 1) light(w ? idx[k] : -1);
   });
-  cv.addEventListener("pointerleave", function () { if (lv() === 1 && !held) light(-1); });
-  cv.addEventListener("pointerdown", function (e) { if (e.button || lv() !== 0) return; held = { x: e.clientX, s: spin + sway, far: false }; sway = 0; spin = held.s; cv.setPointerCapture(e.pointerId); cv.classList.add("held"); });
-  ["pointerup", "pointercancel"].forEach(function (t) { cv.addEventListener(t, function (e) { cv.classList.remove("held"); var h = held; held = null; if (h && t === "pointerup" && !h.far) go(1); else if (h) spin -= Math.sin(performance.now() / 5200) * 7; cv._h = Date.now(); }); });
-  cv.addEventListener("click", function (e) { if (Date.now() - (cv._h || 0) < 60 && lv() < 2 && fly) return; if (lv() === 0 || fly) return; var k = under(e); if (k && G[k].w) { if (!(lv() === 2 && idx[k] === gov())) go(idx[k] + 2); } });
+  cv.addEventListener("pointerleave", function () { if (held) return; if (over) { over = 0; wake(); } if (lv() === 1) light(-1); });
+  cv.addEventListener("pointerdown", function (e) { if (e.button || (e.pointerType !== "mouse" && lv() !== 0) || touch2) return; var q = spot(e); held = { x: q.x, y: q.y, x0: q.x, y0: q.y, t: performance.now(), far: false }; vlo = vla = 0; try { cv.setPointerCapture(e.pointerId); } catch (x) {} });
+  ["pointerup", "pointercancel"].forEach(function (t) { cv.addEventListener(t, function (e) {
+    cv.classList.remove("held"); var h = held; held = null; if (!h) return; if (h.far) { cv._h = Date.now(); if (performance.now() - h.t > 90) vlo = vla = 0; wake(); return; } if (t !== "pointerup" || lv() !== 0) return;
+    var q = spot(e), c0 = countryAt(q.x, q.y); if (c0 === 760 || (ball && Math.abs(q.x - ball.x) + Math.abs(q.y - ball.y) < 30)) { cv._h = Date.now(); go(1); return; }
+    if (c0 > 0) { var n = NM.filter(function (m) { return m.id === c0; })[0]; if (n) { var f = toGeo(cam.x, cam.y), d = ((f[0] - sway - spin - n.at[1]) % 360 + 540) % 360 - 180; turn = { a: spin, b: spin + d, c: tilt, d: A.clamp(n.at[2] - f[1], -95, 55), t: 0 }; idle = 0; over = c0; wake(); } }      // any country can be called to the front
+    else if (space && c0 < 0) space.poke(q.x, q.y); if (A.reduce) wake();
+  }); });
+  cv.addEventListener("dblclick", function (e) { if (lv() === 0 || fly) return; glide(1.7); });
+  stage.addEventListener("wheel", function (e) { if (!e.ctrlKey) return; e.preventDefault(); var q = spot(e); zoom(Math.exp(-e.deltaY * 0.012), q.x, q.y); }, { passive: false });      // a pinch on a trackpad arrives as ctrl + wheel
+  cv.addEventListener("touchstart", function (e) { if (e.touches.length === 2) { held = null; touch2 = { d: gap2(e), k: 1 }; } }, { passive: true });
+  cv.addEventListener("touchmove", function (e) { if (!touch2 || e.touches.length !== 2) return; if (e.cancelable) e.preventDefault(); var d = gap2(e), r = cv.getBoundingClientRect(); zoom(d / touch2.d, (e.touches[0].clientX + e.touches[1].clientX) / 2 - r.left, (e.touches[0].clientY + e.touches[1].clientY) / 2 - r.top); touch2.d = d; }, { passive: false });
+  ["touchend", "touchcancel"].forEach(function (t) { cv.addEventListener(t, function () { touch2 = null; }, { passive: true }); });
+  function gap2(e) { var a = e.touches[0], b = e.touches[1]; return Math.sqrt(Math.pow(a.clientX - b.clientX, 2) + Math.pow(a.clientY - b.clientY, 2)) || 1; }
+  A.all(".mp-z button", stage).forEach(function (b) { b.addEventListener("click", function () { var z = b.getAttribute("data-z"); if (z === "0") { turn = lv() === 0 ? { a: spin, b: Math.round(spin / 360) * 360, c: tilt, d: 0, t: 0 } : null; goCam(cur); wake(); } else glide(z === "+" ? 1.5 : 1 / 1.5); }); });
+  cv.addEventListener("click", function (e) { if (Date.now() - (cv._h || 0) < 80 || lv() === 0 || fly) return; var k = under(e); if (k && G[k].w) { if (!(lv() === 2 && idx[k] === gov())) go(idx[k] + 2); } });
   function opened(a, e) { A.leave(e, a.href, dot); }
   A.all(".pb-g li>a,.pb-0 ul a").forEach(function (a) { a.addEventListener("click", function (e) { opened(a, e); }); });
   dot.addEventListener("click", function (e) { A.ring(dot); if (lv() === 0) go(1); else if (lv() === 1) go((hot > -1 ? hot : last) + 2); else { var a = secs[gov()].querySelector("li.on>a"); if (A.reduce) location.href = a.href; else opened(a, e); } });
@@ -226,7 +290,7 @@
     pin.size(); small = A.small(); var s = stage.getBoundingClientRect(), b = pb.getBoundingClientRect(), pad = small ? 10 : 30; W = stage.clientWidth; H = stage.clientHeight; dpr = de.classList.contains("lite") ? 1 : Math.min(small ? 2.5 : 2, devicePixelRatio || 1); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     if (small) area = { x: pad, y: 12, w: W - pad * 2, h: b.top - s.top - 38 }; else { var gap = 112; area = b.left - s.left > W / 2 ? { x: pad, y: 26, w: b.left - s.left - pad - gap, h: H - 58 } : { x: b.right - s.left + gap, y: 26, w: W - (b.right - s.left) - gap - pad, h: H - 58 }; }
     tickAt = ticks.map(function (t) { var r = t.getBoundingClientRect(); return { x: r.left + r.width / 2 - s.left, y: r.top + r.height / 2 - s.top }; }); home = { x: tickAt[0].x, y: small ? tickAt[0].y : 31 };
-    aim1 = aim(1); sizes(); fly = null; cam = aim(cur); inn = cur > 1 ? 1 : 0; ball = null; wake(); kick();
+    room = small ? { x: 0, w: W } : b.left - s.left > W / 2 ? { x: 0, w: b.left - s.left } : { x: b.right - s.left, w: W - b.right + s.left }; aim1 = aim(1); R_1 = aim(0).k * M.km / Math.cos(21 * R0); if (space) space.size(W, H, Math.min(dpr, small ? 1.5 : 1.6)); sizes(); fly = null; cam = aim(cur); inn = cur > 1 ? 1 : 0; ball = null; wake(); kick();
   }
   A.see(stage, function (on) { seen = on; if (vid) { if (on) vid.play().catch(function () {}); else vid.pause(); } if (on) wake(); });
   document.addEventListener("visibilitychange", function () { then = 0; if (!document.hidden) wake(); });
